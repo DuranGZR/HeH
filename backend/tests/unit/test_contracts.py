@@ -1,11 +1,13 @@
 """Domain AST, LinkResolution invariants, and OpenAPI <-> TS contract parity tests."""
 
 import ast
+import json
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
+from scripts import generate_contracts
 from scripts.generate_contracts import main as contracts_main
 
 from heh_api.domain.search_intent import (
@@ -102,3 +104,18 @@ def test_link_resolution_blocks_open_redirect_and_negative_applied_filter() -> N
 def test_openapi_typescript_contracts_are_synchronized() -> None:
     """Fail if frontend/src/api/generated.ts drifts from FastAPI OpenAPI schema."""
     assert contracts_main(["--check"]) == 0
+
+
+def test_contract_snapshot_drift_prints_actual_schema_difference(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    schema = json.loads(generate_contracts.build_contracts_bundle()[0])
+    schema["info"]["title"] = "schema drift regression fixture"
+    snapshot = tmp_path / "openapi.json"
+    snapshot.write_text(
+        json.dumps(schema, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(generate_contracts, "_DEFAULT_OPENAPI_DOC", snapshot)
+    assert contracts_main(["--check"]) == 1
+    error = capsys.readouterr().err
+    assert "schema drift regression fixture" in error and '+    "title": "HEH API"' in error

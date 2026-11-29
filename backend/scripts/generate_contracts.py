@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import sys
+from difflib import unified_diff
 from pathlib import Path
 from typing import Any
 
@@ -188,6 +189,14 @@ def main(argv: list[str] | None = None) -> int:
                 "Run `uv run python scripts/generate_contracts.py --write-docs` from backend/.",
                 file=sys.stderr,
             )
+            diff = unified_diff(
+                _DEFAULT_OPENAPI_DOC.read_text(encoding="utf-8").splitlines(),
+                openapi_json.splitlines(),
+                fromfile="committed OpenAPI",
+                tofile="generated OpenAPI",
+                lineterm="",
+            )
+            print("\n".join(list(diff)[:80]), file=sys.stderr)
             return 1
         print("[PASS] OpenAPI <-> TypeScript and MappingSnapshot schema parity verified.")
         return 0
