@@ -1,13 +1,13 @@
-# HEH — W9 çevrimdışı ML deneyleri
+# HEH — W9–W10 çevrimdışı ML deneyleri
 
 Bu ortam API'den ayrıdır. Python 3.12 ve `uv.lock` ile kurulur:
 
 ```powershell
 cd ml
-uv sync --frozen --extra training --dev --python 3.12
-uv run --extra training pytest -q
-uv run --extra training ruff format --check .
-uv run --extra training ruff check .
+uv sync --frozen --extra training --extra export --dev --python 3.12
+uv run --extra training --extra export pytest -q
+uv run --extra training --extra export ruff format --check .
+uv run --extra training --extra export ruff check .
 uv run --extra training python -m heh_nlp.train_linear --output artifacts/m1-yeni-deney
 ```
 
@@ -68,8 +68,67 @@ Karşılaştırma korpus/checkpoint/tahmin hash'lerini ve her iki transformer'ı
 tamamlanmasını kontrol eder. M1 pickle yalnız kendi yerel eğitim çıktımızdır.
 M1 slot çıkarmaz; M0 normalize metin, M2 ham metin kullanır. Ortak slot metriği
 field/surface aday kümesidir; canonical AST/fiyat/NOT/OR eşdeğerliği değildir.
-Şimdiki API M0 kullanmaya devam eder. Sonraki iş W10/D46 kural öncelikli hibrit adaydır;
-kalibrasyon ve ONNX kabulü bu haftanın dışında kalır.
+Şimdiki API M0 kullanmaya devam eder. W10/D46 aday grafiği ve D47 semantik deney
+tamamlandı; sıradaki iş D48 kalibrasyondur. D49 ONNX/ablation kabulü açık kalır.
+
+D46 kural kilitli aday grafiği [uygulandı ve ölçüldü](../docs/quality/w10-d46-hybrid.md).
+Ham eğitim sorgularının offset'leri normalize AST'ye kopyalanmaz. Çevrimdışı köprü:
+
+```powershell
+# backend/ dizininde
+uv run python -m scripts.nlp.d46_hybrid export --output ../ml/artifacts/d46-yeni-inputs.json
+# ml/ dizininde; kendi kayıtlı W9 experiment dizininizi kullanın
+uv run --extra training python -m heh_nlp.predict --experiment artifacts/m2-distil-w9-repeat --inputs artifacts/d46-yeni-inputs.json --output artifacts/d46-yeni-candidates.json
+# backend/ dizininde
+uv run python -m scripts.nlp.d46_hybrid evaluate --predictions ../ml/artifacts/d46-yeni-candidates.json --output ../ml/artifacts/d46-yeni-audit.json
+```
+
+`predict` yalnız yereldeki kayıtlı safetensors checkpoint'i yükler; hash, revision
+ve etiket uzayını kontrol eder. Tokenizer/config cache'i yoksa offline hata verir.
+Mention skoru seçilen ilk wordpiece olasılıklarının minimumudur; kalibre edilmiş
+doğruluk yüzdesi değildir. Orphan-I sayısı sorguya eklenir; bu sorgunun adayları
+grafik birleştirmede karantinada kalır. Bu komutlar API'yi hybrid moda geçirmez.
+
+D47 [semantik aday eşleme deneyi](../docs/quality/w10-d47-semantic.md), mevcut
+Transformers ile 31 kavram üzerinde multilingual MiniLM mean pooling + cosine
+top-k kullanır. Modelin sabit commit'i/lisansı `models/semantic-registry.json`;
+provider bilgisi taşımayan kavramlar `data/ontology/attributes.v1.yaml` içindedir.
+
+```powershell
+uv run --extra training python -m heh_nlp.eval_semantic --output artifacts/d47-yeni
+# Model cache'i hazır olduktan sonra çevrimdışı tekrar
+uv run --extra training python -m heh_nlp.eval_semantic --output artifacts/d47-tekrar --offline
+```
+
+Gold attribute/material span'ı verilerek kavram eşleme ölçülür; diğer alanlar
+null hedefli dikkat dağıtıcı örneklerdir. 52 elle yazılmış challenge örneği ayrı
+raporlanır. 625 sorgunun split/etiketleri değiştirilmez. Bu, uçtan uca tespit veya
+bağımsız kabul deneyi değildir. Eşik yalnız dev'de alias bulunamayan örneklerden
+seçilir; test ayar seçmez. Precision/FPR/destek koşulu sağlanamadığından mevcut
+sonuç `enabled=false` kaldı. Cosine skorundan kutup, provider filtresi veya UI
+güven yüzdesi çıkarılmaz. Tam metrikler, eşik tablosu, hatalı aday ID'leri ve
+embedding/model/kaynak hash'leri her yeni deney dizininde saklanır.
+
+D48 [güven/çekimserlik politikası](../docs/nlp/confidence-policy.md) ve
+[ölçüm raporu](../docs/quality/w10-d48-calibration.md) uygulanmıştır:
+
+```powershell
+# backend/ dizininde; D46'nın kayıtlı checkpoint tahminleri
+uv run python -m scripts.nlp.d48_confidence prepare --predictions ../ml/artifacts/d46-distil-candidates-final.json --output ../ml/artifacts/d48-yeni-labelled.json
+# ml/ dizininde
+uv run --extra training python -m heh_nlp.calibrate --dataset artifacts/d48-yeni-labelled.json --output artifacts/d48-yeni
+# backend/ dizininde
+uv run python -m scripts.nlp.d48_confidence replay --predictions ../ml/artifacts/d46-distil-candidates-final.json --policy ../ml/artifacts/d48-yeni/policy.json --output ../ml/artifacts/d48-yeni-replay.json
+```
+
+İnsan etiketli span'ın normalize konumu tekil ankrajla bulunamıyorsa skor etiketi
+üretilmez. Dev fit/seçim template grupları ayrıdır; train/test fit veya eşik seçmez.
+Ham min-wordpiece skoruna sigmoid fit edilir; test etiketlerini değiştirmenin
+fit/policy'yi değiştirmediği test edilir. Onay için ayrı dev seçiminde ECE ve
+Brier kötüleşmemelidir; yeni aday alan eşikleri ayrıca destek/Wilson kapısı ister.
+Mevcut sigmoid bu kapıyı geçmedi: calibration_enabled=false, alan eşikleri null.
+Backend politikası yalnız inceleme/çekimserlik durumu verir; skor yüzdesi veya
+aktif filtre eklemez. D47 semantik tamamlama kapalı kalır; sırada D49 vardır.
 
 D43 hazırlığı model ağırlığı veya Torch gerektirmez. `tokenizer` ek bağımlılığı
 Transformers 4.57.6'yı, `uv.lock` geçişli bağımlılıkları sabitler. CI testleri yerel
@@ -100,3 +159,39 @@ registry, kod, kilit, tokenizer ve çıktı hash'lerini, sürümleri ve hata ID'
 Kaynaklar: [scikit-learn TF-IDF](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html),
 [Hugging Face token classification](https://huggingface.co/docs/transformers/tasks/token_classification),
 [DistilBERTurk model kartı](https://huggingface.co/dbmdz/distilbert-base-turkish-cased).
+
+## D49 ONNX export ve ölçüm
+
+[Ölçüm ve ablation raporu](../docs/quality/nlp-ablation.md): FP32/FP16 karar
+eşdeğerliği PASS; INT8 FAIL. API M0 kullanmaya devam eder. ONNX süreci yalnız
+tokenizers/NumPy/ORT kullanır; Torch/Transformers eğitim/export ortamında kalır.
+Bu CLI bir serving adapter değildir; D51 serving/fallback işi ayrıdır.
+[D50 kararı](../docs/adr/0007-nlp-model-decision.md) W11 adayı olarak FP32'yi
+seçer; kalibrasyon/semantik ve üretime ML geçişi onaylanmamıştır.
+
+Aşağıdaki yollar mevcut yerel W9/D46 çıktıları içindir; yeni koşumlar yeni çıktı
+adı ister. `d46-inputs-v2.json`, backend AST'sinin tam normalize sorgularını içerir.
+
+```powershell
+# ml/; W9 checkpoint ve D46 normalize girdi kanıtları önceden bulunmalı
+uv run --extra training --extra export python -m heh_nlp.export_onnx --experiment artifacts/m2-distil-w9-repeat --output artifacts/d49-yeni-bundle
+foreach ($engineName in @('torch', 'fp32', 'int8', 'fp16')) {
+  uv run --extra training --extra export python -m heh_nlp.benchmark_onnx --bundle artifacts/d49-yeni-bundle --engine $engineName --experiment artifacts/m2-distil-w9-repeat --normalized artifacts/d46-inputs-v2.json --output "artifacts/d49-$engineName.json"
+  if ($LASTEXITCODE -ne 0) { throw 'Runtime benchmark failed' }
+}
+uv run --extra training --extra export python -m heh_nlp.benchmark_linear --experiment artifacts/m1-w9-final --output artifacts/d49-yeni-m1.json
+# backend/; M0 ve üç M3 replay'i, ML worker bu dizinden başlatılır
+uv run python -m scripts.nlp.benchmark --mode rules --bundle ../ml/artifacts/d49-yeni-bundle --output ../ml/artifacts/d49-m0-pipeline.json
+foreach ($engineName in @('fp32', 'int8', 'fp16')) {
+  uv run python -m scripts.nlp.benchmark --mode hybrid --bundle ../ml/artifacts/d49-yeni-bundle --variant $engineName --output "../ml/artifacts/d49-m3-$engineName.json"
+  if ($LASTEXITCODE -ne 0) { throw 'Pipeline benchmark failed' }
+}
+# ml/; directory içindeki d49-*.json dosyalarını birleştirir
+uv run --extra training --extra export python -m heh_nlp.onnx_ablation --bundle artifacts/d49-yeni-bundle --directory artifacts --m0 artifacts/m0-w9-reference-v2.json --m1 artifacts/d49-yeni-m1.json --output artifacts/d49-yeni-ablation.json
+```
+
+Mevcut `d49-*.json` dosyaları varsa üzerlerine yazılmaz. Tekrarda ayrı bir
+benchmark dizini kullanıp tüm `--output` yollarını ve `--directory` değerini ona
+yöneltin; dosya adlarının `d49-torch/fp32/int8/fp16/m0-pipeline/m3-*.json` düzenini
+koruyun. Ağsız tiny-model testleri export bağımlılıklarını da gerektirir;
+üstteki test komutlarında `--extra export` bu nedenle bulunur.

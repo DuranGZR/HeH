@@ -1,0 +1,99 @@
+{
+  "source_model": "dbmdz/distilbert-base-turkish-cased",
+  "revision": "8ecd4d034c2612d4c5940795b4f2552a9f3543d6",
+  "source_checkpoint_sha256": "92e366d8a71853e5587d1323da0509e994f549adb7fdb6933c60a0b1567b1b69",
+  "categories": [
+    "__unknown__",
+    "airfryer",
+    "akilli_saat",
+    "bluetooth_kulaklik",
+    "cep_telefonu",
+    "cilt_bakim_kremi",
+    "cocuk_mont",
+    "erkek_mont",
+    "kadin_mont",
+    "kahve_makinesi",
+    "kosu_tisortu",
+    "laptop",
+    "mekanik_klavye",
+    "monitor",
+    "mont",
+    "outdoor_bot",
+    "oyuncu_koltugu",
+    "robot_supurge",
+    "sirt_cantasi",
+    "spor_ayakkabi",
+    "tablet",
+    "termos"
+  ],
+  "slot_labels": [
+    "O",
+    "B-category",
+    "I-category",
+    "B-brand",
+    "I-brand",
+    "B-color",
+    "I-color",
+    "B-size",
+    "I-size",
+    "B-gender",
+    "I-gender",
+    "B-material",
+    "I-material",
+    "B-attribute",
+    "I-attribute",
+    "B-model",
+    "I-model"
+  ],
+  "max_length": 128,
+  "opset": 17,
+  "input_names": [
+    "input_ids",
+    "attention_mask"
+  ],
+  "output_names": [
+    "slots",
+    "category",
+    "ood"
+  ],
+  "int8": {
+    "method": "dynamic",
+    "weight_type": "QInt8",
+    "per_channel": true,
+    "operators": [
+      "MatMul"
+    ],
+    "constant_B_only": true
+  },
+  "fp16": {
+    "keep_io_types": true,
+    "default_unsupported_operator_block_list": true
+  },
+  "models": {
+    "fp32": {
+      "file": "fp32.onnx",
+      "sha256": "85504ad5df13395beb89d998112294e17487e161e183269d3e2ae9710dd2da4e",
+      "bytes": 270236548
+    },
+    "int8": {
+      "file": "int8.onnx",
+      "sha256": "d39279b82428ff85d029b60ee3f0200c13ddf23b5ebdfbf3d76396d34d8187af",
+      "bytes": 143045346
+    },
+    "fp16": {
+      "file": "fp16.onnx",
+      "sha256": "0d3f280562fa373e31809f53fbcf3837f38af44434382fd975146cd6a5002b56",
+      "bytes": 135221884
+    }
+  },
+  "tokenizer_sha256": "4c1412c5c3ba29c3a9a306431c0768203060f93f20317c16218b1d23443c6cd4",
+  "export_code_sha256": "89cabc75f8ec205fa51c02665de8d206dff4cb4621e1d117f7bf98ee255e45dd",
+  "packages": {
+    "torch": "2.8.0+cu128",
+    "transformers": "4.57.6",
+    "onnx": "1.19.1",
+    "onnxruntime": "1.23.2",
+    "onnxconverter-common": "1.16.0"
+  },
+  "scope": "offline export; no parity/latency/quality approval implied"
+}

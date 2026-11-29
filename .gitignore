@@ -34,6 +34,8 @@ __pycache__/
 *.safetensors
 /ml/artifacts/
 /ml/.cache/
+# ORT symbolic shape inference can spill external weights beside its working directory.
+/ml/*.data
 
 # OS
 .DS_Store

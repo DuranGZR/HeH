@@ -6,11 +6,12 @@ from itertools import pairwise
 
 from transformers import PreTrainedTokenizerFast
 
-IGNORE_INDEX = -100
-SLOT_FIELDS = ("category", "brand", "color", "size", "gender", "material", "attribute", "model")
+from heh_nlp.bio import IGNORE_INDEX as IGNORE_INDEX
+from heh_nlp.bio import LABEL2ID as LABEL2ID
+from heh_nlp.bio import LABELS as LABELS
+from heh_nlp.bio import SLOT_FIELDS as SLOT_FIELDS
+
 RULE_FIELDS = frozenset({"price", "unit"})
-LABELS = ("O", *(f"{prefix}-{field}" for field in SLOT_FIELDS for prefix in ("B", "I")))
-LABEL2ID = {label: index for index, label in enumerate(LABELS)}
 
 
 class AlignmentError(ValueError):

@@ -1,0 +1,10 @@
+{
+  "id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+  "license": "apache-2.0",
+  "pooling": "attention_mask_mean",
+  "normalize_embeddings": true,
+  "max_length": 128,
+  "status": "OFFLINE_EXPERIMENT_ONLY",
+  "source": "https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+}
