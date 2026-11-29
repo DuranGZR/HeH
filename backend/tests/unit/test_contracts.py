@@ -1,6 +1,7 @@
 """Domain AST, LinkResolution invariants, and OpenAPI <-> TS contract parity tests."""
 
 import ast
+import http.client
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -104,6 +105,20 @@ def test_link_resolution_blocks_open_redirect_and_negative_applied_filter() -> N
 def test_openapi_typescript_contracts_are_synchronized() -> None:
     """Fail if frontend/src/api/generated.ts drifts from FastAPI OpenAPI schema."""
     assert contracts_main(["--check"]) == 0
+
+
+def test_error_descriptions_do_not_depend_on_python_http_status_phrases(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    before = generate_contracts.build_contracts_bundle()
+    monkeypatch.setitem(http.client.responses, 413, "Simulated alternate size status phrase")
+    monkeypatch.setitem(http.client.responses, 422, "Simulated alternate validation status phrase")
+    assert generate_contracts.build_contracts_bundle() == before
+    schema = json.loads(before[0])
+    for endpoint in ("parse", "resolve"):
+        responses = schema["paths"][f"/api/v1/search/{endpoint}"]["post"]["responses"]
+        assert responses["413"]["description"] == "Content Too Large"
+        assert responses["422"]["description"] == "Unprocessable Content"
 
 
 def test_contract_snapshot_drift_prints_actual_schema_difference(

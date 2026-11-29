@@ -18,7 +18,7 @@ Eski önerilen klasör adları mevcut frontend/ ve backend/ yapısını yeniden 
 emri değildir. Güncel sözleşme ve uygulanmış semantik düzeltmeler ADR-0015'te korunur.
 
 GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
-- W4 / D16–D20: M0 kuralları mevcut; parser 1.1.1. Son backend koşumu 182 test PASS.
+- W4 / D16–D20: M0 kuralları mevcut; parser 1.1.1. Son backend koşumu 184 test PASS.
 - W5–W6 / D21–D30: yazı/ses yazılımı mevcut. Gerçek iOS/Android metin, mikrofon,
   izin, kesinti ve dış uygulama dönüşü kabulü VERIFY_REQUIRED.
 - W7–W8 / D31–D40: ontology/validator, 625 geliştirme sorgusu, 437/94/94 grup split'i

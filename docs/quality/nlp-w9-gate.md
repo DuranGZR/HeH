@@ -73,12 +73,17 @@ sınırına takıldı; ağır süreçler sıraya alındı ve tüm testler sonras
 
 - [Karşılaştırma JSON](nlp-w9-gate.json), [M1](w9-m1-final.json), [Distil](w9-distilberturk.json), [BERT](w9-berturk.json).
 - [D43](w9-d43-alignment.md), [ML kurulumu/komutlar](../../ml/README.md), [ADR-0006](../adr/0006-ml-stack.md).
-- Backend: Ruff format/lint, mypy, 182 test PASS; OpenAPI/TS parity, split/üyelik ve provider kanıt dosyası kontrolleri PASS.
+- Backend: Ruff format/lint, mypy, 184 test PASS; OpenAPI/TS parity, split/üyelik ve provider kanıt dosyası kontrolleri PASS.
 - Frontend: Prettier, ESLint, TypeScript ve 21 suite / 97 test PASS.
 - ML: kilitli training ortamı, Ruff format/lint ve 36 test PASS. CI küçük rastgele encoder kullanır;
   soket/DNS testte engellenir, pretrained ağırlık veya gerçek kullanıcı verisi indirilmez.
 - Yerelde 4 PostgreSQL entegrasyonu çalıştırılmadı; uzak CI’nin ayrılmış geçici PostgreSQL işi bunları kontrol eder.
 - Uzak CI sonucu commit’e bağlı GitHub Actions koşumundan izlenir; yerel PASS uzak CI sonucu değildir.
+
+İlk uzak CI’da OpenAPI snapshot kontrolü 413/422 açıklamalarının Python ortamına
+bağlı varsayılan adları yüzünden başarısız oldu. Diagnostic diff eklendi; iki endpoint’in
+açıklamaları mevcut sözleşme metnine sabitlendi. Regresyon testi `http.client.responses`
+adlarını değiştirerek OpenAPI/TS/mapping çıktılarının sabit kaldığını doğrular.
 
 Gate-NLP-C çevrimdışı deney/değerlendirme kapsamı tamamlandı. Distil yalnız W10/D46 kural öncelikli
 hibrit aday çalışmasına ilerler; üretime alınmaz. BERTurk referans olarak kalır. W10’da kalibrasyon,
