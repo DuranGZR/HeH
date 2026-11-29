@@ -32,6 +32,17 @@ mevcut. [D43 token/etiket hizalama](docs/quality/w9-d43-alignment.md) iki gerçe
 tokenizer ile 625'er kayıtta geçti. M1 henüz API'ye açılmadı;
 [D44–D45 GPU eğitimi ve karşılaştırması](docs/quality/nlp-w9-gate.md) tamamlandı.
 İki transformer yalnız çevrimdışı araştırma adayıdır; API M0 kullanır.
+[D46 kural kilitli aday grafiği](docs/quality/w10-d46-hybrid.md) gerçek checkpoint
+ile 625 sorguda doğrulandı; yeni model mention'ları yalnız inceleme adayıdır.
+[D47 semantik özellik eşleme deneyi](docs/quality/w10-d47-semantic.md) tamamlandı;
+güvenli dev eşiği bulunamadığından otomatik semantik tamamlama kapalıdır.
+[D48 kalibrasyon ve inceleme politikası](docs/quality/w10-d48-calibration.md)
+ölçüldü; doğrulama kapısını geçemeyen kalibrasyon etkinleştirilmedi.
+  [D49 ONNX ve ablation ölçümü](docs/quality/nlp-ablation.md) tamamlandı:
+  FP32/FP16 parity PASS, INT8 FAIL.
+  [W10 seçim kararı](docs/adr/0007-nlp-model-decision.md): ürün yolu M0,
+  W11 serving/shadow adayı ONNX FP32; otomatik ML filtresi kapalı.
+  [W10 hafta kapanışı ve kabul sınırları](docs/quality/nlp-w10-gate.md) kayıtlıdır.
 [W14 geçmiş düzeltmeleri](docs/quality/w14-history-remediation.md): düzenlenmiş kriterleri
 koruyan replay, 30 gün saklama süresi ve depolama hata bildirimi eklendi.
 

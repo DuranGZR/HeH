@@ -18,7 +18,7 @@ Eski önerilen klasör adları mevcut frontend/ ve backend/ yapısını yeniden 
 emri değildir. Güncel sözleşme ve uygulanmış semantik düzeltmeler ADR-0015'te korunur.
 
 GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
-- W4 / D16–D20: M0 kuralları mevcut; parser 1.1.1. Son backend koşumu 184 test PASS.
+- W4 / D16–D20: M0 kuralları mevcut; parser 1.1.1. Son backend koşumu 232 test PASS.
 - W5–W6 / D21–D30: yazı/ses yazılımı mevcut. Gerçek iOS/Android metin, mikrofon,
   izin, kesinti ve dış uygulama dönüşü kabulü VERIFY_REQUIRED.
 - W7–W8 / D31–D40: ontology/validator, 625 geliştirme sorgusu, 437/94/94 grup split'i
@@ -39,7 +39,29 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
   tekrarı checkpoint/eğri/tahminde birebir eşleşti. M0/M1/M2 kalite-maliyet raporu var.
   W9 çevrimdışı deney/karşılaştırma kabulü PASS; üretime model geçişi ONAYLANMADI.
   Kanıt: docs/quality/nlp-w9-gate.md ve JSON deney raporları. API hâlâ M0 kullanır.
-- W10–W11 / D46–D55: hibrit/semantik aday, kalibrasyon, ONNX ve shadow BAŞLANMADI.
+- W10 / D46: kural kilitli aday grafiği ve checkpoint doğrulamalı offline inference PASS.
+  Gerçek Distil ile 625/625 kural grafiği aynı; 29 bağlanmamış inceleme adayı.
+  Fiyat/NOT/OR ve unparsed korunur; ML aktif filtre üretmez. 16 geçersiz BIO sorgusu
+  ayrı tutulur. Kanıt: docs/quality/w10-d46-hybrid.md.
+  D47 semantik deney/veri kabulü PASS: 31 kavram, 2.731 gold-span/challenge örneği,
+  gerçek multilingual MiniLM, Recall@K/false-match/cutoff/p95 ölçüldü. Dev güvenli
+  eşik koşulu sağlanmadı; semantik tamamlama KAPALI. Kaynaklar/iki offline tekrar
+  hash'lerle doğrulandı. Kanıt: docs/quality/w10-d47-semantic.md.
+  D48 kalibrasyon/inceleme yazılımı ve deney kabulü PASS: dev fit/seçim grupları ayrı,
+  1.908 etiketlenebilir mention, confidence bin/ECE/Brier ve alan desteği ölçüldü.
+  Sigmoid seçim Brier'ını kötüleştirdi; kalibrasyon ONAYLANMADI, eşikler null.
+  625/625 kural grafiği korundu; 245 mention insan incelemesinde, yüzde/aktif filtre yok.
+  Kanıt: docs/quality/w10-d48-calibration.md.
+  D49 export/ölçüm yazılımı PASS: FP32/FP16 ham ve normalize 625'er sorguda
+  span/kategori/OOD %100 eşdeğer; INT8 span %97,60/%94,56 ile FAIL, reddedildi.
+  ONNX FP32 CPU p95 ham/normalize 17,30/16,76 ms; inceleme akışı p95 22,72 ms.
+  RAM ve M0/M1/M2/M3 ablation gerçek ölçüldü; etkin M3 grafiği M0 ile aynı,
+  kalite artışı/kalibrasyon onaylanmadı. Kanıt: docs/quality/nlp-ablation.md.
+  D50 seçim kararı tamam: ürün yolu M0, W11 serving/shadow adayı ONNX FP32.
+  Etkin M3 kalite artışı kanıtlanmadığından ML üretim geçişi ONAYLANMADI.
+  W10 çevrimdışı yazılım/deney/seçim kapsamı tamam; başarısız INT8/kalibrasyon
+  onaylanmış sayılmaz. Kanıt: docs/adr/0007-nlp-model-decision.md ve
+  docs/quality/nlp-w10-gate.md. D51–D55 serving/shadow kabulü henüz başlamadı.
   Modelin üretime alınması ölçülen faydaya bağlıdır; eğitim hedefi iptal edilmedi.
 - W12–W13: fiziksel provider kanıtı ve iki platform widget kabulü açık;
   Android widget kapalı. W14 geçmiş replay/silinen kriter düzeltmesi, 30 gün TTL,
@@ -48,9 +70,9 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
 - W15: güvenlik kodu ve staging tanımı var; canlı deploy/rollback doğrulanmadı.
   W16–W18 yük/pilot/mağaza/yayın kabulü tamam değil. Yayın kapısı BLOCKED.
 - Güncel kanıt: docs/quality/nlp-w8-gate.md ve docs/quality/nlp-quality-iteration.md;
-  frontend son kalite koşumu 21 paket/97 test PASS; izole ML 36 test PASS.
+  frontend son kalite koşumu 21 paket/97 test PASS; izole ML 53 test PASS.
   Yazılım PASS, cihaz kabulü değildir.
-- Devam noktası: W10 / D46 kural öncelikli hibrit aday birleştirme.
+- Devam noktası: W11 / D51 ONNX adapter/registry ve güvenli fallback.
   W8 veri standardı ve bağımsız kabul
   eksikleri açık izlenir; gerçek cihaz testleri kullanıcı kararıyla kodlama sonundadır.
 - Commit/push/merge/deploy/yayın ancak kullanıcının açık talimatıyla yapılır.
@@ -2028,11 +2050,17 @@ D49 — ONNX Runtime (INT8/FP16) export, parity ve tam ablation
   İş: DistilBERTurk -> ONNX FP16/INT8 export ve quantize; PyTorch referansıyla span eşdeğerliği, CPU p95 (~30-50ms), RAM ve M0/M1/M2/M3 ablation.
   Dosya/kanıt: ml/heh_nlp/export_onnx.py; docs/quality/nlp-ablation.md; scripts/nlp/benchmark.py.
   Test/kabul: ONNX parity >= %99.5; p95/RAM tablosu gerçek ölçümle doldurulur, tahmin yok.
+  Güncel kanıt (29.11): docs/quality/nlp-ablation.md; w10-d49-onnx.json ve
+  w10-d49-export.json. Export/ölçüm tamam; FP32/FP16 runtime PASS, INT8 parity FAIL.
+  M3 etkin grafiği 625/625 M0 ile aynı; ürün geçişi/bağımsız kabul değildir.
 
 D50 — NLP Gate D: model ve runtime seçim kararı
   İş: Ölçülen kalite, ONNX CPU p95, RAM, lisans ve bakım yüküne göre M0 vs M3 (ONNX) kararı; explicit ADR.
   Dosya/kanıt: docs/adr/0007-nlp-model-decision.md; docs/quality/nlp-w10-gate.md.
   Test/kabul: Kanıtlı uplift + p95 bütçe uyumu yoksa rules-only devam edilir.
+  Güncel karar (29.11): ADR-0007 ve nlp-w10-gate.md; M0 ürün yolu korunur.
+  ONNX FP32 yalnız W11 geliştirme adayı; INT8 reddedildi, kalibrasyon/semantik
+  kapalı. Etkin kalite artışı yok; ML üretime alınmadı. W10 deney/seçim işi tamam.
 
 
 ------------------------ W11 / GÜN 51–55 ------------------------

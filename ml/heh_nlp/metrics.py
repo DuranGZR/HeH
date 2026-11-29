@@ -5,35 +5,9 @@ from collections import Counter
 
 from sklearn.metrics import accuracy_score, classification_report, f1_score
 
+from heh_nlp.bio import SLOT_FIELDS
+from heh_nlp.bio import decode_bio as decode_bio
 from heh_nlp.data import target
-from heh_nlp.data_collator import SLOT_FIELDS
-
-
-def decode_bio(tags, word_offsets):
-    """Decode word-level BIO, treating an orphan I as a new entity explicitly."""
-    spans = []
-    current = None
-    invalid = 0
-    for tag, (start, end) in zip(tags, word_offsets, strict=True):
-        if tag == "O":
-            if current:
-                spans.append(current)
-                current = None
-            continue
-        prefix, field = tag.split("-", 1)
-        if prefix not in ("B", "I") or field not in SLOT_FIELDS:
-            raise ValueError("Invalid BIO label")
-        if prefix == "I" and (current is None or current[0] != field):
-            invalid += 1
-        if prefix == "I" and current and current[0] == field:
-            current = (field, current[1], end)
-        else:
-            if current:
-                spans.append(current)
-            current = (field, start, end)
-    if current:
-        spans.append(current)
-    return spans, invalid
 
 
 def entity_counts(expected, predicted):

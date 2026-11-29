@@ -147,13 +147,13 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "ml/uv.lock"
       - name: Install locked offline ML dependencies
-        run: uv sync --frozen --extra training --dev
+        run: uv sync --frozen --extra training --extra export --dev
       - name: Check ML formatting and lint
         run: |
-          uv run --extra training ruff format --check .
-          uv run --extra training ruff check .
+          uv run --extra training --extra export ruff format --check .
+          uv run --extra training --extra export ruff check .
       - name: Check corpus, training isolation and token alignment without network
-        run: uv run --extra training pytest -q
+        run: uv run --extra training --extra export pytest -q
 
   ci-gate:
     name: CI Gate
