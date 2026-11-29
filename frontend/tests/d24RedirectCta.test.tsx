@@ -16,6 +16,30 @@ const BASE_NOTICE =
   "Doğrulanan ölçütler web kanıtına dayanır; mobil uygulama doğrulaması beklenir.";
 
 describe("D24 RedirectCTA, Deep-Link Fallback, Open-Redirect Blocking & Honesty", () => {
+  it("preserves partial-search CTA honesty without redundant bottom text clutter", async () => {
+    const parsed = await new MockSearchTransport().parseSearch({
+      text: "Nike olmasın beyaz koşu ayakkabısı",
+    });
+    const breakdown = buildRedirectBreakdown(parsed.resolution);
+    expect(breakdown.hasPartialWarning).toBe(true);
+    expect(breakdown.unsupportedNames).toEqual(["Nike olmasın"]);
+
+    await render(
+      <HehThemeProvider initialMode="light" initialReduceMotion>
+        <RedirectCTA
+          resolution={parsed.resolution}
+          ctaLabel="Kısmi aramayı aç"
+          disabled={false}
+          isBusy={false}
+          externalOpenError={null}
+          onPressOpenExternal={jest.fn()}
+        />
+      </HehThemeProvider>,
+    );
+    expect(screen.getByText("Kısmi aramayı aç")).toBeTruthy();
+    expect(screen.queryByText(/Filtre uygulandı/)).toBeNull();
+  });
+
   it("blocks open-redirect, percent-encoded CRLF, arbitrary paths, and unallowlisted query params", () => {
     expect(validateExternalProviderUrl("https://www.trendyol.com/sr?wc=118&prc=0-3000")).toBe(true);
     expect(
@@ -150,19 +174,10 @@ describe("D24 RedirectCTA, Deep-Link Fallback, Open-Redirect Blocking & Honesty"
       </HehThemeProvider>,
     );
 
-    expect(screen.getByTestId("redirect-pill-applied").props.children.props.children).toBe(
-      "Web doğrulandı: 2",
-    );
-    expect(screen.getByTestId("redirect-pill-query-only").props.children.props.children).toBe(
-      "Metinde: 1",
-    );
-    expect(screen.getByTestId("redirect-pill-unsupported").props.children.props.children).toBe(
-      "Uygulanamadı: 1",
-    );
     expect(screen.queryByText(/Filtre uygulandı/)).toBeNull();
-    expect(screen.getByTestId("redirect-partial-warning")).toBeTruthy();
-    expect(screen.getByText(/Beyaz olmasın/)).toBeTruthy();
     expect(screen.getByText("Kısmi aramayı aç")).toBeTruthy();
+    expect(breakdown.queryOnlyLabel).toBe("Metinde: 1");
+    expect(breakdown.unsupportedLabel).toBe("Uygulanamadı: 1");
   });
 
   it("shows 'Filtre uygulandı' only when dual-verified and prevents double-tap while opening", async () => {

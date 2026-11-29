@@ -25,7 +25,8 @@ MAX_CRITERIA_COUNT: Final[int] = 64
 MAX_LOGIC_GROUPS: Final[int] = 32
 MAX_GROUP_CRITERION_IDS: Final[int] = 32
 MAX_CRITERION_VALUE_ITEMS: Final[int] = 32
-PARSER_VERSION: Final[str] = "1.0.0"
+PARSER_VERSION: Final[str] = "1.1.1"
+MAX_PRICE_AMOUNT: Final[Decimal] = Decimal("1000000000")
 CANONICAL_INTENT_SCHEMA_VERSION: Final[Literal["2.0.0"]] = "2.0.0"
 
 LogicalOperator = Literal["all_of", "any_of", "not"]
@@ -40,6 +41,7 @@ CriterionField = Literal[
     "attribute",
     "model",
     "sorting",
+    "unparsed",
 ]
 CriterionOperator = Literal["eq", "in", "not_in", "gte", "lte", "between"]
 CriterionProvenance = Literal["rule", "ml_candidate", "user_edit"]
@@ -50,6 +52,35 @@ WarningLevel = Literal["none", "partial", "critical"]
 
 _ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
 _CONTROL_WHITESPACE_RE = re.compile(r"[\x00-\x1f\x7f]")
+_CONVERSATIONAL_FILLER_PHRASES_RE = re.compile(
+    r"(?<!\w)(?:bir\s+tane|bir\s+de|almak\s+istiyorum|bakmak\s+istiyorum|g[öo]rmek\s+istiyorum)(?!\w)"
+)
+_CONVERSATIONAL_FILLER_TOKENS_RE = re.compile(
+    r"(?<!\w)(?:kendime|kendim|bana|bize|tane|adet|ayr[ıi]ca|bakmak|bak[ıi]yorum|bakaca[ğg][ıi]m|"
+    r"almak|alsam|g[öo]rmek|istiyorum|ar[ıi]yorum|olsun|olan|marka(?:s[ıi])?|renk|rengi|"
+    r"fiyat(?:[ıi])?|b[üu]t[çc]e(?:m)?|l[üu]tfen|laz[ıi]m|gerek|[şs]art)(?!\w)"
+)
+_DANGLING_BIR_RE = re.compile(
+    r"(?<!\w)bir(?!\w)(?!\s+(?:bin|y[üu]z|yuz|milyon|bu[çc]uk|bucuk|litre|l|kg|gr|g|gb|tb|"
+    r"in[çc]|inc|saat|mah|cm|mm|w|hz|pa|db|mp)\b)"
+)
+_LEADING_EDGE_FILLER_RE = re.compile(r"^(?:[\s,;]+|(?:ve|ile|de|da|hem)\b)+")
+_TRAILING_EDGE_FILLER_RE = re.compile(r"(?:[\s,;]+|\b(?:ve|ile|de|da|hem|i[çc]in|kadar))+$")
+
+
+def strip_conversational_fillers(raw: str) -> str:
+    """Strip harmless Turkish conversational filler without altering NOT or OR semantics."""
+    cleaned = normalize_turkish_text(raw)
+    cleaned = _CONVERSATIONAL_FILLER_PHRASES_RE.sub(" ", cleaned)
+    cleaned = _CONVERSATIONAL_FILLER_TOKENS_RE.sub(" ", cleaned)
+    cleaned = _DANGLING_BIR_RE.sub(" ", cleaned)
+    cleaned = " ".join(cleaned.split())
+    previous = None
+    while cleaned and cleaned != previous:
+        previous = cleaned
+        cleaned = _LEADING_EDGE_FILLER_RE.sub("", cleaned).strip()
+        cleaned = _TRAILING_EDGE_FILLER_RE.sub("", cleaned).strip()
+    return cleaned
 
 
 def normalize_display_query(raw: str) -> str:
@@ -72,8 +103,8 @@ class PriceValue(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    min_amount: Decimal | None = None
-    max_amount: Decimal | None = None
+    min_amount: Decimal | None = Field(default=None, ge=0, le=MAX_PRICE_AMOUNT, decimal_places=2)
+    max_amount: Decimal | None = Field(default=None, ge=0, le=MAX_PRICE_AMOUNT, decimal_places=2)
     min_inclusive: bool = True
     max_inclusive: bool = True
     currency: Literal["TRY"] = "TRY"
@@ -92,6 +123,8 @@ class PriceValue(BaseModel):
             and self.min_amount > self.max_amount
         ):
             raise ValueError("min_amount cannot exceed max_amount")
+        if self.min_amount == self.max_amount and not (self.min_inclusive and self.max_inclusive):
+            raise ValueError("Exclusive equal bounds form an empty price interval")
         return self
 
 
@@ -136,8 +169,32 @@ class SearchCriterionNode(BaseModel):
         if self.field == "price":
             if not isinstance(self.value, PriceValue):
                 raise ValueError("price criterion requires PriceValue")
+            if self.operator not in {"lte", "gte", "between"}:
+                raise ValueError("price criterion requires a price-bound operator")
+            if self.operator == "lte" and (
+                self.value.max_amount is None or self.value.min_amount not in {None, Decimal(0)}
+            ):
+                raise ValueError("lte requires an upper bound and no positive lower bound")
+            if self.operator == "gte" and (
+                self.value.min_amount is None or self.value.max_amount is not None
+            ):
+                raise ValueError("gte requires only a lower bound")
+            if self.operator == "between" and (
+                self.value.min_amount is None or self.value.max_amount is None
+            ):
+                raise ValueError("between requires both bounds")
         elif isinstance(self.value, PriceValue):
             raise ValueError("PriceValue is only valid for field='price'")
+        elif self.operator not in {"eq", "in", "not_in"}:
+            raise ValueError("Non-price criteria require eq, in or not_in")
+        elif (self.operator == "eq") != isinstance(self.value, str):
+            raise ValueError("eq requires a string; in/not_in require a value tuple")
+        values = (self.value,) if isinstance(self.value, str) else self.value
+        if isinstance(values, tuple) and (
+            not values
+            or any(not value.strip() or len(value) > MAX_QUERY_LENGTH for value in values)
+        ):
+            raise ValueError("criterion values must be nonempty strings of at most 500 characters")
         if isinstance(self.value, tuple) and len(self.value) > MAX_CRITERION_VALUE_ITEMS:
             raise ValueError(f"criterion tuple cannot exceed {MAX_CRITERION_VALUE_ITEMS} items")
 
@@ -176,6 +233,7 @@ class SearchIntentV2(BaseModel):
 
     schema_version: Literal["2.0.0"] = CANONICAL_INTENT_SCHEMA_VERSION
     ontology_version: str = Field(default=ONTOLOGY_SCHEMA_VERSION, min_length=1, max_length=32)
+    span_coordinate_space: Literal["normalized_query"] = "normalized_query"
     intent_type: IntentType = "product_search"
     raw_query: str = Field(min_length=1, max_length=MAX_QUERY_LENGTH)
     normalized_query: str = Field(min_length=1, max_length=MAX_QUERY_LENGTH)
@@ -199,7 +257,8 @@ class SearchIntentV2(BaseModel):
 
     @model_validator(mode="after")
     def _validate_ast_integrity(self) -> "SearchIntentV2":
-        max_span_bound = max(len(self.raw_query), len(self.normalized_query))
+        # Parser spans always refer to normalized_query, including length-changing ASR aliases.
+        max_span_bound = len(self.normalized_query)
         nodes_by_id: dict[str, SearchCriterionNode] = {}
         for criterion in self.criteria:
             if criterion.id in nodes_by_id:

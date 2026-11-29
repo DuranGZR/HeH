@@ -30,7 +30,7 @@ def test_ontology_yaml_matches_frozen_domain_catalog_and_aliases() -> None:
     yaml_catalog = load_ontology_catalog()
     assert yaml_catalog == ONTOLOGY_CATALOG_V1
     assert len(yaml_catalog.showcase_categories) == 5
-    assert len(yaml_catalog.long_tail_categories) == 15
+    assert len(yaml_catalog.long_tail_categories) == 16
 
     catalog_by_key = {
         node.canonical_key: node

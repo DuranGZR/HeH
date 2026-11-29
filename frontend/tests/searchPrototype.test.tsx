@@ -61,11 +61,15 @@ describe("D07 Home, Text Composer & Overflow Prototype", () => {
     await fireEvent.press(screen.getByTestId("more-item-privacy"));
     expect(screen.getByTestId("more-menu-notice")).toBeTruthy();
 
+    await fireEvent.press(screen.getByTestId("menu-page-back"));
+    await fireEvent.press(screen.getByTestId("more-item-settings"));
+    await fireEvent.press(screen.getByTestId("settings-theme"));
     await fireEvent.press(screen.getByTestId("theme-option-dark"));
     expect(screen.getByTestId("theme-option-dark").props.accessibilityState).toEqual(
       expect.objectContaining({ selected: true }),
     );
 
+    await fireEvent.press(screen.getByTestId("menu-page-back"));
     await fireEvent.press(screen.getByTestId("more-menu-close"));
     expect(screen.queryByTestId("more-menu-sheet")).toBeNull();
   });

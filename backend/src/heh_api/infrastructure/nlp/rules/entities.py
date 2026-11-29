@@ -15,14 +15,52 @@ from heh_api.infrastructure.nlp.rules.normalize import NormalizationResult
 EntityKind = Literal["category", "brand", "color", "size", "gender", "attribute"]
 
 _ACCESSORY_HEAD_NOUN_PATTERN = re.compile(
-    r"^\s+(?:(?:\d+[a-z0-9]*|[aszm]\d+|m\d+|pro|max|plus|ultra|mini|fe|air|"
-    r"s[ıi]rt|omuz|el|ekran|silikon|[şs]effaf|deri|koruma|ta[şs][ıi]ma)\s+)*"
+    r"^\s+(?:(?:\d+(?:[.,]\d+)?[a-z0-9]*|[aszm]\d+|m\d+|pro|max|plus|ultra|mini|fe|air|"
+    r"s[ıi]rt|omuz|el|ekran|silikon|[şs]effaf|deri|ke[çc]e|koruma|ta[şs][ıi]ma|k[ıi]r[ıi]lmaz)\s+)*"
     r"(?:[çc]anta(?:s[ıi]|lar[ıi]?)?|k[ıi]l[ıi]f(?:[ıi]|lar[ıi]?)?|kordon(?:u|lar[ıi]?)?|"
     r"stant|stand[ıi]|boya(?:s[ıi])?|koruyucu(?:su)?|ask[ıi](?:s[ıi])?|"
-    r"kutu(?:su)?|kablosu|adapt[öo]r[üu]?|[şs]arj(?:[ıi]|l[ıi])?\s+kablosu)\b"
+    r"kutu(?:su)?|kablosu|adapt[öo]r[üu]?|[şs]arj\s+(?:adapt[öo]r[üu]?|kablosu|aleti)|cam[ıi]?|"
+    r"b[öo]lmeli|uyumlu|i[çc]in)\b"
+)
+_CLAUSE_ACCESSORY_RE = re.compile(
+    r"\b(?:k[ıi]l[ıi]f[ıi]?|kordon[u]?|stant|stand[ıi]|ekran\s+koruyucu|k[ıi]r[ıi]lmaz\s+cam|"
+    r"ta[şs][ıi]ma\s+(?:k[ıi]l[ıi]f[ıi]|[çc]antas[ıi])|[şs]arj\s+(?:adapt[öo]r[üu]|kablosu|aleti)|"
+    r"ayakkab[ıi]\s+boyas[ıi]|b[öo]lmeli)\b"
 )
 _SKINCARE_CONTEXT_RE = re.compile(
     r"\b(?:cilt|y[üu]z|g[üu]ne[şs]|el|nemlendirici|bak[ıi]m|gece|v[üu]cut|kremi)\b"
+)
+_KIDS_AGE_HINT_RE = re.compile(r"(?<!\w)\d{1,2}\s*-\s*\d{1,2}\s*ya[şs]\b")
+_MULTI_COLOR_LIST_ITEM_RE = (
+    r"(?:siyah|beyaz|lacivert|k[ıi]rm[ıi]z[ıi]|bordo|gri|f[üu]me|antrasit|ye[şs]il|haki|"
+    r"sar[ıi]|kahverengi|taba|bej|krem|ekru|mavi)"
+)
+_SPOKEN_FOOTWEAR_SIZE_MAP: dict[str, str] = {
+    "otuz altı": "36",
+    "otuz alti": "36",
+    "otuz yedi": "37",
+    "otuz sekiz": "38",
+    "otuz dokuz": "39",
+    "kırk": "40",
+    "kirk": "40",
+    "kırk bir": "41",
+    "kirk bir": "41",
+    "kırk iki": "42",
+    "kirk iki": "42",
+    "kırk üç": "43",
+    "kirk uc": "43",
+    "kırk uc": "43",
+    "kirk üç": "43",
+    "kırk dört": "44",
+    "kirk dort": "44",
+    "kırk beş": "45",
+    "kirk bes": "45",
+    "kırk altı": "46",
+    "kirk alti": "46",
+}
+_SPOKEN_FOOTWEAR_PATTERN = re.compile(
+    r"(?<!\w)(otuz\s+(?:alt[ıi]|yedi|sekiz|dokuz)|"
+    r"k[ıi]rk(?:\s+(?:bir|iki|[üu][çc]|d[öo]rt|be[şs]|alt[ıi]))?)\s*(?:numara|no)\b"
 )
 _GENDER_ALIAS_PATTERNS: tuple[tuple[str, str, re.Pattern[str]], ...] = (
     ("erkek", "Erkek", re.compile(r"(?<!\w)erkek(?:ler)?\b")),
@@ -30,7 +68,7 @@ _GENDER_ALIAS_PATTERNS: tuple[tuple[str, str, re.Pattern[str]], ...] = (
     ("cocuk", "Çocuk", re.compile(r"(?<!\w)[çc]ocuk(?:lar)?\b")),
 )
 _GENDER_NEGATION_LOOKAHEAD_RE = re.compile(
-    r"^\s*(?:(?:de|da)\s+)?(?:olmas[ıi]n|olmayan|hari[çc](?:tir|t[ıi]r)?|d[ıi][şs][ıi]nda|istemiyorum|de[ğg]il)\b"
+    r"^\s*(?:(?:de|da)\s+)?(?:olmas[ıi]n|olmayan|hari[çc](?:tir|t[ıi]r)?|d[ıi][şs][ıi]nda|istemiyorum|istemem|istenmiyor|de[ğg]il)\b"
 )
 
 
@@ -91,6 +129,7 @@ class EntityExtractionResult:
 
     category: CategoryAliasConfig | None
     mentions: tuple[EntityMention, ...]
+    extra_consumed_spans: tuple[tuple[int, int], ...] = ()
 
 
 @lru_cache(maxsize=1)
@@ -114,6 +153,21 @@ def _find_alias_matches(text: str, alias: str) -> list[re.Match[str]]:
     return list(pattern.finditer(text))
 
 
+def _is_accessory_device_modifier(text: str, canonical_key: str, end: int) -> bool:
+    """Block secondary/device category attribution when query seeks an accessory or compartment."""
+    if _ACCESSORY_HEAD_NOUN_PATTERN.match(text[end:]):
+        return True
+    if canonical_key in {"cep_telefonu", "laptop", "akilli_saat", "bluetooth_kulaklik"}:
+        trailing_clause = re.split(
+            r"[,.;!?]|\b(?:veya|ya\s+da|yada|olmas[ıi]n|hari[çc]|d[ıi][şs][ıi]nda)\b",
+            text[end:],
+            maxsplit=1,
+        )[0]
+        if len(trailing_clause) <= 80 and _CLAUSE_ACCESSORY_RE.search(trailing_clause):
+            return True
+    return False
+
+
 def _select_best_category(
     text: str,
     categories: tuple[CategoryAliasConfig, ...],
@@ -122,24 +176,44 @@ def _select_best_category(
     positive_hint_genders: set[str],
     all_hint_genders: set[str],
 ) -> tuple[CategoryAliasConfig | None, tuple[int, int] | None]:
+    has_kids_age = bool(_KIDS_AGE_HINT_RE.search(text))
     best: tuple[int, bool, int, CategoryAliasConfig, tuple[int, int]] | None = None
     for cat in categories:
         if cat.canonical_key == "erkek_mont" and (
             bool(positive_hint_genders & {"kadin", "cocuk"})
+            or has_kids_age
             or ("erkek" in all_hint_genders and "erkek" not in positive_hint_genders)
+        ):
+            continue
+        if cat.canonical_key == "kadin_mont" and (
+            bool(positive_hint_genders & {"erkek", "cocuk"})
+            or has_kids_age
+            or ("kadin" in all_hint_genders and "kadin" not in positive_hint_genders)
+        ):
+            continue
+        if cat.canonical_key == "cocuk_mont" and (
+            bool(positive_hint_genders & {"erkek", "kadin"})
+            or ("cocuk" in all_hint_genders and "cocuk" not in positive_hint_genders)
         ):
             continue
         for alias in cat.aliases:
             for match in _find_alias_matches(text, alias):
                 if _span_overlaps(match.start(), match.end(), occupied):
                     continue
-                if _ACCESSORY_HEAD_NOUN_PATTERN.match(text[match.end() :]):
+                if _is_accessory_device_modifier(text, cat.canonical_key, match.end()):
                     continue
                 score = (len(alias), cat.showcase, -match.start())
                 if best is None or score > best[:3]:
                     best = (*score, cat, (match.start(), match.end()))
     if best is None:
         return None, None
+    if best[3].canonical_key == "mont":
+        if positive_hint_genders == {"erkek"}:
+            return next(cat for cat in categories if cat.canonical_key == "erkek_mont"), best[4]
+        if positive_hint_genders == {"kadin"}:
+            return next(cat for cat in categories if cat.canonical_key == "kadin_mont"), best[4]
+        if positive_hint_genders == {"cocuk"} or (has_kids_age and not positive_hint_genders):
+            return next(cat for cat in categories if cat.canonical_key == "cocuk_mont"), best[4]
     return best[3], best[4]
 
 
@@ -233,8 +307,11 @@ def _extract_footwear_sizes(
     mentions: list[EntityMention] = []
     footwear_set = set(dictionary.footwear_sizes)
 
-    explicit_pattern = re.compile(r"(?<!\w)(\d{2})\s*(?:numara|no)\b")
+    explicit_pattern = re.compile(r"(?<!\w)(\d{2})(?:[.,]\d+)?\s*(?:numara|no)\b")
     for match in explicit_pattern.finditer(text):
+        # Skip fractional sizes like '42.5 değil' so '42.5' is not conflated with integer EU 42
+        if re.match(r"^\d{2}[.,]\d+", match.group(0)):
+            continue
         size_token = match.group(1)
         if size_token not in footwear_set or _span_overlaps(match.start(), match.end(), occupied):
             continue
@@ -250,10 +327,39 @@ def _extract_footwear_sizes(
             )
         )
 
+    for spoken_match in _SPOKEN_FOOTWEAR_PATTERN.finditer(text):
+        spoken_key = " ".join(spoken_match.group(1).split())
+        size_token = _SPOKEN_FOOTWEAR_SIZE_MAP.get(spoken_key)
+        if (
+            size_token is None
+            or size_token not in footwear_set
+            or _span_overlaps(spoken_match.start(), spoken_match.end(), occupied)
+        ):
+            continue
+        occupied.append((spoken_match.start(), spoken_match.end()))
+        mentions.append(
+            EntityMention(
+                kind="size",
+                canonical_key=size_token,
+                display_label=size_token,
+                start=spoken_match.start(),
+                end=spoken_match.end(),
+                raw_span=spoken_match.group(0),
+            )
+        )
+
     if category is not None and category.size_system == "footwear":
         for size_token in dictionary.footwear_sizes:
             for match in _find_alias_matches(text, size_token):
                 if _span_overlaps(match.start(), match.end(), occupied):
+                    continue
+                if match.start() > 0 and text[match.start() - 1] in {".", ","}:
+                    continue
+                if (
+                    match.end() + 1 < len(text)
+                    and text[match.end()] in {".", ","}
+                    and text[match.end() + 1].isdigit()
+                ):
                     continue
                 occupied.append((match.start(), match.end()))
                 mentions.append(
@@ -335,6 +441,7 @@ def extract_entities_and_category(
         all_hint_genders=all_hint_genders,
     )
     mentions: list[EntityMention] = []
+    extra_consumed: list[tuple[int, int]] = []
     # Only skip implied erkek on erkek_mont; keep kadin/cocuk even inside kadin_mont/cocuk_mont
     for gm in gender_mentions:
         if (
@@ -342,6 +449,8 @@ def extract_entities_and_category(
             and category.canonical_key == "erkek_mont"
             and gm.canonical_key == "erkek"
         ):
+            extra_consumed.append((gm.start, gm.end))
+            occupied.append((gm.start, gm.end))
             continue
         mentions.append(gm)
         occupied.append((gm.start, gm.end))
@@ -358,6 +467,36 @@ def extract_entities_and_category(
                 showcase_supported=category.showcase,
             )
         )
+        for alias in sorted(category.aliases, key=len, reverse=True):
+            for match in _find_alias_matches(text, alias):
+                if not _span_overlaps(match.start(), match.end(), [category_span]):
+                    extra_consumed.append((match.start(), match.end()))
+        for candidate in vocab.categories:
+            if candidate.canonical_key in {category.canonical_key, "mont"}:
+                continue
+            for alias in candidate.aliases:
+                for match in _find_alias_matches(text, alias):
+                    if (
+                        not _span_overlaps(match.start(), match.end(), [category_span])
+                        and not _is_accessory_device_modifier(
+                            text, candidate.canonical_key, match.end()
+                        )
+                        and not any(
+                            m.kind == "category" and m.canonical_key == candidate.canonical_key
+                            for m in mentions
+                        )
+                    ):
+                        mentions.append(
+                            EntityMention(
+                                kind="category",
+                                canonical_key=candidate.canonical_key,
+                                display_label=candidate.display_name,
+                                start=match.start(),
+                                end=match.end(),
+                                raw_span=match.group(0),
+                                showcase_supported=candidate.showcase,
+                            )
+                        )
         occupied.append(category_span)
 
     # First check unambiguous colors excluding ambiguous 'mavi' until brand vs color resolves
@@ -434,21 +573,46 @@ def extract_entities_and_category(
                         leading,
                     )
                 )
-                is_apparel_showcase = (
-                    category is not None and category.canonical_key == "erkek_mont"
+                multi_color_seq = bool(
+                    re.match(
+                        rf"^\s*,?\s+{_MULTI_COLOR_LIST_ITEM_RE}(?:\s*,?\s+{_MULTI_COLOR_LIST_ITEM_RE})+",
+                        trailing,
+                    )
                 )
+                has_tek_renk = bool(re.search(r"\btek\s+renk\b", text))
+                is_clothing = category is not None and category.size_system in {
+                    "clothing",
+                    "eu_kids_age",
+                }
+                # Only treat prior non-ambiguous brands as competition when NOT negated
+                clause_before = re.split(
+                    r"\b(?:olmas[ıi]n|olmayan|hari[çc]|d[ıi][şs][ıi]nda|istemiyorum)\b", leading
+                )[-1]
                 other_brand_cooccurs = (
                     matched_non_ambiguous_brand
+                    and bool(
+                        re.search(
+                            "|".join(
+                                rf"\b{re.escape(al)}\b"
+                                for b in vocab.brands
+                                if not b.color_ambiguous
+                                for al in b.aliases
+                            ),
+                            clause_before,
+                        )
+                    )
                     and not brand_or_bridge
                     and not re.match(r"^\s+marka\b", trailing)
                 )
-                # Treat 'mavi' as color when adjacent to a color, color cue, or other brand
+                # Treat 'mavi' as color near color list, 'tek renk', color cue, or positive brand
                 if (
                     is_explicit_color
+                    or multi_color_seq
+                    or (has_tek_renk and not re.match(r"^\s+marka\b", trailing))
                     or color_or_bridge_after
                     or color_or_bridge_before
                     or other_brand_cooccurs
-                    or (not is_apparel_showcase and not re.match(r"^\s+marka\b", trailing))
+                    or (not is_clothing and not re.match(r"^\s+marka\b", trailing))
                 ):
                     continue
             if not brand_cfg.color_ambiguous:
@@ -493,16 +657,19 @@ def extract_entities_and_category(
     mentions.extend(_extract_kids_age_sizes(text, size_occupied))
     mentions.extend(_extract_footwear_sizes(text, vocab, size_occupied, category=category))
 
-    # Extract multiword attributes cleanly
+    # A category phrase can contain explicit attributes ('kablosuz kulaklık').
+    attr_occupied = list(non_model_consumed) + [
+        (m.start, m.end) for m in mentions if m.kind != "category"
+    ]
     attr_candidates = [
         (alias, attr_cfg) for attr_cfg in vocab.attributes for alias in attr_cfg.aliases
     ]
     attr_candidates.sort(key=lambda pair: len(pair[0]), reverse=True)
     for alias, attr_cfg in attr_candidates:
         for match in _find_alias_matches(text, alias):
-            if _span_overlaps(match.start(), match.end(), occupied):
+            if _span_overlaps(match.start(), match.end(), attr_occupied):
                 continue
-            occupied.append((match.start(), match.end()))
+            attr_occupied.append((match.start(), match.end()))
             mentions.append(
                 EntityMention(
                     kind="attribute",
@@ -515,4 +682,8 @@ def extract_entities_and_category(
             )
 
     mentions.sort(key=lambda m: m.start)
-    return EntityExtractionResult(category=category, mentions=tuple(mentions))
+    return EntityExtractionResult(
+        category=category,
+        mentions=tuple(mentions),
+        extra_consumed_spans=tuple(extra_consumed),
+    )

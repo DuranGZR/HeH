@@ -1,19 +1,23 @@
 {
   "provider": "trendyol",
-  "version": "2026.11.25.1",
+  "version": "2026.11.25.2",
   "long_tail_policy": "prc_plus_q",
   "global_colors": [
     {
       "canonical_key": "siyah",
       "display_label": "Siyah",
-      "aliases": ["siyah"],
+      "aliases": [
+        "siyah"
+      ],
       "url_param": "wcl",
       "url_value": "14",
       "status": "WEB_VERIFIED_PENDING_MOBILE",
       "evidence_ref": "evidence/W1/d03-url-observations.json",
-      "verified_platforms": ["web"],
+      "verified_platforms": [
+        "web"
+      ],
       "verified_at": "2026-11-24T17:45:00Z",
-      "expires_at": null
+      "expires_at": "2026-12-01T17:45:00Z"
     }
   ],
   "categories": [
@@ -21,56 +25,76 @@
       "category_key": "erkek_mont",
       "ontology_id": "apparel.outerwear.mens_coat",
       "display_name": "Erkek Mont",
-      "aliases": ["erkek mont", "mont", "kaban"],
+      "aliases": [
+        "erkek mont",
+        "mont",
+        "kaban"
+      ],
       "wc_id": "118",
       "wg_id": "2",
       "gender_label": "Erkek",
       "negative_supported": false,
       "category_status": "WEB_VERIFIED_PENDING_MOBILE",
       "evidence_ref": "evidence/W1/d03-url-observations.json",
-      "verified_platforms": ["web"],
+      "verified_platforms": [
+        "web"
+      ],
       "verified_at": "2026-11-24T17:45:00Z",
-      "expires_at": null,
+      "expires_at": "2026-12-01T17:45:00Z",
       "brands": [
         {
           "canonical_key": "mavi",
           "display_label": "Mavi",
-          "aliases": ["mavi"],
+          "aliases": [
+            "mavi"
+          ],
           "url_param": "wb",
           "url_value": "43",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         }
       ],
       "colors": [
         {
           "canonical_key": "siyah",
           "display_label": "Siyah",
-          "aliases": ["siyah"],
+          "aliases": [
+            "siyah"
+          ],
           "url_param": "wcl",
           "url_value": "14",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         }
       ],
       "sizes": [
         {
           "canonical_key": "m",
           "display_label": "M",
-          "aliases": ["m", "m beden", "medium"],
+          "aliases": [
+            "m",
+            "m beden",
+            "medium"
+          ],
           "url_param": "vr",
           "url_value": "size|group-m",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         }
       ]
     },
@@ -78,54 +102,73 @@
       "category_key": "bluetooth_kulaklik",
       "ontology_id": "electronics.audio.bluetooth_headphones",
       "display_name": "Bluetooth Kulaklık",
-      "aliases": ["bluetooth kulaklık", "bluetooth kulaklik", "kulaklık", "kulaklik"],
+      "aliases": [
+        "bluetooth kulaklık",
+        "bluetooth kulaklik",
+        "kulaklık",
+        "kulaklik"
+      ],
       "wc_id": "108626",
       "wg_id": null,
       "gender_label": null,
       "negative_supported": false,
       "category_status": "WEB_VERIFIED_PENDING_MOBILE",
       "evidence_ref": "evidence/W1/d03-url-observations.json",
-      "verified_platforms": ["web"],
+      "verified_platforms": [
+        "web"
+      ],
       "verified_at": "2026-11-24T17:45:00Z",
-      "expires_at": null,
+      "expires_at": "2026-12-01T17:45:00Z",
       "brands": [
         {
           "canonical_key": "sony",
           "display_label": "Sony",
-          "aliases": ["sony"],
+          "aliases": [
+            "sony"
+          ],
           "url_param": "wb",
           "url_value": "795",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         },
         {
           "canonical_key": "jbl",
           "display_label": "JBL",
-          "aliases": ["jbl"],
+          "aliases": [
+            "jbl"
+          ],
           "url_param": "wb",
           "url_value": "102285",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         }
       ],
       "colors": [
         {
           "canonical_key": "siyah",
           "display_label": "Siyah",
-          "aliases": ["siyah"],
+          "aliases": [
+            "siyah"
+          ],
           "url_param": "wcl",
           "url_value": "14",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         }
       ],
       "sizes": []
@@ -134,68 +177,92 @@
       "category_key": "spor_ayakkabi",
       "ontology_id": "footwear.athletic.sneakers",
       "display_name": "Spor Ayakkabı",
-      "aliases": ["spor ayakkabı", "spor ayakkabi", "ayakkabı", "ayakkabi"],
+      "aliases": [
+        "spor ayakkabı",
+        "spor ayakkabi",
+        "ayakkabı",
+        "ayakkabi"
+      ],
       "wc_id": "109",
       "wg_id": null,
       "gender_label": null,
       "negative_supported": false,
       "category_status": "WEB_VERIFIED_PENDING_MOBILE",
       "evidence_ref": "evidence/W1/d03-url-observations.json",
-      "verified_platforms": ["web"],
+      "verified_platforms": [
+        "web"
+      ],
       "verified_at": "2026-11-24T17:45:00Z",
-      "expires_at": null,
+      "expires_at": "2026-12-01T17:45:00Z",
       "brands": [
         {
           "canonical_key": "nike",
           "display_label": "Nike",
-          "aliases": ["nike"],
+          "aliases": [
+            "nike"
+          ],
           "url_param": "wb",
           "url_value": "44",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         },
         {
           "canonical_key": "puma",
           "display_label": "Puma",
-          "aliases": ["puma"],
+          "aliases": [
+            "puma"
+          ],
           "url_param": "wb",
           "url_value": "160",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         }
       ],
       "colors": [
         {
           "canonical_key": "siyah",
           "display_label": "Siyah",
-          "aliases": ["siyah"],
+          "aliases": [
+            "siyah"
+          ],
           "url_param": "wcl",
           "url_value": "14",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         }
       ],
       "sizes": [
         {
           "canonical_key": "42",
           "display_label": "42",
-          "aliases": ["42", "42 numara"],
+          "aliases": [
+            "42",
+            "42 numara"
+          ],
           "url_param": "vr",
           "url_value": "size|42",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         }
       ]
     },
@@ -203,40 +270,54 @@
       "category_key": "laptop",
       "ontology_id": "electronics.computing.laptop",
       "display_name": "Laptop",
-      "aliases": ["laptop", "dizüstü", "notebook"],
+      "aliases": [
+        "laptop",
+        "dizüstü",
+        "notebook"
+      ],
       "wc_id": "103108",
       "wg_id": null,
       "gender_label": null,
       "negative_supported": false,
       "category_status": "WEB_VERIFIED_PENDING_MOBILE",
       "evidence_ref": "evidence/W1/d03-url-observations.json",
-      "verified_platforms": ["web"],
+      "verified_platforms": [
+        "web"
+      ],
       "verified_at": "2026-11-24T17:45:00Z",
-      "expires_at": null,
+      "expires_at": "2026-12-01T17:45:00Z",
       "brands": [
         {
           "canonical_key": "lenovo",
           "display_label": "Lenovo",
-          "aliases": ["lenovo"],
+          "aliases": [
+            "lenovo"
+          ],
           "url_param": "wb",
           "url_value": "102323",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         },
         {
           "canonical_key": "asus",
           "display_label": "Asus",
-          "aliases": ["asus"],
+          "aliases": [
+            "asus"
+          ],
           "url_param": "wb",
           "url_value": "101606",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         }
       ],
       "colors": [],
@@ -246,57 +327,92 @@
       "category_key": "cep_telefonu",
       "ontology_id": "electronics.mobile.smartphone",
       "display_name": "Cep Telefonu",
-      "aliases": ["cep telefonu", "telefon", "akıllı telefon"],
+      "aliases": [
+        "cep telefonu",
+        "telefon",
+        "akıllı telefon"
+      ],
       "wc_id": "103498",
       "wg_id": null,
       "gender_label": null,
       "negative_supported": false,
       "category_status": "WEB_VERIFIED_PENDING_MOBILE",
       "evidence_ref": "evidence/W1/d03-url-observations.json",
-      "verified_platforms": ["web"],
+      "verified_platforms": [
+        "web"
+      ],
       "verified_at": "2026-11-24T17:45:00Z",
-      "expires_at": null,
+      "expires_at": "2026-12-01T17:45:00Z",
       "brands": [
         {
           "canonical_key": "samsung",
           "display_label": "Samsung",
-          "aliases": ["samsung"],
+          "aliases": [
+            "samsung"
+          ],
           "url_param": "wb",
           "url_value": "794",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         },
         {
           "canonical_key": "apple",
           "display_label": "Apple",
-          "aliases": ["apple", "iphone"],
+          "aliases": [
+            "apple",
+            "iphone"
+          ],
           "url_param": "wb",
           "url_value": "101470",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         }
       ],
       "colors": [
         {
           "canonical_key": "siyah",
           "display_label": "Siyah",
-          "aliases": ["siyah"],
+          "aliases": [
+            "siyah"
+          ],
           "url_param": "wcl",
           "url_value": "14",
           "status": "WEB_VERIFIED_PENDING_MOBILE",
           "evidence_ref": "evidence/W1/d03-url-observations.json",
-          "verified_platforms": ["web"],
+          "verified_platforms": [
+            "web"
+          ],
           "verified_at": "2026-11-24T17:45:00Z",
-          "expires_at": null
+          "expires_at": "2026-12-01T17:45:00Z"
         }
       ],
       "sizes": []
     }
-  ]
+  ],
+  "price_range": {
+    "canonical_key": "price_range",
+    "display_label": "Tam lira dahil fiyat aralığı",
+    "aliases": [
+      "prc"
+    ],
+    "url_param": "prc",
+    "url_value": "range",
+    "status": "WEB_VERIFIED_PENDING_MOBILE",
+    "evidence_ref": "evidence/W1/d02-url-observations.json",
+    "verified_platforms": [
+      "web"
+    ],
+    "verified_at": "2026-11-24T17:45:00Z",
+    "expires_at": "2026-12-01T17:45:00Z"
+  }
 }

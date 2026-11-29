@@ -276,7 +276,7 @@ def evaluate_golden(
     latencies_ms: list[float] = []
     client: TestClient | None = None
     if benchmark_http:
-        app = create_app(Settings(env="test", nlp_mode="rules"))
+        app = create_app(Settings(env="test", nlp_mode="rules", rate_limit_enabled=False))
         client = TestClient(app)
         # Warmup single request so FastAPI lifespan/JSON serializer caches don't skew p95
         client.post(
@@ -340,6 +340,15 @@ def evaluate_golden(
             *(f"attr:{v}" for v in exp.get("negative_attributes", [])),
         }
         counts["negation"].add(pred_neg, gold_neg)
+        gold_positive_overlap = (
+            (pred["pos_brands"] & set(exp.get("negative_brands", [])))
+            or (pred["pos_colors"] & set(exp.get("negative_colors", [])))
+            or (pred["pos_sizes"] & set(exp.get("negative_sizes", [])))
+            or (pred["pos_genders"] & set(exp.get("negative_genders", [])))
+            or (pred["pos_attrs"] & set(exp.get("negative_attributes", [])))
+        )
+        if gold_positive_overlap:
+            zero_negation_leak = False
         if pred_neg == gold_neg:
             negation_exact_hits += 1
 

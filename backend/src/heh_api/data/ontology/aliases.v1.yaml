@@ -1,4 +1,4 @@
-version: "1.0.0"
+version: "1.1.0"
 
 categories:
   - canonical_key: erkek_mont
@@ -8,9 +8,16 @@ categories:
     size_system: clothing
     aliases:
       - erkek mont
+      - erkek kaban
+
+  - canonical_key: mont
+    ontology_id: apparel.outerwear.coat
+    display_name: Mont
+    showcase: false
+    size_system: clothing
+    aliases:
       - şişme mont
       - sisme mont
-      - erkek kaban
       - kabanı
       - kaban
       - parka
@@ -29,6 +36,11 @@ categories:
       - kablosuz kulaklik
       - kulak üstü kulaklık
       - kulak içi kulaklık
+      - kulak ici kulaklik
+      - oyuncu kulaklığı
+      - oyuncu kulakligi
+      - kulaklığı
+      - kulakligi
       - kulaklık
       - kulaklik
 
@@ -56,10 +68,13 @@ categories:
       - dizüstü bilgisayar
       - dizustu bilgisayar
       - oyun bilgisayarı
+      - oyun bilgisayari
+      - laptopu
       - laptop
       - notebook
       - ultrabook
       - dizüstü
+      - dizustu
       - macbook
 
   - canonical_key: cep_telefonu
@@ -83,6 +98,8 @@ categories:
       - oyuncu koltuğu
       - oyuncu koltugu
       - çalışma koltuğu
+      - çalışma koltugu
+      - calisma koltugu
 
   - canonical_key: termos
     ontology_id: home.kitchen.thermos
@@ -119,7 +136,10 @@ categories:
     aliases:
       - kadın şişme mont
       - kadin sisme mont
+      - kadın uzun kaban
+      - kadin uzun kaban
       - kadın montu
+      - kadin montu
       - kadın mont
       - kadin mont
       - kadın kaban
@@ -135,6 +155,8 @@ categories:
     aliases:
       - çocuk şişme mont
       - cocuk sisme mont
+      - çocuk kabanı
+      - cocuk kabani
       - çocuk montu
       - cocuk montu
       - çocuk mont
@@ -241,9 +263,11 @@ categories:
       - cilt bakım kremi
       - cilt bakim kremi
       - yüz bakım kremi
+      - yuz bakim kremi
       - nemlendirici krem
       - güneş kremi
       - gunes kremi
+      - el kremi
 
 brands:
   - canonical_key: mavi
@@ -307,8 +331,38 @@ brands:
   - canonical_key: zara
     display_label: Zara
     aliases: ["zara"]
+  - canonical_key: huawei
+    display_label: Huawei
+    aliases: ["huawei"]
+  - canonical_key: philips
+    display_label: Philips
+    aliases: ["philips"]
+  - canonical_key: roborock
+    display_label: Roborock
+    aliases: ["roborock"]
+  - canonical_key: stanley
+    display_label: Stanley
+    aliases: ["stanley"]
+  - canonical_key: delonghi
+    display_label: Delonghi
+    aliases: ["delonghi"]
+  - canonical_key: logitech
+    display_label: Logitech
+    aliases: ["logitech"]
+  - canonical_key: la_roche
+    display_label: La Roche Posay
+    aliases: ["la roche posay", "la roche"]
+  - canonical_key: contigo
+    display_label: Contigo
+    aliases: ["contigo"]
+  - canonical_key: bioderma
+    display_label: Bioderma
+    aliases: ["bioderma"]
 
 colors:
+  - canonical_key: sari
+    display_label: Sarı
+    aliases: ["sarı", "sari"]
   - canonical_key: siyah
     display_label: Siyah
     aliases: ["siyah"]
@@ -369,7 +423,7 @@ attributes:
     aliases: ["aktif gürültü engelleme", "gürültü engelleme", "anc"]
   - canonical_key: su_gecirmez
     display_label: Su Geçirmez
-    aliases: ["su geçirmez", "suya dayanıklı"]
+    aliases: ["su geçirmez", "suya dayanıklı", "suya dayanikli", "su almayan"]
   - canonical_key: kulak_ustu
     display_label: Kulak Üstü
     aliases: ["kulak üstü"]
@@ -379,6 +433,9 @@ attributes:
   - canonical_key: kablosuz
     display_label: Kablosuz
     aliases: ["kablosuz", "bluetooth"]
+  - canonical_key: kablolu
+    display_label: Kablolu
+    aliases: ["kablolu"]
   - canonical_key: ergonomik
     display_label: Ergonomik
     aliases: ["ergonomik"]
@@ -388,3 +445,69 @@ attributes:
   - canonical_key: pamuk
     display_label: Pamuk
     aliases: ["pamuk", "pamuklu"]
+  - canonical_key: paslanmaz_celik
+    display_label: Paslanmaz Çelik
+    aliases: ["paslanmaz çelik", "paslanmaz celik"]
+  - canonical_key: celik
+    display_label: Çelik
+    aliases: ["çelik", "celik"]
+  - canonical_key: kumas
+    display_label: Kumaş
+    aliases: ["kumaş", "kumas"]
+  - canonical_key: plastik
+    display_label: Plastik
+    aliases: ["plastik"]
+  - canonical_key: teflon
+    display_label: Teflon
+    aliases: ["teflon"]
+  - canonical_key: freedos
+    display_label: FreeDOS
+    aliases: ["freedos"]
+  - canonical_key: windows
+    display_label: Windows
+    aliases: ["windows"]
+  - canonical_key: kapsullu
+    display_label: Kapsüllü
+    aliases: ["kapsüllü", "kapsullu"]
+  - canonical_key: paraben
+    display_label: Paraben
+    aliases: ["paraben"]
+  - canonical_key: parfumsuz
+    display_label: Parfümsüz
+    aliases: ["parfümsüz", "parfumsuz"]
+  - canonical_key: rgb
+    display_label: RGB
+    aliases: ["rgb"]
+  - canonical_key: mop
+    display_label: Mop
+    aliases: ["mop"]
+  - canonical_key: gps
+    display_label: GPS
+    aliases: ["gps"]
+  - canonical_key: ips
+    display_label: IPS
+    aliases: ["ips"]
+  - canonical_key: mikrofonlu
+    display_label: Mikrofonlu
+    aliases: ["mikrofonlu"]
+  - canonical_key: hizli_sarj
+    display_label: Hızlı Şarj
+    aliases: ["hızlı şarj", "hizli sarj"]
+  - canonical_key: nefes_alan
+    display_label: Nefes Alan
+    aliases: ["nefes alan"]
+  - canonical_key: cift_hat
+    display_label: Çift Hatlı
+    aliases: ["çift hatlı", "cift hatli", "çift hat", "cift hat"]
+  - canonical_key: bel_destegi
+    display_label: Bel Desteği
+    aliases: ["bel destekli", "bel desteği", "bel destegi"]
+  - canonical_key: kapusonlu
+    display_label: Kapüşonlu
+    aliases: ["kapüşonlu", "kapuşonlu", "kapusonlu"]
+  - canonical_key: pivot
+    display_label: Pivot
+    aliases: ["pivot"]
+  - canonical_key: hotswap
+    display_label: Hot-Swap
+    aliases: ["hotswap", "hot swap"]

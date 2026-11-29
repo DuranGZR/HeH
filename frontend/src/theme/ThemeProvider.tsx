@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -19,6 +20,7 @@ import {
 } from "./colors";
 import { ICON_SIZES, ICON_SPECS, ICON_STROKE_WIDTH, STATUS_ICON_SPECS } from "./icons";
 import { resolveMotionSpec, type ResolvedMotionSpec } from "./motion";
+import { getThemeShadows, type ThemeShadowSet } from "./shadows";
 import {
   BORDER_WIDTH,
   HIT_SLOP_DEFAULT,
@@ -35,6 +37,7 @@ export interface HehThemeContextValue {
   readonly scheme: ResolvedThemeScheme;
   readonly isDark: boolean;
   readonly palette: ThemeColorPalette;
+  readonly shadows: ThemeShadowSet;
   readonly statusTokens: Readonly<Record<CriterionVisualStatus, StatusBadgePalette>>;
   readonly statusIcons: typeof STATUS_ICON_SPECS;
   readonly typography: typeof TYPOGRAPHY;
@@ -78,6 +81,7 @@ function createThemeValue(
     scheme,
     isDark: scheme === "dark",
     palette: THEME_PALETTES[scheme],
+    shadows: getThemeShadows(scheme === "dark"),
     statusTokens: STATUS_BADGE_TOKENS[scheme],
     statusIcons: STATUS_ICON_SPECS,
     typography: TYPOGRAPHY,
@@ -145,8 +149,8 @@ function writePersistedThemeMode(nextMode: ThemeMode): void {
 }
 
 /**
- * Provides reactive monochrome Light/Dark palettes, responsive breakpoints,
- * and OS Reduce Motion settings across all screens.
+ * Provides reactive Light/Dark Tahini Cream & Thunder Navy palettes,
+ * responsive breakpoints, and OS Reduce Motion settings across all screens.
  */
 export function HehThemeProvider({
   children,
@@ -160,12 +164,15 @@ export function HehThemeProvider({
   );
   const [reducedMotion, setReducedMotion] = useState<boolean>(initialReduceMotion ?? false);
 
-  const setMode = (nextMode: ThemeMode): void => {
-    setModeState(nextMode);
-    if (initialMode === undefined) {
-      writePersistedThemeMode(nextMode);
-    }
-  };
+  const setMode = useCallback(
+    (nextMode: ThemeMode): void => {
+      setModeState(nextMode);
+      if (initialMode === undefined) {
+        writePersistedThemeMode(nextMode);
+      }
+    },
+    [initialMode],
+  );
 
   useEffect(() => {
     if (initialReduceMotion !== undefined) {
@@ -206,7 +213,7 @@ export function HehThemeProvider({
   return <HehThemeContext.Provider value={value}>{children}</HehThemeContext.Provider>;
 }
 
-/** Access current HEH monochrome design tokens, layout metrics, and motion settings. */
+/** Access current HEH design tokens, layout metrics, and motion settings. */
 export function useHehTheme(): HehThemeContextValue {
   return useContext(HehThemeContext);
 }

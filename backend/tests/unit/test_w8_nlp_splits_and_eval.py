@@ -165,20 +165,26 @@ def test_w8_frozen_m0_benchmark_and_gate_report_invariants() -> None:
     assert dev.ood_acc >= 0.95
     assert test.ood_acc >= 0.95
     assert unseen.category_crit_f1 >= 0.95
-    assert unseen.core_micro_f1 >= 0.85
+    assert unseen.core_micro_f1 >= 0.97
+    assert unseen.attribute_f1 >= 0.98
+    assert unseen.conflict_precision == 1.0
+    assert unseen.conflict_recall == 1.0
+    assert unseen.conflict_abstained == unseen.conflict_total
 
     gate_markdown = format_w8_markdown_report(manifest, split_reports, slice_reports)
     assert "**Gate Status:** `PASS`" in gate_markdown
+    assert "DATA INTEGRITY ONLY" in gate_markdown
+    assert "**Product Release Gate:** `BLOCKED`" in gate_markdown
     assert manifest["locked_test_sha256"] in gate_markdown
     assert f"`{manifest['total_records']}` unique Turkish queries" in gate_markdown
 
-    # `/docs/` is gitignored on CI; verify local saved report's non-timing facts when present.
+    # The benchmark is a versioned artifact; missing evidence must fail in clean checkouts.
     gate_report = _REPO_ROOT / "docs" / "quality" / "nlp-w8-gate.md"
-    if gate_report.is_file():
-        saved_report = gate_report.read_text(encoding="utf-8")
-        assert "**Gate Status:** `PASS`" in saved_report
-        assert manifest["locked_test_sha256"] in saved_report
-        assert (
-            f"**{split_reports['train'].core_micro_f1:.4f}** | "
-            f"**{dev.core_micro_f1:.4f}** | **{test.core_micro_f1:.4f}**"
-        ) in saved_report
+    saved_report = gate_report.read_text(encoding="utf-8")
+    assert "**Gate Status:** `PASS`" in saved_report
+    assert "**Product Release Gate:** `BLOCKED`" in saved_report
+    assert manifest["locked_test_sha256"] in saved_report
+    assert (
+        f"**{split_reports['train'].core_micro_f1:.4f}** | "
+        f"**{dev.core_micro_f1:.4f}** | **{test.core_micro_f1:.4f}**"
+    ) in saved_report

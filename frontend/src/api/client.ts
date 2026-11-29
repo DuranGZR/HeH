@@ -197,9 +197,8 @@ export class HehApiClient implements SearchApiTransport {
       }
     });
 
-    let response: Response;
-    try {
-      const fetchPromise = this.fetchImpl(`${this.baseUrl}${path}`, {
+    const requestPromise = (async (): Promise<TResponse> => {
+      const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
         method: init.method,
         headers: {
           Accept: "application/json",
@@ -209,45 +208,44 @@ export class HehApiClient implements SearchApiTransport {
         body: init.body,
         signal: requestController.signal,
       });
-      // Prevent late unhandled rejections if abort/timeout settles Promise.race first.
-      fetchPromise.catch(() => undefined);
-      response = await Promise.race([fetchPromise, timeoutPromise]);
-    } finally {
-      if (timer !== null) {
-        clearTimeout(timer);
+
+      if (!response.ok) {
+        if (init.acceptDegraded503 && response.status === 503) {
+          try {
+            const parsed = (await response.json()) as Partial<ReadinessResponse>;
+            if (
+              parsed &&
+              typeof parsed.status === "string" &&
+              typeof parsed.mapping_snapshot === "string"
+            ) {
+              return parsed as TResponse;
+            }
+          } catch {
+            // Fall through to the standard error envelope.
+          }
+        }
+        throw await this.buildApiError(response, requestId);
       }
+      try {
+        return (await response.json()) as TResponse;
+      } catch {
+        throw new HehApiError({
+          status: response.status,
+          code: "INVALID_JSON_RESPONSE",
+          message: "Sunucudan geçersiz yanıt alındı.",
+          requestId: response.headers.get("x-request-id") ?? requestId,
+        });
+      }
+    })();
+
+    try {
+      // Headers and body share one deadline, including stalled JSON/error streams.
+      return await Promise.race([requestPromise, timeoutPromise]);
+    } finally {
+      if (timer !== null) clearTimeout(timer);
       if (externalAbortListener && init.signal) {
         init.signal.removeEventListener("abort", externalAbortListener);
       }
-    }
-
-    if (!response.ok) {
-      if (init.acceptDegraded503 && response.status === 503) {
-        try {
-          const parsed = (await response.json()) as Partial<ReadinessResponse>;
-          if (
-            parsed &&
-            typeof parsed.status === "string" &&
-            typeof parsed.mapping_snapshot === "string"
-          ) {
-            return parsed as TResponse;
-          }
-        } catch {
-          // Fall through to standard error handling if body isn't ReadinessResponse JSON
-        }
-      }
-      throw await this.buildApiError(response, requestId);
-    }
-
-    try {
-      return (await response.json()) as TResponse;
-    } catch {
-      throw new HehApiError({
-        status: response.status,
-        code: "INVALID_JSON_RESPONSE",
-        message: "Sunucudan geçersiz yanıt alındı.",
-        requestId: response.headers.get("x-request-id") ?? requestId,
-      });
     }
   }
 

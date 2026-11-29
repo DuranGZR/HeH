@@ -4,7 +4,7 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-ONTOLOGY_SCHEMA_VERSION: Final[str] = "1.0.0"
+ONTOLOGY_SCHEMA_VERSION: Final[str] = "1.1.0"
 
 SlotFieldName = Literal[
     "brand",
@@ -187,6 +187,16 @@ SHOWCASE_ONTOLOGY_V1: Final[tuple[OntologyCategoryNode, ...]] = (
 )
 
 LONG_TAIL_ONTOLOGY_V1: Final[tuple[OntologyCategoryNode, ...]] = (
+    OntologyCategoryNode(
+        ontology_id="apparel.outerwear.coat",
+        canonical_key="mont",
+        domain="apparel",
+        parent_id="apparel.outerwear",
+        display_name_tr="Mont",
+        showcase=False,
+        size_system="clothing",
+        applicable_slots=("brand", "color", "size", "gender", "price", "material", "attribute"),
+    ),
     OntologyCategoryNode(
         ontology_id="home.furniture.gaming_chair",
         canonical_key="oyuncu_koltugu",

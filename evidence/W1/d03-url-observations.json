@@ -1,0 +1,497 @@
+{
+  "schema_version": "1.0",
+  "day_ref": "W1/D03",
+  "generated_at": "2026-11-24T20:48:00+03:00",
+  "records": [
+    {
+      "id": "d03-kulaklik-sony-single-x-facet",
+      "category_key": "bluetooth_kulaklik",
+      "route_strategy": "verified_facet_path",
+      "tested_url": "https://www.trendyol.com/sony-bluetooth-kulaklik-x-b795-c108626",
+      "resolved_url": "https://www.trendyol.com/sony-bluetooth-kulaklik-x-b795-c108626",
+      "facets": [
+        {
+          "field": "brand",
+          "operator": "eq",
+          "canonical_values": ["Sony"],
+          "url_param": "-x-b",
+          "url_values": ["795"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "category",
+          "operator": "eq",
+          "canonical_values": ["bluetooth_kulaklik"],
+          "url_param": "-x-c",
+          "url_values": ["108626"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        }
+      ],
+      "web_filter_active": true,
+      "mobile_app_filter_active": null,
+      "overall_status": "WEB_VERIFIED_PENDING_MOBILE",
+      "tested_at": "2026-11-24T17:40:00+03:00",
+      "evidence_ref": "docs/quality/trendyol-matrix-v0.md#d03-gozlemler",
+      "notes": "Single brand SEO facet path -x-b795-c108626 kept Sony and Bluetooth Kulaklik selected (68+ urun)."
+    },
+    {
+      "id": "d03-kulaklik-sony-jbl-or",
+      "category_key": "bluetooth_kulaklik",
+      "route_strategy": "canonical_search_query",
+      "tested_url": "https://www.trendyol.com/sr?wb=102285%2C795&wc=108626",
+      "resolved_url": "https://www.trendyol.com/sr?wb=102285%2C795&wc=108626",
+      "facets": [
+        {
+          "field": "brand",
+          "operator": "in",
+          "canonical_values": ["JBL", "Sony"],
+          "url_param": "wb",
+          "url_values": ["102285", "795"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "category",
+          "operator": "eq",
+          "canonical_values": ["bluetooth_kulaklik"],
+          "url_param": "wc",
+          "url_values": ["108626"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        }
+      ],
+      "web_filter_active": true,
+      "mobile_app_filter_active": null,
+      "overall_status": "WEB_VERIFIED_PENDING_MOBILE",
+      "tested_at": "2026-11-24T17:40:30+03:00",
+      "evidence_ref": "docs/quality/trendyol-matrix-v0.md#d03-gozlemler",
+      "notes": "Adding JBL expanded count from 68+ (Sony alone) to 263+ urun, proving comma-encoded wb=102285%2C795 executes true OR union."
+    },
+    {
+      "id": "d03-kulaklik-sony-jbl-or-prc-0-6000",
+      "category_key": "bluetooth_kulaklik",
+      "route_strategy": "canonical_search_query",
+      "tested_url": "https://www.trendyol.com/sr?wb=102285%2C795&wc=108626&prc=0-6000",
+      "resolved_url": "https://www.trendyol.com/sr?wb=102285%2C795&wc=108626&prc=0-6000",
+      "price_bound": {
+        "raw_param": "0-6000",
+        "min_amount": "0",
+        "max_amount": "6000"
+      },
+      "facets": [
+        {
+          "field": "brand",
+          "operator": "in",
+          "canonical_values": ["JBL", "Sony"],
+          "url_param": "wb",
+          "url_values": ["102285", "795"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "category",
+          "operator": "eq",
+          "canonical_values": ["bluetooth_kulaklik"],
+          "url_param": "wc",
+          "url_values": ["108626"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        }
+      ],
+      "web_filter_active": true,
+      "mobile_app_filter_active": null,
+      "overall_status": "WEB_VERIFIED_PENDING_MOBILE",
+      "tested_at": "2026-11-24T17:41:00+03:00",
+      "evidence_ref": "evidence/W1/d03-kulaklik-sony-jbl-0-6000.png",
+      "notes": "Fresh reload persisted Sony+JBL+Bluetooth Kulaklik+0-6000 (173+ urun). Sponsored carousel at top remains exempt from prc."
+    },
+    {
+      "id": "d03-kulaklik-4filter-sony-jbl-siyah-0-6000",
+      "category_key": "bluetooth_kulaklik",
+      "route_strategy": "canonical_search_query",
+      "tested_url": "https://www.trendyol.com/sr?wb=102285%2C795&wcl=14&wc=108626&prc=0-6000",
+      "resolved_url": "https://www.trendyol.com/sr?wb=102285%2C795&wcl=14&wc=108626&prc=0-6000",
+      "price_bound": {
+        "raw_param": "0-6000",
+        "min_amount": "0",
+        "max_amount": "6000"
+      },
+      "facets": [
+        {
+          "field": "brand",
+          "operator": "in",
+          "canonical_values": ["JBL", "Sony"],
+          "url_param": "wb",
+          "url_values": ["102285", "795"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "color",
+          "operator": "eq",
+          "canonical_values": ["siyah"],
+          "url_param": "wcl",
+          "url_values": ["14"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "category",
+          "operator": "eq",
+          "canonical_values": ["bluetooth_kulaklik"],
+          "url_param": "wc",
+          "url_values": ["108626"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        }
+      ],
+      "web_filter_active": true,
+      "mobile_app_filter_active": null,
+      "overall_status": "WEB_VERIFIED_PENDING_MOBILE",
+      "tested_at": "2026-11-24T17:41:30+03:00",
+      "evidence_ref": "docs/quality/trendyol-matrix-v0.md#d03-gozlemler",
+      "notes": "Fresh reload persisted all 4 filters (JBL+Sony, Siyah wcl=14, wc=108626, prc=0-6000 -> 58+ urun)."
+    },
+    {
+      "id": "d03-erkek-mont-siyah-x-facet",
+      "category_key": "erkek_mont",
+      "route_strategy": "verified_facet_path",
+      "tested_url": "https://www.trendyol.com/siyah-erkek-mont-x-r14-g2-c118",
+      "resolved_url": "https://www.trendyol.com/siyah-erkek-mont-x-r14-g2-c118",
+      "facets": [
+        {
+          "field": "color",
+          "operator": "eq",
+          "canonical_values": ["siyah"],
+          "url_param": "-x-r",
+          "url_values": ["14"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "gender",
+          "operator": "eq",
+          "canonical_values": ["erkek"],
+          "url_param": "-x-g",
+          "url_values": ["2"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "category",
+          "operator": "eq",
+          "canonical_values": ["erkek_mont"],
+          "url_param": "-x-c",
+          "url_values": ["118"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        }
+      ],
+      "web_filter_active": true,
+      "mobile_app_filter_active": null,
+      "overall_status": "WEB_VERIFIED_PENDING_MOBILE",
+      "tested_at": "2026-11-24T17:42:00+03:00",
+      "evidence_ref": "docs/quality/trendyol-matrix-v0.md#d03-gozlemler",
+      "notes": "Single color+gender+category SEO path -x-r14-g2-c118 kept Siyah, Erkek, and Mont active."
+    },
+    {
+      "id": "d03-erkek-mont-4filter-siyah-m-mavi-0-3000",
+      "category_key": "erkek_mont",
+      "route_strategy": "canonical_search_query",
+      "tested_url": "https://www.trendyol.com/sr?wb=43&wcl=14&wg=2&wc=118&vr=size%7Cgroup-m&prc=0-3000",
+      "resolved_url": "https://www.trendyol.com/sr?wb=43&wcl=14&wg=2&wc=118&vr=size%7Cgroup-m&prc=0-3000",
+      "price_bound": {
+        "raw_param": "0-3000",
+        "min_amount": "0",
+        "max_amount": "3000"
+      },
+      "facets": [
+        {
+          "field": "brand",
+          "operator": "eq",
+          "canonical_values": ["Mavi"],
+          "url_param": "wb",
+          "url_values": ["43"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "color",
+          "operator": "eq",
+          "canonical_values": ["siyah"],
+          "url_param": "wcl",
+          "url_values": ["14"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "size",
+          "operator": "eq",
+          "canonical_values": ["M"],
+          "url_param": "vr",
+          "url_values": ["size|group-m"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "gender",
+          "operator": "eq",
+          "canonical_values": ["erkek"],
+          "url_param": "wg",
+          "url_values": ["2"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "category",
+          "operator": "eq",
+          "canonical_values": ["erkek_mont"],
+          "url_param": "wc",
+          "url_values": ["118"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        }
+      ],
+      "web_filter_active": true,
+      "mobile_app_filter_active": null,
+      "overall_status": "WEB_VERIFIED_PENDING_MOBILE",
+      "tested_at": "2026-11-24T17:43:00+03:00",
+      "evidence_ref": "docs/quality/trendyol-matrix-v0.md#d03-gozlemler",
+      "notes": "Fresh reload persisted all 4 core criteria (Mavi wb=43, Siyah wcl=14, Beden M vr=size|group-m, Fiyat 0-3000 -> 14+ urun)."
+    },
+    {
+      "id": "d03-spor-ayakkabi-5filter-nike-puma-siyah-42-1000-4000",
+      "category_key": "spor_ayakkabi",
+      "route_strategy": "canonical_search_query",
+      "tested_url": "https://www.trendyol.com/sr?wb=160%2C44&wcl=14&wc=109&vr=size%7C42&prc=1000-4000",
+      "resolved_url": "https://www.trendyol.com/sr?wb=160%2C44&wcl=14&wc=109&vr=size%7C42&prc=1000-4000",
+      "price_bound": {
+        "raw_param": "1000-4000",
+        "min_amount": "1000",
+        "max_amount": "4000"
+      },
+      "facets": [
+        {
+          "field": "brand",
+          "operator": "in",
+          "canonical_values": ["Puma", "Nike"],
+          "url_param": "wb",
+          "url_values": ["160", "44"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "color",
+          "operator": "eq",
+          "canonical_values": ["siyah"],
+          "url_param": "wcl",
+          "url_values": ["14"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "size",
+          "operator": "eq",
+          "canonical_values": ["42"],
+          "url_param": "vr",
+          "url_values": ["size|42"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "category",
+          "operator": "eq",
+          "canonical_values": ["spor_ayakkabi"],
+          "url_param": "wc",
+          "url_values": ["109"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        }
+      ],
+      "web_filter_active": true,
+      "mobile_app_filter_active": null,
+      "overall_status": "WEB_VERIFIED_PENDING_MOBILE",
+      "tested_at": "2026-11-24T17:44:00+03:00",
+      "evidence_ref": "docs/quality/trendyol-matrix-v0.md#d03-gozlemler",
+      "notes": "Fresh reload persisted 5-filter shoe search (Nike+Puma OR, Siyah, 42 numara vr=size|42, 1000-4000 -> 749+ urun)."
+    },
+    {
+      "id": "d03-laptop-lenovo-asus-or-20000-30000",
+      "category_key": "laptop",
+      "route_strategy": "canonical_search_query",
+      "tested_url": "https://www.trendyol.com/sr?wb=102323%2C101606&wc=103108&prc=20000-30000",
+      "resolved_url": "https://www.trendyol.com/sr?wb=102323%2C101606&wc=103108&prc=20000-30000",
+      "price_bound": {
+        "raw_param": "20000-30000",
+        "min_amount": "20000",
+        "max_amount": "30000"
+      },
+      "facets": [
+        {
+          "field": "brand",
+          "operator": "in",
+          "canonical_values": ["LENOVO", "ASUS"],
+          "url_param": "wb",
+          "url_values": ["102323", "101606"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "category",
+          "operator": "eq",
+          "canonical_values": ["laptop"],
+          "url_param": "wc",
+          "url_values": ["103108"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        }
+      ],
+      "web_filter_active": true,
+      "mobile_app_filter_active": null,
+      "overall_status": "WEB_VERIFIED_PENDING_MOBILE",
+      "tested_at": "2026-11-24T17:44:30+03:00",
+      "evidence_ref": "docs/quality/trendyol-matrix-v0.md#d03-gozlemler",
+      "notes": "Fresh reload persisted LENOVO+ASUS OR + Laptop + 20000-30000 (68+ urun)."
+    },
+    {
+      "id": "d03-cep-telefonu-samsung-apple-or-15000-40000",
+      "category_key": "cep_telefonu",
+      "route_strategy": "canonical_search_query",
+      "tested_url": "https://www.trendyol.com/sr?wb=794%2C101470&wc=103498&prc=15000-40000",
+      "resolved_url": "https://www.trendyol.com/sr?wb=794%2C101470&wc=103498&prc=15000-40000",
+      "price_bound": {
+        "raw_param": "15000-40000",
+        "min_amount": "15000",
+        "max_amount": "40000"
+      },
+      "facets": [
+        {
+          "field": "brand",
+          "operator": "in",
+          "canonical_values": ["Samsung", "Apple"],
+          "url_param": "wb",
+          "url_values": ["794", "101470"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "category",
+          "operator": "eq",
+          "canonical_values": ["cep_telefonu"],
+          "url_param": "wc",
+          "url_values": ["103498"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        }
+      ],
+      "web_filter_active": true,
+      "mobile_app_filter_active": null,
+      "overall_status": "WEB_VERIFIED_PENDING_MOBILE",
+      "tested_at": "2026-11-24T17:45:00+03:00",
+      "evidence_ref": "docs/quality/trendyol-matrix-v0.md#d03-gozlemler",
+      "notes": "5th hero category check: Samsung+Apple OR + Cep Telefonu + 15000-40000 persisted on fresh reload (695+ urun)."
+    },
+    {
+      "id": "d03-cep-telefonu-4filter-samsung-apple-siyah-15000-40000",
+      "category_key": "cep_telefonu",
+      "route_strategy": "canonical_search_query",
+      "tested_url": "https://www.trendyol.com/sr?wb=794%2C101470&wcl=14&wc=103498&prc=15000-40000",
+      "resolved_url": "https://www.trendyol.com/sr?wb=794%2C101470&wcl=14&wc=103498&prc=15000-40000",
+      "price_bound": {
+        "raw_param": "15000-40000",
+        "min_amount": "15000",
+        "max_amount": "40000"
+      },
+      "facets": [
+        {
+          "field": "brand",
+          "operator": "in",
+          "canonical_values": ["Samsung", "Apple"],
+          "url_param": "wb",
+          "url_values": ["794", "101470"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "color",
+          "operator": "eq",
+          "canonical_values": ["siyah"],
+          "url_param": "wcl",
+          "url_values": ["14"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        },
+        {
+          "field": "category",
+          "operator": "eq",
+          "canonical_values": ["cep_telefonu"],
+          "url_param": "wc",
+          "url_values": ["103498"],
+          "web_selected": true,
+          "mobile_app_selected": null,
+          "status": "WEB_VERIFIED_PENDING_MOBILE"
+        }
+      ],
+      "web_filter_active": true,
+      "mobile_app_filter_active": null,
+      "overall_status": "WEB_VERIFIED_PENDING_MOBILE",
+      "tested_at": "2026-11-24T17:45:30+03:00",
+      "evidence_ref": "docs/quality/trendyol-matrix-v0.md#d03-gozlemler",
+      "notes": "Fresh reload persisted Samsung+Apple OR + Siyah (wcl=14 color swatch) + 15000-40000 (134+ urun)."
+    },
+    {
+      "id": "d03-negative-brand-exclusion-unsupported",
+      "category_key": "bluetooth_kulaklik",
+      "route_strategy": "canonical_search_query",
+      "tested_url": "https://www.trendyol.com/sr?q=bluetooth+kulaklik",
+      "resolved_url": "https://www.trendyol.com/sr?q=bluetooth+kulaklik",
+      "facets": [
+        {
+          "field": "brand",
+          "operator": "not_in",
+          "canonical_values": ["Nike"],
+          "url_param": null,
+          "url_values": [],
+          "web_selected": false,
+          "mobile_app_selected": null,
+          "status": "UNSUPPORTED"
+        }
+      ],
+      "web_filter_active": false,
+      "mobile_app_filter_active": null,
+      "overall_status": "UNSUPPORTED",
+      "tested_at": "2026-11-24T17:46:00+03:00",
+      "evidence_ref": "docs/quality/trendyol-matrix-v0.md#d03-gozlemler",
+      "notes": "Inspected Marka and Renk sidebars: no exclusion ('haric'/'olmasin') filter UI or URL parameter exists. NOT constraints MUST be surfaced as UNSUPPORTED."
+    }
+  ]
+}

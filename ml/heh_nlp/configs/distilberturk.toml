@@ -1,0 +1,8 @@
+model = "dbmdz/distilbert-base-turkish-cased"
+seed = 42
+epochs = 10
+batch_size = 8
+accumulation = 2
+learning_rate = 0.00005
+weight_decay = 0.01
+max_length = 128

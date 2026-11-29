@@ -29,7 +29,9 @@ router = APIRouter(prefix="/search", tags=["search"])
     "/parse",
     response_model=SearchParseResponse,
     responses={
+        413: {"model": ApiErrorResponse},
         422: {"model": ApiErrorResponse},
+        429: {"model": ApiErrorResponse},
         500: {"model": ApiErrorResponse},
         503: {"model": ApiErrorResponse},
     },
@@ -53,7 +55,9 @@ def post_search_parse(
     response_model=SearchResolveResponse,
     responses={
         409: {"model": ApiErrorResponse},
+        413: {"model": ApiErrorResponse},
         422: {"model": ApiErrorResponse},
+        429: {"model": ApiErrorResponse},
         500: {"model": ApiErrorResponse},
         503: {"model": ApiErrorResponse},
     },
@@ -74,6 +78,7 @@ def post_search_resolve(
     "/capabilities",
     response_model=ProviderCapabilitiesResponse,
     responses={
+        429: {"model": ApiErrorResponse},
         500: {"model": ApiErrorResponse},
         503: {"model": ApiErrorResponse},
     },

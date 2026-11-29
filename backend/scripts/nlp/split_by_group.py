@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from heh_api.domain.search_intent import normalize_turkish_text
+from heh_api.domain.taxonomy import ONTOLOGY_SCHEMA_VERSION
 from scripts.nlp.validate_annotations import (
     AnnotationRecordV1,
     read_canonical_lf_bytes,
@@ -31,6 +32,7 @@ DEFAULT_CORPUS_PATHS: tuple[Path, ...] = (
 )
 DEFAULT_GOLDEN_PATH = _REPO_ROOT / "backend" / "tests" / "golden" / "seed.jsonl"
 DEFAULT_SPLITS_PATH = _REPO_ROOT / "data" / "manifests" / "splits-v1.json"
+DEFAULT_MEMBERSHIP_LOCK = _REPO_ROOT / "data" / "manifests" / "split-membership-v1.json"
 
 _DIGITS_RE = re.compile(r"\b\d+(?:[.,]\d+)?\b")
 _SPELLED_NUM_RE = re.compile(
@@ -343,6 +345,28 @@ def build_splits_manifest(
         for k, v in counts.items():
             split_counts[best_split][k] += v
 
+    # Label fixes must not silently move records between the established experiment splits.
+    if tuple(corpus_paths) == DEFAULT_CORPUS_PATHS:
+        locked = json.loads(DEFAULT_MEMBERSHIP_LOCK.read_text(encoding="utf-8"))
+        owner: dict[str, SplitName] = {}
+        for split in split_names:
+            for rid in locked[split]:
+                if rid in owner:
+                    raise ValueError("Duplicate ID in split membership lock")
+                owner[rid] = split
+        if set(owner) != {item.record.id for item in items}:
+            raise ValueError("Membership lock must cover the current corpus exactly")
+        split_counts = {split: {k: 0 for k in _SLICE_WEIGHTS} for split in split_names}
+        for root, idxs in clusters_map.items():
+            owners = {owner[items[idx].record.id] for idx in idxs}
+            if len(owners) != 1:
+                raise ValueError("Membership lock splits a related cluster")
+            assigned = owners.pop()
+            cluster_assignment[root] = assigned
+            for idx in idxs:
+                for key, value in _record_slices(items[idx].record).items():
+                    split_counts[assigned][key] += value
+
     split_ids: dict[SplitName, list[str]] = {"train": [], "dev": [], "test": []}
     split_items: dict[SplitName, list[LoadedCorpusRecord]] = {"train": [], "dev": [], "test": []}
     for idx, item in enumerate(items):
@@ -380,8 +404,13 @@ def build_splits_manifest(
 
     test_recs = [it.record for it in split_items["test"]]
     return {
-        "split_version": "1.0.0",
-        "ontology_version": "1.0.0",
+        "split_version": "1.3.0",
+        "membership_lock_sha256": (
+            hashlib.sha256(read_canonical_lf_bytes(DEFAULT_MEMBERSHIP_LOCK)).hexdigest()
+            if tuple(corpus_paths) == DEFAULT_CORPUS_PATHS
+            else None
+        ),
+        "ontology_version": ONTOLOGY_SCHEMA_VERSION,
         "total_records": n,
         "cluster_count": len(clusters_map),
         "pinned_golden_overlap_clusters": len(pinned_train_roots),

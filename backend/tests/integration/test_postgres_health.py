@@ -50,7 +50,7 @@ def test_search_endpoints_never_touch_postgres_even_when_db_dead(
     )
     with TestClient(create_app(dead_settings)) as client:
         parsed = client.post(
-            "/api/v1/search/parse", json={"text": "Nike siyah 3000 altı erkek mont"}
+            "/api/v1/search/parse", json={"text": "Nike siyah en fazla 3000 TL erkek mont"}
         )
         assert parsed.status_code == 200
         resolved = client.post(

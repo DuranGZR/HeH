@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { getSharedQueryClient } from "@/api";
+import { LocalStoreProvider } from "@/services/storage";
 import { HehThemeProvider, useHehTheme } from "@/theme";
 
 function ThemedRootStack() {
@@ -16,7 +17,8 @@ function ThemedRootStack() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: palette.background },
-          animation: motion.reducedMotion ? "none" : "default",
+          animation: motion.reducedMotion ? "none" : "slide_from_right",
+          animationDuration: 320,
         }}
       />
     </>
@@ -29,7 +31,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={getSharedQueryClient()}>
         <HehThemeProvider>
-          <ThemedRootStack />
+          <LocalStoreProvider>
+            <ThemedRootStack />
+          </LocalStoreProvider>
         </HehThemeProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

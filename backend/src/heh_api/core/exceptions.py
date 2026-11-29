@@ -14,9 +14,10 @@ from heh_api.core.logging import (
 )
 from heh_api.core.middleware import resolve_safe_request_id
 from heh_api.domain.verification import MappingVersionConflictError, UnsafeUrlConstructionError
-from heh_api.schemas.errors import ApiErrorBody, ApiErrorDetail, ApiErrorResponse
+from heh_api.schemas.errors import ApiErrorDetail, build_error_payload
 
 _LOGGER = logging.getLogger(__name__)
+_QUERY_FIELDS = frozenset({"text", "raw_query", "normalized_query"})
 
 
 def _clamp_safe_text(raw: str, *, max_len: int, fallback: str) -> str:
@@ -26,6 +27,16 @@ def _clamp_safe_text(raw: str, *, max_len: int, fallback: str) -> str:
     if len(cleaned) <= max_len:
         return cleaned
     return f"{cleaned[: max_len - 3].rstrip()}..."
+
+
+def _scrub_validation_reason(err_type: str, field_path: str, raw_msg: str) -> str:
+    """Return safe validation error messages without leaking raw JSON or user queries."""
+    if err_type == "json_invalid":
+        return "Geçersiz JSON gövdesi."
+    leaf = field_path.rsplit(".", maxsplit=1)[-1]
+    if leaf in _QUERY_FIELDS and err_type not in {"value_error", "missing"}:
+        return "Arama metni kurallara uymuyor."
+    return _clamp_safe_text(raw_msg, max_len=240, fallback="Invalid field")
 
 
 def _extract_request_id(request: Request) -> str:
@@ -47,17 +58,14 @@ def _error_json_response(
     details: tuple[ApiErrorDetail, ...] = (),
 ) -> JSONResponse:
     request_id = _extract_request_id(request)
-    body = ApiErrorResponse(
-        error=ApiErrorBody(
-            code=code,
-            message=message,
-            request_id=request_id,
-            details=details,
-        )
-    )
     return JSONResponse(
         status_code=status_code,
-        content=body.model_dump(mode="json"),
+        content=build_error_payload(
+            request_id=request_id,
+            code=code,
+            message=message,
+            details=details,
+        ),
         headers={"X-Request-ID": request_id},
     )
 
@@ -74,15 +82,16 @@ def register_exception_handlers(application: FastAPI) -> None:
         for err in exc.errors():
             loc_parts = [str(part) for part in err.get("loc", ()) if str(part) != "body"]
             field_path = ".".join(loc_parts) if loc_parts else "body"
+            err_type = str(err.get("type", "validation_error"))[:64] or "validation_error"
             safe_details.append(
                 ApiErrorDetail(
                     field=_clamp_safe_text(field_path, max_len=80, fallback="body"),
-                    reason=_clamp_safe_text(
+                    reason=_scrub_validation_reason(
+                        err_type,
+                        field_path,
                         str(err.get("msg", "Invalid field")),
-                        max_len=240,
-                        fallback="Invalid field",
                     ),
-                    code=str(err.get("type", "validation_error"))[:64] or "validation_error",
+                    code=err_type,
                 )
             )
         return _error_json_response(

@@ -92,6 +92,81 @@ rules:
     pattern: "\\bas[üu]s\\b"
     replacement: "asus"
     example_asr: "asüs laptop"
+  - id: asr_brand_philips_phonetic
+    category: brand_phonetics
+    pattern: "\\b(?:filips|pilips|philipz)\\b"
+    replacement: "philips"
+    example_asr: "filips airfryer"
+  - id: asr_brand_logitech_phonetic
+    category: brand_phonetics
+    pattern: "\\blojitek\\b"
+    replacement: "logitech"
+    example_asr: "lojitek klavye"
+  - id: asr_brand_roborock_phonetic
+    category: brand_phonetics
+    pattern: "\\broborok\\b"
+    replacement: "roborock"
+    example_asr: "roborok robot süpürge"
+  - id: asr_brand_under_armour_phonetic
+    category: brand_phonetics
+    pattern: "\\b(?:and[ıi]r|andur)\\s+arm[ıi]r\\b"
+    replacement: "under armour"
+    example_asr: "andır armır koşu ayakkabısı"
+  - id: asr_brand_columbia_phonetic
+    category: brand_phonetics
+    pattern: "\\bkol[au]mbiya\\b"
+    replacement: "columbia"
+    example_asr: "kolambiya erkek kaban"
+  - id: asr_brand_stanley_phonetic
+    category: brand_phonetics
+    pattern: "\\bs[ıi]tenli\\b"
+    replacement: "stanley"
+    example_asr: "sıtenli termos"
+  - id: asr_brand_huawei_phonetic
+    category: brand_phonetics
+    pattern: "\\b(?:huaveyi|huvavei|h[üu]aveyi)\\b"
+    replacement: "huawei"
+    example_asr: "huaveyi akıllı saat"
+  - id: asr_brand_dell_phonetic
+    category: brand_phonetics
+    pattern: "\\bdel(?=\\s+(?:\\d+|on\\s+alt[ıi]|otuz\\s+iki|sekiz|laptop|notebook|monit[öo]r|bilgisayar|oyun))\\b"
+    replacement: "dell"
+    example_asr: "del on altı cigabayt notebook"
+  - id: asr_brand_hp_phonetic
+    category: brand_phonetics
+    pattern: "\\bey[çc]\\s*pi\\b"
+    replacement: "hp"
+    example_asr: "eyç pi laptop"
+  - id: asr_brand_puma_phonetic
+    category: brand_phonetics
+    pattern: "\\bp[üu]ma\\b"
+    replacement: "puma"
+    example_asr: "püma sneaker"
+  - id: asr_brand_ipad_phonetic
+    category: brand_phonetics
+    pattern: "\\bayped\\b"
+    replacement: "ipad"
+    example_asr: "ayped tablet"
+  - id: asr_brand_adidas_phonetic
+    category: brand_phonetics
+    pattern: "\\badidaz\\b"
+    replacement: "adidas"
+    example_asr: "adidaz ayakkabı"
+  - id: asr_brand_la_roche_phonetic
+    category: brand_phonetics
+    pattern: "\\bla\\s+ro[şs](?:\\s+pozay)?\\b"
+    replacement: "la roche posay"
+    example_asr: "la roş pozay krem"
+  - id: asr_brand_macbook_air_phonetic
+    category: brand_phonetics
+    pattern: "\\bmacbook\\s+eyr\\b"
+    replacement: "macbook air"
+    example_asr: "mekbuk eyr çantası"
+  - id: asr_brand_dyson_phonetic
+    category: brand_phonetics
+    pattern: "\\bdayson\\b"
+    replacement: "dyson"
+    example_asr: "dayson süpürge"
 
   # --- Spoken Turkish Numbers, Half-Thousands & Currency ---
   - id: asr_num_bir_bucuk_bin
@@ -141,6 +216,26 @@ rules:
     example_asr: "3000 te le altı"
 
   # --- Clothing Sizes & Units ---
+  - id: asr_size_xxl_phonetic
+    category: size_units
+    pattern: "\\b(?:dabul|duble|iki)\\s+iks\\s+el(?:\\s+beden)?\\b"
+    replacement: "xxl"
+    example_asr: "dabul iks el mont"
+  - id: asr_size_xl_phonetic
+    category: size_units
+    pattern: "\\b(?:eks\\s*el|iks\\s*el)\\s+beden\\b"
+    replacement: "xl beden"
+    example_asr: "iks el beden mont"
+  - id: asr_size_xl_short
+    category: size_units
+    pattern: "\\b(?:eks\\s*lar[çc]|iks\\s*lar[çc]|ekstra\\s+lar[çc])\\b"
+    replacement: "xl"
+    example_asr: "eks larç erkek mont"
+  - id: asr_size_xs_phonetic
+    category: size_units
+    pattern: "\\b(?:iks\\s*es|ikses)(?:\\s+beden)?\\b"
+    replacement: "xs"
+    example_asr: "iks es beden"
   - id: asr_size_em_or
     category: size_units
     pattern: "\\bem(?=\\s+(?:veya|ya\\s+da|yada|/)\\s+(?:es|el|xs|s|m|l|xl|xxl)\\b)"
@@ -168,34 +263,19 @@ rules:
     example_asr: "es beden ceket"
   - id: asr_size_el_beden
     category: size_units
-    pattern: "\\bel\\s+beden\\b"
+    pattern: "(?<!eks\\s)(?<!iks\\s)\\bel\\s+beden\\b"
     replacement: "l beden"
     example_asr: "el beden mont"
-  - id: asr_size_xl_phonetic
-    category: size_units
-    pattern: "\\b(?:eks\\s*el|iks\\s*el)\\s+beden\\b"
-    replacement: "xl beden"
-    example_asr: "iks el beden mont"
-  - id: asr_size_xl_short
-    category: size_units
-    pattern: "\\b(?:eks\\s*lar[çc]|ekstra\\s+lar[çc])\\b"
-    replacement: "xl"
-    example_asr: "eks larç erkek mont"
-  - id: asr_size_xxl_phonetic
-    category: size_units
-    pattern: "\\b(?:dabul|duble|iki)\\s+iks\\s+el\\b"
-    replacement: "xxl"
-    example_asr: "dabul iks el mont"
-  - id: asr_size_xs_phonetic
-    category: size_units
-    pattern: "\\b(?:iks\\s*es|ikses)\\s+beden\\b"
-    replacement: "xs beden"
-    example_asr: "iks es beden"
   - id: asr_unit_cigabayt
     category: size_units
-    pattern: "\\bcigabayt\\b"
+    pattern: "\\b(?:cigabayt|gigabayt|gigabyte)\\b"
     replacement: "gb"
-    example_asr: "16 cigabayt ram"
+    example_asr: "16 gigabayt ram"
+  - id: asr_unit_megabayt
+    category: size_units
+    pattern: "\\b(?:megabayt|megabyte)\\b"
+    replacement: "mb"
+    example_asr: "512 megabayt"
   - id: asr_unit_terabayt
     category: size_units
     pattern: "\\bterabayt\\b"
@@ -211,6 +291,16 @@ rules:
     pattern: "\\bherz\\b"
     replacement: "hz"
     example_asr: "144 herz"
+  - id: asr_phrase_gps
+    category: commerce_phrases
+    pattern: "\\b(?:cipi\\s*es|ci\\s*pi\\s*es)\\b"
+    replacement: "gps"
+    example_asr: "cipi es li saat"
+  - id: asr_phrase_ips
+    category: commerce_phrases
+    pattern: "\\b(?:aypies|ay\\s*pi\\s*es)\\b"
+    replacement: "ips"
+    example_asr: "aypies monitör"
 
   # --- Commerce & Feature Phrases ---
   - id: asr_phrase_bluetooth
@@ -240,11 +330,6 @@ rules:
     example_asr: "gurultu engelleyici kulaklık"
   - id: asr_phrase_airfryer
     category: commerce_phrases
-    pattern: "\\b(?:ey[ıi]r\\s*fray[ıi]r|erfray[ıi]r|air\\s*frayer|air\\s*fray[ıi]r|air\\s*fryer)\\b"
+    pattern: "\\b(?:ey[ıi]?r\\s*fray[ıi]r|erfray[ıi]r|air\\s*frayer|air\\s*fray[ıi]r|air\\s*fryer)\\b"
     replacement: "airfryer"
     example_asr: "eyırfrayır beyaz"
-  - id: asr_brand_dyson_phonetic
-    category: brand_phonetics
-    pattern: "\\bdayson\\b"
-    replacement: "dyson"
-    example_asr: "dayson süpürge"

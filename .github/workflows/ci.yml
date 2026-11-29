@@ -48,6 +48,11 @@ jobs:
       - name: Verify OpenAPI TypeScript contracts parity
         run: uv run python scripts/generate_contracts.py --check
 
+      - name: Verify data splits and versioned provider evidence
+        run: |
+          uv run python -m scripts.nlp.split_by_group --check
+          uv run python -m scripts.verify_filter_matrix
+
   postgres-readiness:
     name: PostgreSQL Readiness & Compose
     runs-on: ubuntu-latest
@@ -126,15 +131,39 @@ jobs:
       - name: Run unit tests
         run: pnpm test:ci
 
+  ml-quality:
+    name: Offline ML Quality
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up isolated ML Python
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: "ml/uv.lock"
+      - name: Install locked offline ML dependencies
+        run: uv sync --frozen --extra training --dev
+      - name: Check ML formatting and lint
+        run: |
+          uv run --extra training ruff format --check .
+          uv run --extra training ruff check .
+      - name: Check corpus, training isolation and token alignment without network
+        run: uv run --extra training pytest -q
+
   ci-gate:
     name: CI Gate
-    needs: [backend-quality, postgres-readiness, frontend-quality]
+    needs: [backend-quality, postgres-readiness, frontend-quality, ml-quality]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Verify required quality jobs passed
         run: |
-          if [ "${{ needs.backend-quality.result }}" != "success" ] || [ "${{ needs.postgres-readiness.result }}" != "success" ] || [ "${{ needs.frontend-quality.result }}" != "success" ]; then
-            echo "Required CI checks failed: backend=${{ needs.backend-quality.result }}, postgres=${{ needs.postgres-readiness.result }}, frontend=${{ needs.frontend-quality.result }}"
+          if [ "${{ needs.backend-quality.result }}" != "success" ] || [ "${{ needs.postgres-readiness.result }}" != "success" ] || [ "${{ needs.frontend-quality.result }}" != "success" ] || [ "${{ needs.ml-quality.result }}" != "success" ]; then
+            echo "Required CI checks failed: backend=${{ needs.backend-quality.result }}, postgres=${{ needs.postgres-readiness.result }}, frontend=${{ needs.frontend-quality.result }}, ml=${{ needs.ml-quality.result }}"
             exit 1
           fi

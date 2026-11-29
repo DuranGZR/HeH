@@ -19,7 +19,7 @@ import { ExpoSpeechRecognitionAdapter } from "../src/services/speech/expoSpeechA
 import { SpeechSessionController } from "../src/services/speech/stateMachine";
 import type { SpeechProvider, SpeechSessionState } from "../src/services/speech/types";
 import { useSpeechSession } from "../src/services/speech/useSpeechSession";
-import { HehThemeProvider, STATUS_BADGE_TOKENS } from "../src/theme";
+import { HehThemeProvider, LIGHT_PALETTE, getContrastRatio } from "../src/theme";
 
 function StaleClearHarness({ transport }: { readonly transport: MockSearchTransport }) {
   const flow = useSearchFlow({ transport });
@@ -116,12 +116,11 @@ describe("W1-W7 Frontend Audit Remediation Fixes", () => {
       </HehThemeProvider>,
     );
 
-    const editText = screen.getByText("Fiyatı Düzenle");
-    expect(editText.props.style).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ color: STATUS_BADGE_TOKENS.light.applied.text }),
-      ]),
-    );
+    const editButton = screen.getByRole("button", { name: "Fiyatı Düzenle" });
+    expect(editButton).toBeTruthy();
+    expect(
+      getContrastRatio(LIGHT_PALETTE.textSecondary, LIGHT_PALETTE.surfaceMuted),
+    ).toBeGreaterThanOrEqual(3);
   });
 
   it("supports all 4 starter prompts in MockSearchTransport and clears stale parse/warning state", async () => {

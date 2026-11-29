@@ -1,5 +1,9 @@
 import type { ExpoConfig } from "expo/config";
 
+const iosBundleId = process.env.HEH_IOS_BUNDLE_ID?.trim() || "com.heh.app";
+const iosAppGroupId = process.env.HEH_IOS_APP_GROUP?.trim() || "group.com.heh.app";
+const iosWidgetBundleId = `${iosBundleId}.widgets`;
+
 const config: ExpoConfig = {
   name: "heh.",
   slug: "heh",
@@ -9,13 +13,25 @@ const config: ExpoConfig = {
   userInterfaceStyle: "automatic",
   ios: {
     supportsTablet: false,
-    bundleIdentifier: "com.heh.app",
+    bundleIdentifier: iosBundleId,
+    infoPlist: {
+      ITSAppUsesNonExemptEncryption: false,
+      NSAppTransportSecurity: {
+        NSAllowsLocalNetworking: true,
+        NSExceptionDomains: {
+          localhost: {
+            NSExceptionAllowsInsecureHTTPLoads: true,
+          },
+        },
+      },
+    },
   },
   android: {
     package: "com.heh.app",
   },
   plugins: [
     "expo-router",
+    "expo-sqlite",
     [
       "expo-speech-recognition",
       {
@@ -34,8 +50,8 @@ const config: ExpoConfig = {
       "expo-widgets",
       {
         enableAndroid: false,
-        bundleIdentifier: "com.heh.app.widgets",
-        groupIdentifier: "group.com.heh.app",
+        bundleIdentifier: iosWidgetBundleId,
+        groupIdentifier: iosAppGroupId,
         widgets: [
           {
             name: "HehQuickSearch",
@@ -57,6 +73,11 @@ const config: ExpoConfig = {
       },
     ],
   ],
+  extra: {
+    eas: {
+      projectId: "762d9775-2c9e-482d-9935-34570b63fcba",
+    },
+  },
 };
 
 export default config;

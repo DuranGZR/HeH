@@ -118,9 +118,12 @@ class MappingSnapshot(BaseModel):
         max_length=MAX_SHOWCASE_CATEGORIES,
     )
     global_colors: tuple[FacetMappingEntry, ...] = ()
+    price_range: FacetMappingEntry | None = None
 
     @model_validator(mode="after")
     def _validate_unique_categories(self) -> "MappingSnapshot":
+        if self.price_range is not None and self.price_range.url_param != "prc":
+            raise ValueError("price_range proof must refer to prc")
         seen_keys: set[str] = set()
         for category in self.categories:
             if category.category_key in seen_keys:

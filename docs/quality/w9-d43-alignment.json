@@ -1,0 +1,231 @@
+{
+  "passed": true,
+  "scope": "alignment only; not NLP accuracy or model training",
+  "max_length": 128,
+  "label2id": {
+    "O": 0,
+    "B-category": 1,
+    "I-category": 2,
+    "B-brand": 3,
+    "I-brand": 4,
+    "B-color": 5,
+    "I-color": 6,
+    "B-size": 7,
+    "I-size": 8,
+    "B-gender": 9,
+    "I-gender": 10,
+    "B-material": 11,
+    "I-material": 12,
+    "B-attribute": 13,
+    "I-attribute": 14,
+    "B-model": 15,
+    "I-model": 16
+  },
+  "ignore_index": -100,
+  "manifest_sha256": "3278ea88edd072bae09c5c9a6581b21be63231a52dcd5024b8d375f681cb383d",
+  "registry_sha256": "2455863c293647375f26ba03f28b7806e7b13757e65b0412496099fc008da371",
+  "uv_lock_sha256": "de0bd7acd8ee271db766ac861bd5d14bab9c9bf4c8beed2fd8cdbd9d3f7361b8",
+  "code_sha256": {
+    "prepare_tokens.py": "c4eab3745859bbb8e7ca31f34c74f3db79aa173ad3bdd5be1b3d6c0b86cfe5c2",
+    "data_collator.py": "bbcdc02ee6872f2b8e8db0549f70015341f2f8134877c5ba9ea9c18b2efa3ec4",
+    "data.py": "d7766d68de11db45dd6223bfa2dd80244724497ade4359198f468d487c9cd990"
+  },
+  "packages": {
+    "transformers": "4.57.6",
+    "tokenizers": "0.22.2"
+  },
+  "models": [
+    {
+      "id": "dbmdz/distilbert-base-turkish-cased",
+      "revision": "8ecd4d034c2612d4c5940795b4f2552a9f3543d6",
+      "tokenizer_class": "DistilBertTokenizerFast",
+      "tokenizer_files_sha256": {
+        "special_tokens_map.json": "3c3507f36dff57bce437223db3b3081d1e2b52ec3e56ee55438193ecb2c94dd6",
+        "tokenizer.json": "d424e0bceb7f017dfced77157d14647505b28b41bfc8d9bffd5631f1b1fe61e5",
+        "tokenizer_config.json": "f0c4c2f35279c7588eacdc94d795bc91b53b11413487072642a33914e695317f",
+        "vocab.txt": "ca72d2012b1e46ed42f5df2dc9675f9da0b37a481601785cb4dff91f67fcca65"
+      },
+      "splits": {
+        "train": {
+          "records": 437,
+          "aligned": 437,
+          "max_tokens": 22,
+          "masked_tokens": 2064,
+          "unknown_tokens": 0,
+          "supervised_labels": {
+            "O": 2194,
+            "B-category": 402,
+            "I-category": 266,
+            "B-brand": 266,
+            "I-brand": 38,
+            "B-color": 329,
+            "I-color": 0,
+            "B-size": 143,
+            "I-size": 109,
+            "B-gender": 29,
+            "I-gender": 0,
+            "B-material": 34,
+            "I-material": 2,
+            "B-attribute": 136,
+            "I-attribute": 55,
+            "B-model": 32,
+            "I-model": 20
+          }
+        },
+        "dev": {
+          "records": 94,
+          "aligned": 94,
+          "max_tokens": 21,
+          "masked_tokens": 428,
+          "unknown_tokens": 0,
+          "supervised_labels": {
+            "O": 561,
+            "B-category": 86,
+            "I-category": 64,
+            "B-brand": 61,
+            "I-brand": 5,
+            "B-color": 68,
+            "I-color": 0,
+            "B-size": 30,
+            "I-size": 29,
+            "B-gender": 6,
+            "I-gender": 0,
+            "B-material": 9,
+            "I-material": 0,
+            "B-attribute": 25,
+            "I-attribute": 9,
+            "B-model": 7,
+            "I-model": 6
+          }
+        },
+        "test": {
+          "records": 94,
+          "aligned": 94,
+          "max_tokens": 20,
+          "masked_tokens": 427,
+          "unknown_tokens": 0,
+          "supervised_labels": {
+            "O": 528,
+            "B-category": 87,
+            "I-category": 62,
+            "B-brand": 70,
+            "I-brand": 14,
+            "B-color": 51,
+            "I-color": 0,
+            "B-size": 43,
+            "I-size": 25,
+            "B-gender": 10,
+            "I-gender": 0,
+            "B-material": 9,
+            "I-material": 2,
+            "B-attribute": 40,
+            "I-attribute": 17,
+            "B-model": 8,
+            "I-model": 7
+          }
+        }
+      },
+      "failures": []
+    },
+    {
+      "id": "dbmdz/bert-base-turkish-cased",
+      "revision": "b6e1de16c983e0f2c70664591ea3f22810072608",
+      "tokenizer_class": "BertTokenizerFast",
+      "tokenizer_files_sha256": {
+        "special_tokens_map.json": "3c3507f36dff57bce437223db3b3081d1e2b52ec3e56ee55438193ecb2c94dd6",
+        "tokenizer.json": "d424e0bceb7f017dfced77157d14647505b28b41bfc8d9bffd5631f1b1fe61e5",
+        "tokenizer_config.json": "1aaf7418ae7228ec7d9ab086ef8ce5244086b0eb055bf0d0f5eed3db3b764770",
+        "vocab.txt": "ca72d2012b1e46ed42f5df2dc9675f9da0b37a481601785cb4dff91f67fcca65"
+      },
+      "splits": {
+        "train": {
+          "records": 437,
+          "aligned": 437,
+          "max_tokens": 22,
+          "masked_tokens": 2064,
+          "unknown_tokens": 0,
+          "supervised_labels": {
+            "O": 2194,
+            "B-category": 402,
+            "I-category": 266,
+            "B-brand": 266,
+            "I-brand": 38,
+            "B-color": 329,
+            "I-color": 0,
+            "B-size": 143,
+            "I-size": 109,
+            "B-gender": 29,
+            "I-gender": 0,
+            "B-material": 34,
+            "I-material": 2,
+            "B-attribute": 136,
+            "I-attribute": 55,
+            "B-model": 32,
+            "I-model": 20
+          }
+        },
+        "dev": {
+          "records": 94,
+          "aligned": 94,
+          "max_tokens": 21,
+          "masked_tokens": 428,
+          "unknown_tokens": 0,
+          "supervised_labels": {
+            "O": 561,
+            "B-category": 86,
+            "I-category": 64,
+            "B-brand": 61,
+            "I-brand": 5,
+            "B-color": 68,
+            "I-color": 0,
+            "B-size": 30,
+            "I-size": 29,
+            "B-gender": 6,
+            "I-gender": 0,
+            "B-material": 9,
+            "I-material": 0,
+            "B-attribute": 25,
+            "I-attribute": 9,
+            "B-model": 7,
+            "I-model": 6
+          }
+        },
+        "test": {
+          "records": 94,
+          "aligned": 94,
+          "max_tokens": 20,
+          "masked_tokens": 427,
+          "unknown_tokens": 0,
+          "supervised_labels": {
+            "O": 528,
+            "B-category": 87,
+            "I-category": 62,
+            "B-brand": 70,
+            "I-brand": 14,
+            "B-color": 51,
+            "I-color": 0,
+            "B-size": 43,
+            "I-size": 25,
+            "B-gender": 10,
+            "I-gender": 0,
+            "B-material": 9,
+            "I-material": 2,
+            "B-attribute": 40,
+            "I-attribute": 17,
+            "B-model": 8,
+            "I-model": 7
+          }
+        }
+      },
+      "failures": []
+    }
+  ],
+  "dataset_files_sha256": {
+    "dbmdz--bert-base-turkish-cased/dev.jsonl": "e413b8f250569ad7aeacbde0fb8e54266d4d0280edb4b6d0d962336eff6a55cc",
+    "dbmdz--bert-base-turkish-cased/test.jsonl": "7055dc601a295cf47da23c2d7cbe1abfa04203caa39408fc1e5460f12d4e99d0",
+    "dbmdz--bert-base-turkish-cased/train.jsonl": "f50dde6d95e49cee1a3f7a2df5dd4d4ec65dfbb57bca342c17c7260b833a9026",
+    "dbmdz--distilbert-base-turkish-cased/dev.jsonl": "a2cb181b66f01c72c834ded0934a0df1e83a8e1b1c3ae9ece407fe17664c6cfb",
+    "dbmdz--distilbert-base-turkish-cased/test.jsonl": "5d1205b8468000a0f2be89dae5d2a5cf1bdaa6b5756602e95fda5d549ab23869",
+    "dbmdz--distilbert-base-turkish-cased/train.jsonl": "0fe73c1568f2a0e1f216cd7a133a2f44d54aedab703e6107c97cfd512dedbd16"
+  }
+}

@@ -22,9 +22,11 @@ function HehQuickSearchLayout(props: HehWidgetProps, environment: WidgetEnvironm
   "widget";
 
   const isDark = environment.colorScheme === "dark";
-  const bgColor = isDark ? "#000000" : "#FFFFFF";
-  const primaryText = isDark ? "#FFFFFF" : "#000000";
-  const pillBg = isDark ? "#1C1C1C" : "#F2F2F2";
+  const bgColor = isDark ? "#1A2238" : "#ECDFC6";
+  const primaryText = isDark ? "#ECDFC6" : "#1A2238";
+  const pillBg = isDark ? "#232C47" : "#F5ECDA";
+  const accentBg = isDark ? "#ECDFC6" : "#1A2238";
+  const accentText = isDark ? "#1A2238" : "#ECDFC6";
   const isMedium = environment.widgetFamily === "systemMedium";
 
   if (!isMedium) {
@@ -63,9 +65,9 @@ function HehQuickSearchLayout(props: HehWidgetProps, environment: WidgetEnvironm
           destination="heh://search?mode=voice"
           modifiers={[
             padding({ horizontal: 14, vertical: 12 }),
-            background(pillBg),
+            background(accentBg),
             cornerRadius(12),
-            foregroundStyle(primaryText),
+            foregroundStyle(accentText),
           ]}
         />
         <Link

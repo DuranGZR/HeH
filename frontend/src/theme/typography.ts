@@ -8,17 +8,17 @@ export const FONT_FAMILIES = {
   sans: Platform.select({
     ios: "System",
     android: "sans-serif",
-    default: "System",
+    default: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif',
   }),
   sansMedium: Platform.select({
     ios: "System",
     android: "sans-serif-medium",
-    default: "System",
+    default: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif',
   }),
   mono: Platform.select({
     ios: "Menlo",
     android: "monospace",
-    default: "monospace",
+    default: "ui-monospace, SFMono-Regular, Menlo, monospace",
   }),
 } as const;
 
@@ -40,6 +40,8 @@ export interface TypographyToken extends Pick<
 export type TypographyScaleKey =
   | "wordmarkHero"
   | "wordmarkCompact"
+  | "editorialHero"
+  | "editorialAccent"
   | "heroTitle"
   | "screenTitle"
   | "sectionTitle"
@@ -66,6 +68,22 @@ export const TYPOGRAPHY: Readonly<Record<TypographyScaleKey, TypographyToken>> =
     lineHeight: 34,
     letterSpacing: -0.5,
     maxFontSizeMultiplier: MAX_FONT_SCALE.display,
+  },
+  editorialHero: {
+    fontFamily: FONT_FAMILIES.sans,
+    fontSize: 28,
+    fontWeight: "400",
+    lineHeight: 34,
+    letterSpacing: -0.6,
+    maxFontSizeMultiplier: MAX_FONT_SCALE.heading,
+  },
+  editorialAccent: {
+    fontFamily: FONT_FAMILIES.sansMedium,
+    fontSize: 28,
+    fontWeight: "700",
+    lineHeight: 34,
+    letterSpacing: -0.6,
+    maxFontSizeMultiplier: MAX_FONT_SCALE.heading,
   },
   heroTitle: {
     fontFamily: FONT_FAMILIES.sansMedium,

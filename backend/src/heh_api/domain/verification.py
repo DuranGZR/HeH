@@ -48,6 +48,8 @@ def validate_provider_url(
     enforce_allowlisted_params: bool = False,
 ) -> str:
     """Validate that a provider URL is HTTPS, allowlisted, credential-free, and route-valid."""
+    if len(raw_url) > 2048:
+        raise UnsafeUrlConstructionError("Arama bağlantısı çok uzun; lütfen sorguyu kısalt.")
     if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw_url) or " " in raw_url:
         raise UnsafeUrlConstructionError(
             "Provider URL contains forbidden control characters or unescaped spaces"
@@ -98,9 +100,9 @@ def is_evidence_expired(
     *,
     now: datetime | None = None,
 ) -> bool:
-    """Return True when an optional mapping expiry timestamp has elapsed."""
+    """Fail closed when evidence has no expiry deadline or its deadline has elapsed."""
     if expires_at is None:
-        return False
+        return True
     reference = now or datetime.now(UTC)
     target = expires_at if expires_at.tzinfo is not None else expires_at.replace(tzinfo=UTC)
     ref_utc = reference if reference.tzinfo is not None else reference.replace(tzinfo=UTC)

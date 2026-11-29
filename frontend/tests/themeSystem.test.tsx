@@ -2,6 +2,7 @@ import { render, screen, act } from "@testing-library/react-native";
 import { AccessibilityInfo, Text } from "react-native";
 
 import {
+  BRAND_PALETTE,
   DARK_PALETTE,
   HehThemeProvider,
   ICON_SPECS,
@@ -34,10 +35,15 @@ function assertPaletteContrast(palette: ThemeColorPalette): void {
   expect(meetsWcagAA(palette.textMuted, palette.background)).toBe(true);
   expect(meetsWcagAA(palette.textMuted, palette.surfaceMuted)).toBe(true);
 
-  // CTA foreground/background pairs
+  // CTA, accent, switch & microphone foreground/background pairs
   expect(meetsWcagAA(palette.ctaText, palette.ctaBackground)).toBe(true);
   expect(meetsWcagAA(palette.ctaText, palette.ctaPressed)).toBe(true);
   expect(meetsWcagAA(palette.ctaDisabledText, palette.ctaDisabledBackground)).toBe(true);
+  expect(meetsWcagAA(palette.accentText, palette.accent)).toBe(true);
+  expect(meetsWcagAA(palette.switchActiveText, palette.switchThumb)).toBe(true);
+  expect(meetsWcagAA(palette.switchInactiveText, palette.switchTrack)).toBe(true);
+  expect(meetsWcagAA(palette.micIcon, palette.micSurface)).toBe(true);
+  expect(meetsWcagNonText(palette.micActiveWave, palette.micSurface)).toBe(true);
 
   // Interactive border non-text WCAG 1.4.11 >= 3.0:1
   expect(meetsWcagNonText(palette.borderControl, palette.background)).toBe(true);
@@ -45,9 +51,22 @@ function assertPaletteContrast(palette: ThemeColorPalette): void {
   expect(meetsWcagNonText(palette.borderFocus, palette.background)).toBe(true);
 }
 
-describe("HEH Monochrome Design System (D06)", () => {
-  it("satisfies WCAG 2.1 AA text and non-text contrast baselines in light and dark modes", () => {
-    expect(getContrastRatio("#000000", "#FFFFFF")).toBeCloseTo(21, 1);
+describe("HEH Dual-Tone Design System (D06)", () => {
+  it("preserves exact Tahini Cream and Thunder Navy tokens with AA contrast", () => {
+    expect(BRAND_PALETTE).toEqual({
+      tahiniCream: "#ECDFC6",
+      thunderNavy: "#1A2238",
+    });
+    expect(LIGHT_PALETTE.background).toBe("#ECDFC6");
+    expect(LIGHT_PALETTE.textPrimary).toBe("#1A2238");
+    expect(LIGHT_PALETTE.ctaBackground).toBe("#1A2238");
+    expect(LIGHT_PALETTE.ctaText).toBe("#ECDFC6");
+    expect(DARK_PALETTE.background).toBe("#1A2238");
+    expect(DARK_PALETTE.textPrimary).toBe("#ECDFC6");
+    expect(DARK_PALETTE.ctaBackground).toBe("#ECDFC6");
+    expect(DARK_PALETTE.ctaText).toBe("#1A2238");
+
+    expect(getContrastRatio("#1A2238", "#ECDFC6")).toBeGreaterThan(11.9);
     assertPaletteContrast(LIGHT_PALETTE);
     assertPaletteContrast(DARK_PALETTE);
   });
@@ -122,6 +141,8 @@ describe("HEH Monochrome Design System (D06)", () => {
     expect(ICON_SPECS.mic.strokeWidth).toBe(1.5);
     expect(TYPOGRAPHY.wordmarkHero.maxFontSizeMultiplier).toBeLessThanOrEqual(1.4);
     expect(TYPOGRAPHY.body.maxFontSizeMultiplier).toBeGreaterThanOrEqual(1.5);
+    expect(TYPOGRAPHY.editorialHero.fontWeight).toBe("400");
+    expect(TYPOGRAPHY.editorialAccent.fontWeight).toBe("700");
   });
 
   it("resolves theme scheme and tracks OS reduceMotionChanged events in HehThemeProvider", async () => {
@@ -158,13 +179,13 @@ describe("HEH Monochrome Design System (D06)", () => {
       </HehThemeProvider>,
     );
 
-    expect(screen.getByTestId("theme-probe").props.children).toBe("dark:#000000:normal");
+    expect(screen.getByTestId("theme-probe").props.children).toBe("dark:#1A2238:normal");
 
     await act(async () => {
       motionListener?.(true);
     });
 
-    expect(screen.getByTestId("theme-probe").props.children).toBe("dark:#000000:reduced");
+    expect(screen.getByTestId("theme-probe").props.children).toBe("dark:#1A2238:reduced");
 
     await unmount();
     expect(removeMock).toHaveBeenCalledTimes(1);

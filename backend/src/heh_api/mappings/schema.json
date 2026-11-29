@@ -295,6 +295,17 @@
       "title": "Long Tail Policy",
       "type": "string"
     },
+    "price_range": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FacetMappingEntry"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "provider": {
       "const": "trendyol",
       "default": "trendyol",

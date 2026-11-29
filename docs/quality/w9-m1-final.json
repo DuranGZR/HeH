@@ -1,0 +1,902 @@
+{
+  "model": "M1-char-tfidf-logistic",
+  "seed": 42,
+  "evaluation_scope": "development_only; not independent acceptance; no production promotion",
+  "split_counts": {
+    "train": 437,
+    "dev": 94,
+    "test": 94
+  },
+  "manifest_sha256": "3278ea88edd072bae09c5c9a6581b21be63231a52dcd5024b8d375f681cb383d",
+  "training_code_sha256": {
+    "train_linear.py": "d7734e1ecea07eb9d883c8e37ff518040dcd0d7b8abcf97b041696ac8074c814",
+    "data.py": "d7766d68de11db45dd6223bfa2dd80244724497ade4359198f468d487c9cd990"
+  },
+  "uv_lock_sha256": "47bc74248c68d99f7eeba88dbb46068a68e6ffcbaee37749c030ac3de3021c48",
+  "sources": [
+    {
+      "path": "data/annotations/seed-v1.jsonl",
+      "sha256": "76c73dafb63876baf01b6ce6a6f30833942e50ea48b9120fffa76ee07c52d7c1",
+      "record_count": 250
+    },
+    {
+      "path": "data/seed/natural-v2.jsonl",
+      "sha256": "4a34a8f6e34d32828fc4a9496ebea0a4e6549b470e8ebc3dcfd5138e334b9680",
+      "record_count": 165
+    },
+    {
+      "path": "data/annotations/round2.jsonl",
+      "sha256": "8ce58d07c4e65fe98f6860c2bf688bb1ba3ebfacc0cc33602f6963901201d84f",
+      "record_count": 120
+    },
+    {
+      "path": "data/annotations/asr.jsonl",
+      "sha256": "492da47c41ccee4b126ea630bea501e4e6cea5f6cdeb5f57092a74a5aed7d790",
+      "record_count": 90
+    }
+  ],
+  "git_sha": "ac5d29afd3c6c933e83c243dfd6400d67a258d74",
+  "working_tree_dirty": true,
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "scikit-learn": "1.9.1",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1"
+    }
+  },
+  "training_wall_seconds": 1.606066300002567,
+  "training_cpu_seconds": 1.4375,
+  "python_tracemalloc_peak_bytes": 115022889,
+  "memory_limit": "tracemalloc excludes native allocations; not total process RAM",
+  "artifact_bytes": 3514852,
+  "artifact_sha256": "4752418dabb34d81e4417cbd200dea37a67b25af824ca4b3153cb9b78c300bc2",
+  "inference_ms": {
+    "p50": 0.8466500003123656,
+    "p95": 0.946810001732956
+  },
+  "metrics": {
+    "category": {
+      "train": {
+        "n": 437,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "__unknown__": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 35.0
+          },
+          "airfryer": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 13.0
+          },
+          "akilli_saat": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 9.0
+          },
+          "bluetooth_kulaklik": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 53.0
+          },
+          "cep_telefonu": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 36.0
+          },
+          "cilt_bakim_kremi": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 13.0
+          },
+          "cocuk_mont": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 10.0
+          },
+          "erkek_mont": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 47.0
+          },
+          "kadin_mont": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 12.0
+          },
+          "kahve_makinesi": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 9.0
+          },
+          "kosu_tisortu": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 12.0
+          },
+          "laptop": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 39.0
+          },
+          "mekanik_klavye": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 11.0
+          },
+          "monitor": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 13.0
+          },
+          "mont": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 6.0
+          },
+          "outdoor_bot": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 12.0
+          },
+          "oyuncu_koltugu": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 11.0
+          },
+          "robot_supurge": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 12.0
+          },
+          "sirt_cantasi": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 10.0
+          },
+          "spor_ayakkabi": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 50.0
+          },
+          "tablet": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 12.0
+          },
+          "termos": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 12.0
+          },
+          "accuracy": 1.0,
+          "macro avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 437.0
+          },
+          "weighted avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 437.0
+          }
+        },
+        "errors": []
+      },
+      "dev": {
+        "n": 94,
+        "accuracy": 0.9787234042553191,
+        "macro_f1": 0.9602619602619603,
+        "per_class": {
+          "__unknown__": {
+            "precision": 1.0,
+            "recall": 0.8571428571428571,
+            "f1-score": 0.9230769230769231,
+            "support": 7.0
+          },
+          "airfryer": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 1.0
+          },
+          "akilli_saat": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 6.0
+          },
+          "bluetooth_kulaklik": {
+            "precision": 0.8333333333333334,
+            "recall": 1.0,
+            "f1-score": 0.9090909090909091,
+            "support": 5.0
+          },
+          "cep_telefonu": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 9.0
+          },
+          "cilt_bakim_kremi": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 1.0
+          },
+          "cocuk_mont": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "erkek_mont": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 15.0
+          },
+          "kadin_mont": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1-score": 0.6666666666666666,
+            "support": 2.0
+          },
+          "kahve_makinesi": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "kosu_tisortu": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 1.0
+          },
+          "laptop": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 9.0
+          },
+          "mekanik_klavye": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 2.0
+          },
+          "mont": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1-score": 0.6666666666666666,
+            "support": 1.0
+          },
+          "outdoor_bot": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 2.0
+          },
+          "oyuncu_koltugu": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 2.0
+          },
+          "robot_supurge": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4.0
+          },
+          "sirt_cantasi": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 2.0
+          },
+          "spor_ayakkabi": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 11.0
+          },
+          "tablet": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "termos": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 5.0
+          },
+          "accuracy": 0.9787234042553191,
+          "macro avg": {
+            "precision": 0.9682539682539684,
+            "recall": 0.9693877551020409,
+            "f1-score": 0.9602619602619603,
+            "support": 94.0
+          },
+          "weighted avg": {
+            "precision": 0.9858156028368795,
+            "recall": 0.9787234042553191,
+            "f1-score": 0.9787977979467342,
+            "support": 94.0
+          }
+        },
+        "errors": [
+          {
+            "id": "w8_d36_140",
+            "expected": "__unknown__",
+            "predicted": "bluetooth_kulaklik"
+          },
+          {
+            "id": "w8_d37_106",
+            "expected": "kadin_mont",
+            "predicted": "mont"
+          }
+        ]
+      },
+      "test": {
+        "n": 94,
+        "accuracy": 0.9574468085106383,
+        "macro_f1": 0.9670473204955964,
+        "per_class": {
+          "__unknown__": {
+            "precision": 1.0,
+            "recall": 0.7142857142857143,
+            "f1-score": 0.8333333333333334,
+            "support": 7.0
+          },
+          "airfryer": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 2.0
+          },
+          "akilli_saat": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 1.0
+          },
+          "bluetooth_kulaklik": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 7.0
+          },
+          "cep_telefonu": {
+            "precision": 0.9090909090909091,
+            "recall": 1.0,
+            "f1-score": 0.9523809523809523,
+            "support": 10.0
+          },
+          "cilt_bakim_kremi": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 2.0
+          },
+          "cocuk_mont": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 2.0
+          },
+          "erkek_mont": {
+            "precision": 0.9333333333333333,
+            "recall": 1.0,
+            "f1-score": 0.9655172413793104,
+            "support": 14.0
+          },
+          "kadin_mont": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1-score": 0.8571428571428571,
+            "support": 4.0
+          },
+          "kahve_makinesi": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "kosu_tisortu": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 6.0
+          },
+          "laptop": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 8.0
+          },
+          "mekanik_klavye": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 2.0
+          },
+          "monitor": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 2.0
+          },
+          "mont": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 1.0
+          },
+          "outdoor_bot": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1-score": 0.8571428571428571,
+            "support": 4.0
+          },
+          "oyuncu_koltugu": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 1.0
+          },
+          "robot_supurge": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "sirt_cantasi": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 2.0
+          },
+          "spor_ayakkabi": {
+            "precision": 0.9090909090909091,
+            "recall": 1.0,
+            "f1-score": 0.9523809523809523,
+            "support": 10.0
+          },
+          "tablet": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 1.0
+          },
+          "termos": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 2.0
+          },
+          "accuracy": 0.9574468085106383,
+          "macro avg": {
+            "precision": 0.9773415977961434,
+            "recall": 0.9642857142857143,
+            "f1-score": 0.9670473204955964,
+            "support": 94.0
+          },
+          "weighted avg": {
+            "precision": 0.9627498388136686,
+            "recall": 0.9574468085106383,
+            "f1-score": 0.9556038849875973,
+            "support": 94.0
+          }
+        },
+        "errors": [
+          {
+            "id": "w8_d36_085",
+            "expected": "kadin_mont",
+            "predicted": "erkek_mont"
+          },
+          {
+            "id": "w8_d36_103",
+            "expected": "outdoor_bot",
+            "predicted": "spor_ayakkabi"
+          },
+          {
+            "id": "w8_d36_136",
+            "expected": "__unknown__",
+            "predicted": "cep_telefonu"
+          },
+          {
+            "id": "w8_d36_156",
+            "expected": "__unknown__",
+            "predicted": "kahve_makinesi"
+          }
+        ]
+      }
+    },
+    "intent": {
+      "train": {
+        "n": 437,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "ambiguous": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 24.0
+          },
+          "product_search": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 389.0
+          },
+          "unsupported": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 24.0
+          },
+          "accuracy": 1.0,
+          "macro avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 437.0
+          },
+          "weighted avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 437.0
+          }
+        },
+        "errors": []
+      },
+      "dev": {
+        "n": 94,
+        "accuracy": 0.8723404255319149,
+        "macro_f1": 0.6544750430292599,
+        "per_class": {
+          "ambiguous": {
+            "precision": 0.5,
+            "recall": 0.2,
+            "f1-score": 0.2857142857142857,
+            "support": 10.0
+          },
+          "product_search": {
+            "precision": 0.8850574712643678,
+            "recall": 0.9746835443037974,
+            "f1-score": 0.927710843373494,
+            "support": 79.0
+          },
+          "unsupported": {
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1-score": 0.75,
+            "support": 5.0
+          },
+          "accuracy": 0.8723404255319149,
+          "macro avg": {
+            "precision": 0.7950191570881225,
+            "recall": 0.5915611814345992,
+            "f1-score": 0.6544750430292599,
+            "support": 94.0
+          },
+          "weighted avg": {
+            "precision": 0.8502078747860112,
+            "recall": 0.8723404255319149,
+            "f1-score": 0.8499606328047754,
+            "support": 94.0
+          }
+        },
+        "errors": [
+          {
+            "id": "w7_231",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d36_009",
+            "expected": "product_search",
+            "predicted": "ambiguous"
+          },
+          {
+            "id": "w8_d36_165",
+            "expected": "unsupported",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d37_075",
+            "expected": "product_search",
+            "predicted": "ambiguous"
+          },
+          {
+            "id": "w8_d37_095",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d37_106",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d37_114",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d37_115",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d37_117",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d37_119",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d37_120",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d38_086",
+            "expected": "unsupported",
+            "predicted": "product_search"
+          }
+        ]
+      },
+      "test": {
+        "n": 94,
+        "accuracy": 0.9042553191489362,
+        "macro_f1": 0.6727247111862497,
+        "per_class": {
+          "ambiguous": {
+            "precision": 0.6,
+            "recall": 0.42857142857142855,
+            "f1-score": 0.5,
+            "support": 7.0
+          },
+          "product_search": {
+            "precision": 0.9195402298850575,
+            "recall": 0.975609756097561,
+            "f1-score": 0.9467455621301775,
+            "support": 82.0
+          },
+          "unsupported": {
+            "precision": 1.0,
+            "recall": 0.4,
+            "f1-score": 0.5714285714285714,
+            "support": 5.0
+          },
+          "accuracy": 0.9042553191489362,
+          "macro avg": {
+            "precision": 0.8398467432950191,
+            "recall": 0.6013937282229965,
+            "f1-score": 0.6727247111862497,
+            "support": 94.0
+          },
+          "weighted avg": {
+            "precision": 0.9000244558571778,
+            "recall": 0.9042553191489362,
+            "f1-score": 0.8935136058703981,
+            "support": 94.0
+          }
+        },
+        "errors": [
+          {
+            "id": "w7_246",
+            "expected": "unsupported",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d36_142",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d36_156",
+            "expected": "unsupported",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d37_067",
+            "expected": "product_search",
+            "predicted": "ambiguous"
+          },
+          {
+            "id": "w8_d37_118",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d38_070",
+            "expected": "product_search",
+            "predicted": "ambiguous"
+          },
+          {
+            "id": "w8_d38_077",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d38_078",
+            "expected": "ambiguous",
+            "predicted": "product_search"
+          },
+          {
+            "id": "w8_d38_085",
+            "expected": "unsupported",
+            "predicted": "product_search"
+          }
+        ]
+      }
+    },
+    "ood": {
+      "train": {
+        "n": 437,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "in_domain": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 413.0
+          },
+          "ood": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 24.0
+          },
+          "accuracy": 1.0,
+          "macro avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 437.0
+          },
+          "weighted avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 437.0
+          }
+        },
+        "errors": []
+      },
+      "dev": {
+        "n": 94,
+        "accuracy": 0.9787234042553191,
+        "macro_f1": 0.8694444444444445,
+        "per_class": {
+          "in_domain": {
+            "precision": 0.978021978021978,
+            "recall": 1.0,
+            "f1-score": 0.9888888888888889,
+            "support": 89.0
+          },
+          "ood": {
+            "precision": 1.0,
+            "recall": 0.6,
+            "f1-score": 0.75,
+            "support": 5.0
+          },
+          "accuracy": 0.9787234042553191,
+          "macro avg": {
+            "precision": 0.989010989010989,
+            "recall": 0.8,
+            "f1-score": 0.8694444444444445,
+            "support": 94.0
+          },
+          "weighted avg": {
+            "precision": 0.9791910217442132,
+            "recall": 0.9787234042553191,
+            "f1-score": 0.9761820330969269,
+            "support": 94.0
+          }
+        },
+        "errors": [
+          {
+            "id": "w8_d36_165",
+            "expected": "ood",
+            "predicted": "in_domain"
+          },
+          {
+            "id": "w8_d38_086",
+            "expected": "ood",
+            "predicted": "in_domain"
+          }
+        ]
+      },
+      "test": {
+        "n": 94,
+        "accuracy": 0.9680851063829787,
+        "macro_f1": 0.7774269928966062,
+        "per_class": {
+          "in_domain": {
+            "precision": 0.967391304347826,
+            "recall": 1.0,
+            "f1-score": 0.9834254143646409,
+            "support": 89.0
+          },
+          "ood": {
+            "precision": 1.0,
+            "recall": 0.4,
+            "f1-score": 0.5714285714285714,
+            "support": 5.0
+          },
+          "accuracy": 0.9680851063829787,
+          "macro avg": {
+            "precision": 0.9836956521739131,
+            "recall": 0.7,
+            "f1-score": 0.7774269928966062,
+            "support": 94.0
+          },
+          "weighted avg": {
+            "precision": 0.9691258094357076,
+            "recall": 0.9680851063829787,
+            "f1-score": 0.9615106886765521,
+            "support": 94.0
+          }
+        },
+        "errors": [
+          {
+            "id": "w7_246",
+            "expected": "ood",
+            "predicted": "in_domain"
+          },
+          {
+            "id": "w8_d36_156",
+            "expected": "ood",
+            "predicted": "in_domain"
+          },
+          {
+            "id": "w8_d38_085",
+            "expected": "ood",
+            "predicted": "in_domain"
+          }
+        ]
+      }
+    }
+  }
+}

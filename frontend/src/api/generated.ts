@@ -48,7 +48,7 @@ export interface PriceValueOutput {
 
 export interface SearchCriterionNodeInput {
   readonly id: string;
-  readonly field: "category" | "brand" | "color" | "size" | "gender" | "price" | "material" | "attribute" | "model" | "sorting";
+  readonly field: "category" | "brand" | "color" | "size" | "gender" | "price" | "material" | "attribute" | "model" | "sorting" | "unparsed";
   readonly operator: "eq" | "in" | "not_in" | "gte" | "lte" | "between";
   readonly value: string | readonly string[] | PriceValueInput;
   readonly display_label: string;
@@ -66,7 +66,7 @@ export interface SearchCriterionNodeInput {
 
 export interface SearchCriterionNodeOutput {
   readonly id: string;
-  readonly field: "category" | "brand" | "color" | "size" | "gender" | "price" | "material" | "attribute" | "model" | "sorting";
+  readonly field: "category" | "brand" | "color" | "size" | "gender" | "price" | "material" | "attribute" | "model" | "sorting" | "unparsed";
   readonly operator: "eq" | "in" | "not_in" | "gte" | "lte" | "between";
   readonly value: string | readonly string[] | PriceValueOutput;
   readonly display_label: string;
@@ -90,6 +90,7 @@ export interface ConstraintGroup {
 export interface SearchIntentV2Input {
   readonly schema_version?: "2.0.0";
   readonly ontology_version?: string;
+  readonly span_coordinate_space?: "normalized_query";
   readonly intent_type?: "product_search" | "refine_search" | "unsupported" | "ambiguous";
   readonly raw_query: string;
   readonly normalized_query: string;
@@ -103,6 +104,7 @@ export interface SearchIntentV2Input {
 export interface SearchIntentV2Output {
   readonly schema_version?: "2.0.0";
   readonly ontology_version?: string;
+  readonly span_coordinate_space?: "normalized_query";
   readonly intent_type?: "product_search" | "refine_search" | "unsupported" | "ambiguous";
   readonly raw_query: string;
   readonly normalized_query: string;
@@ -115,7 +117,7 @@ export interface SearchIntentV2Output {
 
 export interface LinkFilterItem {
   readonly criterion_id: string;
-  readonly field: "category" | "brand" | "color" | "size" | "gender" | "price" | "material" | "attribute" | "model" | "sorting";
+  readonly field: "category" | "brand" | "color" | "size" | "gender" | "price" | "material" | "attribute" | "model" | "sorting" | "unparsed";
   readonly label: string;
   readonly operator: "eq" | "in" | "not_in" | "gte" | "lte" | "between";
   readonly status: "FILTER_VERIFIED" | "WEB_VERIFIED_PENDING_MOBILE" | "QUERY_ONLY" | "UNSUPPORTED" | "UNKNOWN";
@@ -165,6 +167,7 @@ export interface SearchResolveResponse {
   readonly request_id: string;
   readonly intent: SearchIntentV2Output;
   readonly resolution: LinkResolution;
+  readonly warnings?: readonly string[];
 }
 
 export interface CategoryCapabilitySummary {

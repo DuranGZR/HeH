@@ -1,0 +1,5395 @@
+{
+  "scope": "development only; all 625 queries have been seen in development; no independent acceptance",
+  "manifest_sha256": "3278ea88edd072bae09c5c9a6581b21be63231a52dcd5024b8d375f681cb383d",
+  "source_reports_sha256": {
+    "artifacts\\m0-w9-reference-v2.json": "7fc7239546da8b1cdd17b83253138bd4908b7639a217ef117d3727eae1318381",
+    "artifacts\\m1-w9-final\\metrics.json": "73c75e819bedc5133e2b60596bc54a3484e3cdc94b5fdb608267e8a565440a37",
+    "artifacts\\m2-distil-w9-repeat\\metrics.json": "5a1043711ead678628c34ecd4edfcaf40791634d7b1da441550ff7c205624c77",
+    "artifacts\\m2-bert-w9\\metrics.json": "d62b40886bb2c7c7b86b11e48b3097f3ba9e6a1f37dfe7422a6d202f56c5a1fd"
+  },
+  "models": {
+    "M0": {
+      "train": {
+        "category": {
+          "accuracy": 0.585812356979405,
+          "macro_f1": 0.237009725160899,
+          "per_class": {
+            "__unknown__": {
+              "precision": 0.1523809523809524,
+              "recall": 0.9142857142857143,
+              "f1-score": 0.2612244897959184,
+              "support": 35.0
+            },
+            "airfryer": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 13.0
+            },
+            "akilli_saat": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 9.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 53.0
+            },
+            "cep_telefonu": {
+              "precision": 0.972972972972973,
+              "recall": 1.0,
+              "f1-score": 0.9863013698630136,
+              "support": 36.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 13.0
+            },
+            "cocuk_mont": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 10.0
+            },
+            "erkek_mont": {
+              "precision": 1.0,
+              "recall": 0.9787234042553191,
+              "f1-score": 0.989247311827957,
+              "support": 47.0
+            },
+            "kadin_mont": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 12.0
+            },
+            "kahve_makinesi": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 9.0
+            },
+            "kosu_tisortu": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 12.0
+            },
+            "laptop": {
+              "precision": 0.975,
+              "recall": 1.0,
+              "f1-score": 0.9873417721518988,
+              "support": 39.0
+            },
+            "mekanik_klavye": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 11.0
+            },
+            "monitor": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 13.0
+            },
+            "mont": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 6.0
+            },
+            "outdoor_bot": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 12.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 11.0
+            },
+            "robot_supurge": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 12.0
+            },
+            "sirt_cantasi": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 10.0
+            },
+            "spor_ayakkabi": {
+              "precision": 0.9803921568627451,
+              "recall": 1.0,
+              "f1-score": 0.9900990099009901,
+              "support": 50.0
+            },
+            "tablet": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 12.0
+            },
+            "termos": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 12.0
+            },
+            "accuracy": 0.585812356979405,
+            "macro avg": {
+              "precision": 0.23094300373712137,
+              "recall": 0.26786405084277426,
+              "f1-score": 0.237009725160899,
+              "support": 437.0
+            },
+            "weighted avg": {
+              "precision": 0.5203775016098343,
+              "recall": 0.585812356979405,
+              "f1-score": 0.5312485348348127,
+              "support": 437.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 0.9931350114416476,
+          "macro_f1": 0.9662713216187708,
+          "per_class": {
+            "in_domain": {
+              "precision": 0.9951690821256038,
+              "recall": 0.9975786924939467,
+              "f1-score": 0.9963724304715841,
+              "support": 413.0
+            },
+            "ood": {
+              "precision": 0.9565217391304348,
+              "recall": 0.9166666666666666,
+              "f1-score": 0.9361702127659575,
+              "support": 24.0
+            },
+            "accuracy": 0.9931350114416476,
+            "macro avg": {
+              "precision": 0.9758454106280193,
+              "recall": 0.9571226795803067,
+              "f1-score": 0.9662713216187708,
+              "support": 437.0
+            },
+            "weighted avg": {
+              "precision": 0.9930465735858235,
+              "recall": 0.9931350114416476,
+              "f1-score": 0.9930661301856917,
+              "support": 437.0
+            }
+          }
+        },
+        "slots": {
+          "candidate_surface": {
+            "tp": 1159,
+            "fp": 215,
+            "fn": 208,
+            "precision": 0.8435225618631732,
+            "recall": 0.8478419897585955,
+            "f1": 0.8456767603064574
+          }
+        }
+      },
+      "dev": {
+        "category": {
+          "accuracy": 0.5851063829787234,
+          "macro_f1": 0.2484062807512942,
+          "per_class": {
+            "__unknown__": {
+              "precision": 0.15217391304347827,
+              "recall": 1.0,
+              "f1-score": 0.2641509433962264,
+              "support": 7.0
+            },
+            "airfryer": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 1.0
+            },
+            "akilli_saat": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 6.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "cep_telefonu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 1.0
+            },
+            "cocuk_mont": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 3.0
+            },
+            "erkek_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 15.0
+            },
+            "kadin_mont": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "kahve_makinesi": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 3.0
+            },
+            "kosu_tisortu": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 1.0
+            },
+            "laptop": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "mekanik_klavye": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "mont": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 1.0
+            },
+            "outdoor_bot": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "robot_supurge": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 4.0
+            },
+            "sirt_cantasi": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "spor_ayakkabi": {
+              "precision": 1.0,
+              "recall": 0.9090909090909091,
+              "f1-score": 0.9523809523809523,
+              "support": 11.0
+            },
+            "tablet": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 3.0
+            },
+            "termos": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 5.0
+            },
+            "accuracy": 0.5851063829787234,
+            "macro avg": {
+              "precision": 0.24534161490683232,
+              "recall": 0.2813852813852814,
+              "f1-score": 0.2484062807512942,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 0.5326086956521738,
+              "recall": 0.5851063829787234,
+              "f1-score": 0.5353749689357878,
+              "support": 94.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "in_domain": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 89.0
+            },
+            "ood": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            }
+          }
+        },
+        "slots": {
+          "candidate_surface": {
+            "tp": 252,
+            "fp": 31,
+            "fn": 32,
+            "precision": 0.8904593639575972,
+            "recall": 0.8873239436619719,
+            "f1": 0.8888888888888888
+          }
+        }
+      },
+      "test": {
+        "category": {
+          "accuracy": 0.5957446808510638,
+          "macro_f1": 0.2395104895104895,
+          "per_class": {
+            "__unknown__": {
+              "precision": 0.15555555555555556,
+              "recall": 1.0,
+              "f1-score": 0.2692307692307692,
+              "support": 7.0
+            },
+            "airfryer": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "akilli_saat": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 1.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 7.0
+            },
+            "cep_telefonu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 10.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "cocuk_mont": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "erkek_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 14.0
+            },
+            "kadin_mont": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 4.0
+            },
+            "kahve_makinesi": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 3.0
+            },
+            "kosu_tisortu": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 6.0
+            },
+            "laptop": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "mekanik_klavye": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "monitor": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "mont": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 1.0
+            },
+            "outdoor_bot": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 4.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 1.0
+            },
+            "robot_supurge": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 3.0
+            },
+            "sirt_cantasi": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "spor_ayakkabi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 10.0
+            },
+            "tablet": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 1.0
+            },
+            "termos": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1-score": 0.0,
+              "support": 2.0
+            },
+            "accuracy": 0.5957446808510638,
+            "macro avg": {
+              "precision": 0.23434343434343433,
+              "recall": 0.2727272727272727,
+              "f1-score": 0.2395104895104895,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 0.5328605200945626,
+              "recall": 0.5957446808510638,
+              "f1-score": 0.5413256955810147,
+              "support": 94.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "in_domain": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 89.0
+            },
+            "ood": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            }
+          }
+        },
+        "slots": {
+          "candidate_surface": {
+            "tp": 281,
+            "fp": 35,
+            "fn": 35,
+            "precision": 0.8892405063291139,
+            "recall": 0.8892405063291139,
+            "f1": 0.8892405063291139
+          }
+        }
+      }
+    },
+    "M1": {
+      "train": {
+        "category": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "__unknown__": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 35.0
+            },
+            "airfryer": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 13.0
+            },
+            "akilli_saat": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 53.0
+            },
+            "cep_telefonu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 36.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 13.0
+            },
+            "cocuk_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 10.0
+            },
+            "erkek_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 47.0
+            },
+            "kadin_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "kahve_makinesi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "kosu_tisortu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "laptop": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 39.0
+            },
+            "mekanik_klavye": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 11.0
+            },
+            "monitor": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 13.0
+            },
+            "mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            },
+            "outdoor_bot": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 11.0
+            },
+            "robot_supurge": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "sirt_cantasi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 10.0
+            },
+            "spor_ayakkabi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 50.0
+            },
+            "tablet": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "termos": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "in_domain": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 413.0
+            },
+            "ood": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 24.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            }
+          }
+        }
+      },
+      "dev": {
+        "category": {
+          "accuracy": 0.9787234042553191,
+          "macro_f1": 0.9602619602619603,
+          "per_class": {
+            "__unknown__": {
+              "precision": 1.0,
+              "recall": 0.8571428571428571,
+              "f1-score": 0.9230769230769231,
+              "support": 7.0
+            },
+            "airfryer": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "akilli_saat": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 0.8333333333333334,
+              "recall": 1.0,
+              "f1-score": 0.9090909090909091,
+              "support": 5.0
+            },
+            "cep_telefonu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "cocuk_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "erkek_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 15.0
+            },
+            "kadin_mont": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 2.0
+            },
+            "kahve_makinesi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "kosu_tisortu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "laptop": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "mekanik_klavye": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "mont": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1-score": 0.6666666666666666,
+              "support": 1.0
+            },
+            "outdoor_bot": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "robot_supurge": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "sirt_cantasi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "spor_ayakkabi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 11.0
+            },
+            "tablet": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "termos": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "accuracy": 0.9787234042553191,
+            "macro avg": {
+              "precision": 0.9682539682539684,
+              "recall": 0.9693877551020409,
+              "f1-score": 0.9602619602619603,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 0.9858156028368795,
+              "recall": 0.9787234042553191,
+              "f1-score": 0.9787977979467342,
+              "support": 94.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 0.9787234042553191,
+          "macro_f1": 0.8694444444444445,
+          "per_class": {
+            "in_domain": {
+              "precision": 0.978021978021978,
+              "recall": 1.0,
+              "f1-score": 0.9888888888888889,
+              "support": 89.0
+            },
+            "ood": {
+              "precision": 1.0,
+              "recall": 0.6,
+              "f1-score": 0.75,
+              "support": 5.0
+            },
+            "accuracy": 0.9787234042553191,
+            "macro avg": {
+              "precision": 0.989010989010989,
+              "recall": 0.8,
+              "f1-score": 0.8694444444444445,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 0.9791910217442132,
+              "recall": 0.9787234042553191,
+              "f1-score": 0.9761820330969269,
+              "support": 94.0
+            }
+          }
+        }
+      },
+      "test": {
+        "category": {
+          "accuracy": 0.9574468085106383,
+          "macro_f1": 0.9670473204955964,
+          "per_class": {
+            "__unknown__": {
+              "precision": 1.0,
+              "recall": 0.7142857142857143,
+              "f1-score": 0.8333333333333334,
+              "support": 7.0
+            },
+            "airfryer": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "akilli_saat": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 7.0
+            },
+            "cep_telefonu": {
+              "precision": 0.9090909090909091,
+              "recall": 1.0,
+              "f1-score": 0.9523809523809523,
+              "support": 10.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "cocuk_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "erkek_mont": {
+              "precision": 0.9333333333333333,
+              "recall": 1.0,
+              "f1-score": 0.9655172413793104,
+              "support": 14.0
+            },
+            "kadin_mont": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1-score": 0.8571428571428571,
+              "support": 4.0
+            },
+            "kahve_makinesi": {
+              "precision": 0.75,
+              "recall": 1.0,
+              "f1-score": 0.8571428571428571,
+              "support": 3.0
+            },
+            "kosu_tisortu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            },
+            "laptop": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "mekanik_klavye": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "monitor": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "outdoor_bot": {
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1-score": 0.8571428571428571,
+              "support": 4.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "robot_supurge": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "sirt_cantasi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "spor_ayakkabi": {
+              "precision": 0.9090909090909091,
+              "recall": 1.0,
+              "f1-score": 0.9523809523809523,
+              "support": 10.0
+            },
+            "tablet": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "termos": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "accuracy": 0.9574468085106383,
+            "macro avg": {
+              "precision": 0.9773415977961434,
+              "recall": 0.9642857142857143,
+              "f1-score": 0.9670473204955964,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 0.9627498388136686,
+              "recall": 0.9574468085106383,
+              "f1-score": 0.9556038849875973,
+              "support": 94.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 0.9680851063829787,
+          "macro_f1": 0.7774269928966062,
+          "per_class": {
+            "in_domain": {
+              "precision": 0.967391304347826,
+              "recall": 1.0,
+              "f1-score": 0.9834254143646409,
+              "support": 89.0
+            },
+            "ood": {
+              "precision": 1.0,
+              "recall": 0.4,
+              "f1-score": 0.5714285714285714,
+              "support": 5.0
+            },
+            "accuracy": 0.9680851063829787,
+            "macro avg": {
+              "precision": 0.9836956521739131,
+              "recall": 0.7,
+              "f1-score": 0.7774269928966062,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 0.9691258094357076,
+              "recall": 0.9680851063829787,
+              "f1-score": 0.9615106886765521,
+              "support": 94.0
+            }
+          }
+        }
+      }
+    },
+    "dbmdz/distilbert-base-turkish-cased": {
+      "train": {
+        "category": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "__unknown__": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 35.0
+            },
+            "airfryer": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 13.0
+            },
+            "akilli_saat": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 53.0
+            },
+            "cep_telefonu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 36.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 13.0
+            },
+            "cocuk_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 10.0
+            },
+            "erkek_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 47.0
+            },
+            "kadin_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "kahve_makinesi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "kosu_tisortu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "laptop": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 39.0
+            },
+            "mekanik_klavye": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 11.0
+            },
+            "monitor": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 13.0
+            },
+            "mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            },
+            "outdoor_bot": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 11.0
+            },
+            "robot_supurge": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "sirt_cantasi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 10.0
+            },
+            "spor_ayakkabi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 50.0
+            },
+            "tablet": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "termos": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "in_domain": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 413.0
+            },
+            "ood": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 24.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            }
+          }
+        },
+        "slots": {
+          "strict": {
+            "tp": 1370,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9992706053975201,
+            "recall": 0.9992706053975201,
+            "f1": 0.9992706053975201
+          },
+          "candidate_surface": {
+            "tp": 1366,
+            "fp": 1,
+            "fn": 1,
+            "precision": 0.9992684711046086,
+            "recall": 0.9992684711046086,
+            "f1": 0.9992684711046086
+          },
+          "exact_query_rate": 0.9977116704805492,
+          "per_field": {
+            "category": {
+              "tp": 402,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "brand": {
+              "tp": 265,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9962406015037594,
+              "recall": 0.9962406015037594,
+              "f1": 0.9962406015037594
+            },
+            "color": {
+              "tp": 329,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "size": {
+              "tp": 143,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "gender": {
+              "tp": 29,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "material": {
+              "tp": 34,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "attribute": {
+              "tp": 136,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "model": {
+              "tp": 32,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          }
+        }
+      },
+      "dev": {
+        "category": {
+          "accuracy": 0.9787234042553191,
+          "macro_f1": 0.984071484071484,
+          "per_class": {
+            "__unknown__": {
+              "precision": 1.0,
+              "recall": 0.7142857142857143,
+              "f1-score": 0.8333333333333334,
+              "support": 7.0
+            },
+            "airfryer": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "akilli_saat": {
+              "precision": 0.8571428571428571,
+              "recall": 1.0,
+              "f1-score": 0.9230769230769231,
+              "support": 6.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 0.8333333333333334,
+              "recall": 1.0,
+              "f1-score": 0.9090909090909091,
+              "support": 5.0
+            },
+            "cep_telefonu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "cocuk_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "erkek_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 15.0
+            },
+            "kadin_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "kahve_makinesi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "kosu_tisortu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "laptop": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "mekanik_klavye": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "outdoor_bot": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "robot_supurge": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "sirt_cantasi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "spor_ayakkabi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 11.0
+            },
+            "tablet": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "termos": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "accuracy": 0.9787234042553191,
+            "macro avg": {
+              "precision": 0.9852607709750567,
+              "recall": 0.9863945578231293,
+              "f1-score": 0.984071484071484,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 0.982016210739615,
+              "recall": 0.9787234042553191,
+              "f1-score": 0.9778430789069088,
+              "support": 94.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "in_domain": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 89.0
+            },
+            "ood": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            }
+          }
+        },
+        "slots": {
+          "strict": {
+            "tp": 277,
+            "fp": 25,
+            "fn": 15,
+            "precision": 0.9172185430463576,
+            "recall": 0.9486301369863014,
+            "f1": 0.9326599326599326
+          },
+          "candidate_surface": {
+            "tp": 269,
+            "fp": 25,
+            "fn": 15,
+            "precision": 0.9149659863945578,
+            "recall": 0.9471830985915493,
+            "f1": 0.9307958477508651
+          },
+          "exact_query_rate": 0.7978723404255319,
+          "per_field": {
+            "category": {
+              "tp": 83,
+              "fp": 6,
+              "fn": 3,
+              "precision": 0.9325842696629213,
+              "recall": 0.9651162790697675,
+              "f1": 0.9485714285714286
+            },
+            "brand": {
+              "tp": 60,
+              "fp": 3,
+              "fn": 1,
+              "precision": 0.9523809523809523,
+              "recall": 0.9836065573770492,
+              "f1": 0.967741935483871
+            },
+            "color": {
+              "tp": 68,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9855072463768116,
+              "recall": 1.0,
+              "f1": 0.9927007299270073
+            },
+            "size": {
+              "tp": 23,
+              "fp": 8,
+              "fn": 7,
+              "precision": 0.7419354838709677,
+              "recall": 0.7666666666666667,
+              "f1": 0.7540983606557377
+            },
+            "gender": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "material": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.8888888888888888,
+              "f1": 0.9411764705882353
+            },
+            "attribute": {
+              "tp": 25,
+              "fp": 4,
+              "fn": 0,
+              "precision": 0.8620689655172413,
+              "recall": 1.0,
+              "f1": 0.9259259259259259
+            },
+            "model": {
+              "tp": 4,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.5714285714285714,
+              "recall": 0.5714285714285714,
+              "f1": 0.5714285714285714
+            }
+          }
+        }
+      },
+      "test": {
+        "category": {
+          "accuracy": 0.9680851063829787,
+          "macro_f1": 0.9761571761571762,
+          "per_class": {
+            "__unknown__": {
+              "precision": 1.0,
+              "recall": 0.8571428571428571,
+              "f1-score": 0.9230769230769231,
+              "support": 7.0
+            },
+            "airfryer": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "akilli_saat": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 7.0
+            },
+            "cep_telefonu": {
+              "precision": 0.9090909090909091,
+              "recall": 1.0,
+              "f1-score": 0.9523809523809523,
+              "support": 10.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "cocuk_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "erkek_mont": {
+              "precision": 0.875,
+              "recall": 1.0,
+              "f1-score": 0.9333333333333333,
+              "support": 14.0
+            },
+            "kadin_mont": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1-score": 0.6666666666666666,
+              "support": 4.0
+            },
+            "kahve_makinesi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "kosu_tisortu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            },
+            "laptop": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "mekanik_klavye": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "monitor": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "outdoor_bot": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "robot_supurge": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "sirt_cantasi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "spor_ayakkabi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 10.0
+            },
+            "tablet": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "termos": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "accuracy": 0.9680851063829787,
+            "macro avg": {
+              "precision": 0.9901859504132232,
+              "recall": 0.9707792207792209,
+              "f1-score": 0.9761571761571762,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 0.9717117988394585,
+              "recall": 0.9680851063829787,
+              "f1-score": 0.9650923544540566,
+              "support": 94.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "in_domain": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 89.0
+            },
+            "ood": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            }
+          }
+        },
+        "slots": {
+          "strict": {
+            "tp": 305,
+            "fp": 21,
+            "fn": 13,
+            "precision": 0.9355828220858896,
+            "recall": 0.9591194968553459,
+            "f1": 0.9472049689440993
+          },
+          "candidate_surface": {
+            "tp": 303,
+            "fp": 21,
+            "fn": 13,
+            "precision": 0.9351851851851852,
+            "recall": 0.9588607594936709,
+            "f1": 0.946875
+          },
+          "exact_query_rate": 0.776595744680851,
+          "per_field": {
+            "category": {
+              "tp": 87,
+              "fp": 7,
+              "fn": 0,
+              "precision": 0.925531914893617,
+              "recall": 1.0,
+              "f1": 0.9613259668508287
+            },
+            "brand": {
+              "tp": 67,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.9571428571428572,
+              "recall": 0.9571428571428572,
+              "f1": 0.9571428571428572
+            },
+            "color": {
+              "tp": 51,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9807692307692307,
+              "recall": 1.0,
+              "f1": 0.9902912621359223
+            },
+            "size": {
+              "tp": 42,
+              "fp": 3,
+              "fn": 1,
+              "precision": 0.9333333333333333,
+              "recall": 0.9767441860465116,
+              "f1": 0.9545454545454546
+            },
+            "gender": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.9,
+              "f1": 0.9473684210526315
+            },
+            "material": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "attribute": {
+              "tp": 35,
+              "fp": 4,
+              "fn": 5,
+              "precision": 0.8974358974358975,
+              "recall": 0.875,
+              "f1": 0.8860759493670886
+            },
+            "model": {
+              "tp": 5,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.625,
+              "recall": 0.625,
+              "f1": 0.625
+            }
+          }
+        }
+      }
+    },
+    "dbmdz/bert-base-turkish-cased": {
+      "train": {
+        "category": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "__unknown__": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 35.0
+            },
+            "airfryer": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 13.0
+            },
+            "akilli_saat": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 53.0
+            },
+            "cep_telefonu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 36.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 13.0
+            },
+            "cocuk_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 10.0
+            },
+            "erkek_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 47.0
+            },
+            "kadin_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "kahve_makinesi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "kosu_tisortu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "laptop": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 39.0
+            },
+            "mekanik_klavye": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 11.0
+            },
+            "monitor": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 13.0
+            },
+            "mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            },
+            "outdoor_bot": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 11.0
+            },
+            "robot_supurge": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "sirt_cantasi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 10.0
+            },
+            "spor_ayakkabi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 50.0
+            },
+            "tablet": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "termos": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 12.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "in_domain": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 413.0
+            },
+            "ood": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 24.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 437.0
+            }
+          }
+        },
+        "slots": {
+          "strict": {
+            "tp": 1367,
+            "fp": 5,
+            "fn": 4,
+            "precision": 0.9963556851311953,
+            "recall": 0.9970824215900802,
+            "f1": 0.996718920889537
+          },
+          "candidate_surface": {
+            "tp": 1363,
+            "fp": 4,
+            "fn": 4,
+            "precision": 0.9970738844184345,
+            "recall": 0.9970738844184345,
+            "f1": 0.9970738844184345
+          },
+          "exact_query_rate": 0.988558352402746,
+          "per_field": {
+            "category": {
+              "tp": 401,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9975124378109452,
+              "recall": 0.9975124378109452,
+              "f1": 0.9975124378109452
+            },
+            "brand": {
+              "tp": 263,
+              "fp": 1,
+              "fn": 3,
+              "precision": 0.9962121212121212,
+              "recall": 0.9887218045112782,
+              "f1": 0.9924528301886792
+            },
+            "color": {
+              "tp": 329,
+              "fp": 2,
+              "fn": 0,
+              "precision": 0.9939577039274925,
+              "recall": 1.0,
+              "f1": 0.996969696969697
+            },
+            "size": {
+              "tp": 143,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "gender": {
+              "tp": 29,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9666666666666667,
+              "recall": 1.0,
+              "f1": 0.9830508474576272
+            },
+            "material": {
+              "tp": 34,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "attribute": {
+              "tp": 136,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "model": {
+              "tp": 32,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          }
+        }
+      },
+      "dev": {
+        "category": {
+          "accuracy": 0.9787234042553191,
+          "macro_f1": 0.973867402438831,
+          "per_class": {
+            "__unknown__": {
+              "precision": 1.0,
+              "recall": 0.8571428571428571,
+              "f1-score": 0.9230769230769231,
+              "support": 7.0
+            },
+            "airfryer": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "akilli_saat": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 0.8333333333333334,
+              "recall": 1.0,
+              "f1-score": 0.9090909090909091,
+              "support": 5.0
+            },
+            "cep_telefonu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "cocuk_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "erkek_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 15.0
+            },
+            "kadin_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "kahve_makinesi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "kosu_tisortu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "laptop": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 9.0
+            },
+            "mekanik_klavye": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "mont": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1-score": 0.6666666666666666,
+              "support": 1.0
+            },
+            "outdoor_bot": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "robot_supurge": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "sirt_cantasi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "spor_ayakkabi": {
+              "precision": 1.0,
+              "recall": 0.9090909090909091,
+              "f1-score": 0.9523809523809523,
+              "support": 11.0
+            },
+            "tablet": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "termos": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "accuracy": 0.9787234042553191,
+            "macro avg": {
+              "precision": 0.9682539682539684,
+              "recall": 0.9888682745825603,
+              "f1-score": 0.973867402438831,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 0.9858156028368795,
+              "recall": 0.9787234042553191,
+              "f1-score": 0.9803175547856399,
+              "support": 94.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "in_domain": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 89.0
+            },
+            "ood": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            }
+          }
+        },
+        "slots": {
+          "strict": {
+            "tp": 281,
+            "fp": 16,
+            "fn": 11,
+            "precision": 0.9461279461279462,
+            "recall": 0.9623287671232876,
+            "f1": 0.9541595925297114
+          },
+          "candidate_surface": {
+            "tp": 273,
+            "fp": 16,
+            "fn": 11,
+            "precision": 0.9446366782006921,
+            "recall": 0.9612676056338029,
+            "f1": 0.9528795811518325
+          },
+          "exact_query_rate": 0.851063829787234,
+          "per_field": {
+            "category": {
+              "tp": 85,
+              "fp": 3,
+              "fn": 1,
+              "precision": 0.9659090909090909,
+              "recall": 0.9883720930232558,
+              "f1": 0.9770114942528736
+            },
+            "brand": {
+              "tp": 60,
+              "fp": 3,
+              "fn": 1,
+              "precision": 0.9523809523809523,
+              "recall": 0.9836065573770492,
+              "f1": 0.967741935483871
+            },
+            "color": {
+              "tp": 68,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "size": {
+              "tp": 25,
+              "fp": 5,
+              "fn": 5,
+              "precision": 0.8333333333333334,
+              "recall": 0.8333333333333334,
+              "f1": 0.8333333333333334
+            },
+            "gender": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "material": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "attribute": {
+              "tp": 23,
+              "fp": 5,
+              "fn": 2,
+              "precision": 0.8214285714285714,
+              "recall": 0.92,
+              "f1": 0.8679245283018868
+            },
+            "model": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.7142857142857143,
+              "f1": 0.8333333333333334
+            }
+          }
+        }
+      },
+      "test": {
+        "category": {
+          "accuracy": 0.9893617021276596,
+          "macro_f1": 0.9943389943389943,
+          "per_class": {
+            "__unknown__": {
+              "precision": 1.0,
+              "recall": 0.8571428571428571,
+              "f1-score": 0.9230769230769231,
+              "support": 7.0
+            },
+            "airfryer": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "akilli_saat": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "bluetooth_kulaklik": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 7.0
+            },
+            "cep_telefonu": {
+              "precision": 0.9090909090909091,
+              "recall": 1.0,
+              "f1-score": 0.9523809523809523,
+              "support": 10.0
+            },
+            "cilt_bakim_kremi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "cocuk_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "erkek_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 14.0
+            },
+            "kadin_mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "kahve_makinesi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "kosu_tisortu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 6.0
+            },
+            "laptop": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 8.0
+            },
+            "mekanik_klavye": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "monitor": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "mont": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "outdoor_bot": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 4.0
+            },
+            "oyuncu_koltugu": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "robot_supurge": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 3.0
+            },
+            "sirt_cantasi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "spor_ayakkabi": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 10.0
+            },
+            "tablet": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 1.0
+            },
+            "termos": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 2.0
+            },
+            "accuracy": 0.9893617021276596,
+            "macro avg": {
+              "precision": 0.9958677685950413,
+              "recall": 0.9935064935064936,
+              "f1-score": 0.9943389943389943,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 0.9903288201160542,
+              "recall": 0.9893617021276596,
+              "f1-score": 0.9892058296313615,
+              "support": 94.0
+            }
+          }
+        },
+        "ood": {
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "per_class": {
+            "in_domain": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 89.0
+            },
+            "ood": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 5.0
+            },
+            "accuracy": 1.0,
+            "macro avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            },
+            "weighted avg": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1-score": 1.0,
+              "support": 94.0
+            }
+          }
+        },
+        "slots": {
+          "strict": {
+            "tp": 310,
+            "fp": 18,
+            "fn": 8,
+            "precision": 0.9451219512195121,
+            "recall": 0.9748427672955975,
+            "f1": 0.9597523219814241
+          },
+          "candidate_surface": {
+            "tp": 308,
+            "fp": 18,
+            "fn": 8,
+            "precision": 0.9447852760736196,
+            "recall": 0.9746835443037974,
+            "f1": 0.9595015576323987
+          },
+          "exact_query_rate": 0.8297872340425532,
+          "per_field": {
+            "category": {
+              "tp": 86,
+              "fp": 6,
+              "fn": 1,
+              "precision": 0.9347826086956522,
+              "recall": 0.9885057471264368,
+              "f1": 0.9608938547486033
+            },
+            "brand": {
+              "tp": 68,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.9855072463768116,
+              "recall": 0.9714285714285714,
+              "f1": 0.9784172661870504
+            },
+            "color": {
+              "tp": 51,
+              "fp": 3,
+              "fn": 0,
+              "precision": 0.9444444444444444,
+              "recall": 1.0,
+              "f1": 0.9714285714285714
+            },
+            "size": {
+              "tp": 43,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9772727272727273,
+              "recall": 1.0,
+              "f1": 0.9885057471264368
+            },
+            "gender": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "material": {
+              "tp": 9,
+              "fp": 2,
+              "fn": 0,
+              "precision": 0.8181818181818182,
+              "recall": 1.0,
+              "f1": 0.9
+            },
+            "attribute": {
+              "tp": 38,
+              "fp": 3,
+              "fn": 2,
+              "precision": 0.926829268292683,
+              "recall": 0.95,
+              "f1": 0.9382716049382716
+            },
+            "model": {
+              "tp": 5,
+              "fp": 2,
+              "fn": 3,
+              "precision": 0.7142857142857143,
+              "recall": 0.625,
+              "f1": 0.6666666666666666
+            }
+          }
+        }
+      }
+    }
+  },
+  "costs": {
+    "M0": {
+      "cpu_inference_ms": {
+        "p50": 2.0189999995636754,
+        "p95": 2.2626649999438087
+      }
+    },
+    "M1": {
+      "artifact_bytes": 3514852,
+      "training_seconds": 1.606066300002567,
+      "inference_ms_historical": {
+        "p50": 0.8466500003123656,
+        "p95": 0.946810001732956
+      },
+      "memory_scope": "tracemalloc excludes native allocations; not total process RAM"
+    },
+    "dbmdz/distilbert-base-turkish-cased": {
+      "checkpoint_bytes": 270130388,
+      "training_seconds": 48.9856781999988,
+      "sampled_training_peak_rss_bytes": 2499571712,
+      "gpu_peak_allocated_bytes": 1414245376,
+      "cpu_inference_ms": {
+        "warmups": 5,
+        "samples": 30,
+        "p50": 39.44075000072189,
+        "p95": 51.6282599994156
+      },
+      "best_epoch": 9,
+      "checkpoint_sha256": "92e366d8a71853e5587d1323da0509e994f549adb7fdb6933c60a0b1567b1b69"
+    },
+    "dbmdz/bert-base-turkish-cased": {
+      "checkpoint_bytes": 442619900,
+      "training_seconds": 107.64315859999988,
+      "sampled_training_peak_rss_bytes": 2579386368,
+      "gpu_peak_allocated_bytes": 2280099328,
+      "cpu_inference_ms": {
+        "warmups": 5,
+        "samples": 30,
+        "p50": 73.63279999844963,
+        "p95": 102.8010149997499
+      },
+      "best_epoch": 8,
+      "checkpoint_sha256": "71b3e2de93bd834c30bb50ead596826f2c93e41f36e18b7c626e27037ba57427"
+    }
+  },
+  "candidate_recovery": {
+    "dbmdz/distilbert-base-turkish-cased": {
+      "dev": {
+        "m0_missed_candidates": 32,
+        "recovered_by_ml": 22,
+        "recovery_recall": 0.6875,
+        "new_false_candidates_vs_m0": 24,
+        "details": [
+          {
+            "id": "w7_202",
+            "m0_missed": [
+              [
+                "brand",
+                "ayfon"
+              ],
+              [
+                "model",
+                "on beş"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "ayfon"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w7_206",
+            "m0_missed": [
+              [
+                "size",
+                "dabul iks el"
+              ]
+            ],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "brand",
+                "dabul iks el"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_009",
+            "m0_missed": [
+              [
+                "size",
+                "xxl"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "xxl"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_016",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_024",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_027",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "kosu"
+              ],
+              [
+                "category",
+                "ayakkabisi"
+              ],
+              [
+                "color",
+                "fileli"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_039",
+            "m0_missed": [
+              [
+                "model",
+                "rtx 4060"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "rtx 4060"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_045",
+            "m0_missed": [
+              [
+                "model",
+                "rog"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "rog"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_070",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "mug"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_077",
+            "m0_missed": [
+              [
+                "model",
+                "watch gt4"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "watch gt4"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_079",
+            "m0_missed": [
+              [
+                "model",
+                "watch se"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "watch se"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_138",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "hasır"
+              ],
+              [
+                "category",
+                "kordon"
+              ],
+              [
+                "model",
+                "watch"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_140",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "koruyucu"
+              ],
+              [
+                "category",
+                "kulaklık kutusu"
+              ],
+              [
+                "model",
+                "3"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_023",
+            "m0_missed": [
+              [
+                "category",
+                "erkek şişme mont"
+              ],
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "erkek şişme mont"
+              ],
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_034",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_038",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "oyuncu koltuğu kumaş"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_075",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_080",
+            "m0_missed": [
+              [
+                "model",
+                "rtx 4060"
+              ]
+            ],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "model",
+                "rtx"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_090",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "robot süpürge"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_097",
+            "m0_missed": [
+              [
+                "category",
+                "laptop"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "laptop"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_102",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_105",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_117",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "size",
+                "getir"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_006",
+            "m0_missed": [
+              [
+                "brand",
+                "kolumbiya"
+              ],
+              [
+                "size",
+                "el beden"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "kolumbiya"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "size",
+                "el"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_007",
+            "m0_missed": [
+              [
+                "brand",
+                "nort feys"
+              ],
+              [
+                "size",
+                "iks el"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "nort feys"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "size",
+                "el"
+              ],
+              [
+                "size",
+                "iks"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_008",
+            "m0_missed": [
+              [
+                "category",
+                "erkek şişme mont"
+              ],
+              [
+                "size",
+                "em beden"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "erkek şişme mont"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "size",
+                "em"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_009",
+            "m0_missed": [
+              [
+                "size",
+                "es beden"
+              ]
+            ],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "size",
+                "es"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_011",
+            "m0_missed": [
+              [
+                "brand",
+                "ayfon"
+              ],
+              [
+                "model",
+                "on beş"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "ayfon"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_024",
+            "m0_missed": [
+              [
+                "category",
+                "erkek şişme mont"
+              ],
+              [
+                "size",
+                "dabul iks el"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "erkek şişme mont"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "brand",
+                "dabul iks"
+              ],
+              [
+                "size",
+                "el"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_033",
+            "m0_missed": [
+              [
+                "size",
+                "iks larç"
+              ]
+            ],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "brand",
+                "iks"
+              ],
+              [
+                "size",
+                "larç"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_037",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_058",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          }
+        ]
+      },
+      "test": {
+        "m0_missed_candidates": 35,
+        "recovered_by_ml": 30,
+        "recovery_recall": 0.8571428571428571,
+        "new_false_candidates_vs_m0": 21,
+        "details": [
+          {
+            "id": "w7_004",
+            "m0_missed": [
+              [
+                "category",
+                "erkek şişme mont"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "erkek şişme mont"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w7_005",
+            "m0_missed": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w7_063",
+            "m0_missed": [
+              [
+                "model",
+                "air max"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "air max"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w7_209",
+            "m0_missed": [
+              [
+                "size",
+                "es"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "es"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_001",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "su"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_004",
+            "m0_missed": [
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_008",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "rüzgara dayanıklı"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_032",
+            "m0_missed": [
+              [
+                "model",
+                "air max"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "air max"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "size",
+                "42"
+              ],
+              [
+                "size",
+                "5"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_046",
+            "m0_missed": [
+              [
+                "model",
+                "matebook d16"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "matebook d16"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_051",
+            "m0_missed": [
+              [
+                "model",
+                "iphone 15"
+              ]
+            ],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "model",
+                "15"
+              ],
+              [
+                "model",
+                "iphone"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_053",
+            "m0_missed": [
+              [
+                "model",
+                "galaxy s24"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "galaxy s24"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_057",
+            "m0_missed": [
+              [
+                "model",
+                "13"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "13"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_083",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_085",
+            "m0_missed": [
+              [
+                "size",
+                "xs"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "xs"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_092",
+            "m0_missed": [
+              [
+                "size",
+                "m"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "m"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_093",
+            "m0_missed": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_136",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "telefon kılıfı"
+              ],
+              [
+                "model",
+                "15"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_137",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "brand",
+                "macbook pro"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_156",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "filtre kahve"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_002",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_016",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_019",
+            "m0_missed": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_050",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_057",
+            "m0_missed": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_070",
+            "m0_missed": [
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_074",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "polyester"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_078",
+            "m0_missed": [
+              [
+                "attribute",
+                "ıps"
+              ]
+            ],
+            "recovered": [
+              [
+                "attribute",
+                "ıps"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_096",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_103",
+            "m0_missed": [
+              [
+                "gender",
+                "erkek"
+              ],
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "category",
+                "erkek"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_116",
+            "m0_missed": [
+              [
+                "size",
+                "xxl"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "xxl"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "category",
+                "tişört"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_118",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "mont"
+              ],
+              [
+                "size",
+                "13-14 yaş ikisi"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_026",
+            "m0_missed": [
+              [
+                "brand",
+                "epıl"
+              ],
+              [
+                "model",
+                "on beş"
+              ],
+              [
+                "model",
+                "on üç"
+              ]
+            ],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "brand",
+                "epıl ayfon"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_036",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "gürültü engelleyen"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_039",
+            "m0_missed": [
+              [
+                "brand",
+                "nayk"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "nayk"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_041",
+            "m0_missed": [
+              [
+                "size",
+                "m"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "m"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_047",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "laptop"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_048",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_050",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "cilt"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_052",
+            "m0_missed": [
+              [
+                "attribute",
+                "ıps"
+              ]
+            ],
+            "recovered": [
+              [
+                "attribute",
+                "ıps"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_062",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "color",
+                "mavi"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_077",
+            "m0_missed": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_078",
+            "m0_missed": [
+              [
+                "brand",
+                "cey bi el"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "cey bi el"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_085",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "brand",
+                "alo"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "dbmdz/bert-base-turkish-cased": {
+      "dev": {
+        "m0_missed_candidates": 32,
+        "recovered_by_ml": 25,
+        "recovery_recall": 0.78125,
+        "new_false_candidates_vs_m0": 15,
+        "details": [
+          {
+            "id": "w7_202",
+            "m0_missed": [
+              [
+                "brand",
+                "ayfon"
+              ],
+              [
+                "model",
+                "on beş"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "ayfon"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w7_206",
+            "m0_missed": [
+              [
+                "size",
+                "dabul iks el"
+              ]
+            ],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "brand",
+                "dabul"
+              ],
+              [
+                "size",
+                "iks el"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_009",
+            "m0_missed": [
+              [
+                "size",
+                "xxl"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "xxl"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_016",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_024",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "kulak içi mikrofonlu"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_027",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "fileli"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_039",
+            "m0_missed": [
+              [
+                "model",
+                "rtx 4060"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "rtx 4060"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_045",
+            "m0_missed": [
+              [
+                "model",
+                "rog"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "rog"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_070",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "mug"
+              ],
+              [
+                "attribute",
+                "sızdırmaz"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_077",
+            "m0_missed": [
+              [
+                "model",
+                "watch gt4"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "watch gt4"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_079",
+            "m0_missed": [
+              [
+                "model",
+                "watch se"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "watch se"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_138",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "brand",
+                "apple watch"
+              ],
+              [
+                "category",
+                "hasır kordon"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_140",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_023",
+            "m0_missed": [
+              [
+                "category",
+                "erkek şişme mont"
+              ],
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "erkek şişme mont"
+              ],
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_034",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_075",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_080",
+            "m0_missed": [
+              [
+                "model",
+                "rtx 4060"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "rtx 4060"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_090",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "süpürge"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_097",
+            "m0_missed": [
+              [
+                "category",
+                "laptop"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "laptop"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_102",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_105",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_006",
+            "m0_missed": [
+              [
+                "brand",
+                "kolumbiya"
+              ],
+              [
+                "size",
+                "el beden"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "kolumbiya"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "size",
+                "el"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_007",
+            "m0_missed": [
+              [
+                "brand",
+                "nort feys"
+              ],
+              [
+                "size",
+                "iks el"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "nort feys"
+              ],
+              [
+                "size",
+                "iks el"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_008",
+            "m0_missed": [
+              [
+                "category",
+                "erkek şişme mont"
+              ],
+              [
+                "size",
+                "em beden"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "erkek şişme mont"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "size",
+                "em"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_009",
+            "m0_missed": [
+              [
+                "size",
+                "es beden"
+              ]
+            ],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "size",
+                "es"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_011",
+            "m0_missed": [
+              [
+                "brand",
+                "ayfon"
+              ],
+              [
+                "model",
+                "on beş"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "ayfon"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_024",
+            "m0_missed": [
+              [
+                "category",
+                "erkek şişme mont"
+              ],
+              [
+                "size",
+                "dabul iks el"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "erkek şişme mont"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "brand",
+                "dabul"
+              ],
+              [
+                "size",
+                "iks el"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_033",
+            "m0_missed": [
+              [
+                "size",
+                "iks larç"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "iks larç"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_037",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_058",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          }
+        ]
+      },
+      "test": {
+        "m0_missed_candidates": 35,
+        "recovered_by_ml": 32,
+        "recovery_recall": 0.9142857142857143,
+        "new_false_candidates_vs_m0": 18,
+        "details": [
+          {
+            "id": "w7_004",
+            "m0_missed": [
+              [
+                "category",
+                "erkek şişme mont"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "erkek şişme mont"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w7_005",
+            "m0_missed": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w7_063",
+            "m0_missed": [
+              [
+                "model",
+                "air max"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "air max"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w7_209",
+            "m0_missed": [
+              [
+                "size",
+                "es"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "es"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_004",
+            "m0_missed": [
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_008",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "rüzgara dayanıklı"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_025",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "kot"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_032",
+            "m0_missed": [
+              [
+                "model",
+                "air max"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "air max"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "size",
+                "42"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_046",
+            "m0_missed": [
+              [
+                "model",
+                "matebook d16"
+              ]
+            ],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "model",
+                "d16"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_051",
+            "m0_missed": [
+              [
+                "model",
+                "iphone 15"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "iphone 15"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_053",
+            "m0_missed": [
+              [
+                "model",
+                "galaxy s24"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "galaxy s24"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_055",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "şarj"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_057",
+            "m0_missed": [
+              [
+                "model",
+                "13"
+              ]
+            ],
+            "recovered": [
+              [
+                "model",
+                "13"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_083",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_085",
+            "m0_missed": [
+              [
+                "size",
+                "xs"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "xs"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "color",
+                "mavi"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_092",
+            "m0_missed": [
+              [
+                "size",
+                "m"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "m"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_093",
+            "m0_missed": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d36_136",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "telefon kılıfı"
+              ],
+              [
+                "color",
+                "şeffaf"
+              ],
+              [
+                "material",
+                "silikon"
+              ],
+              [
+                "model",
+                "15"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d36_156",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "filtre kahve"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_002",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_016",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_019",
+            "m0_missed": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_050",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_057",
+            "m0_missed": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_070",
+            "m0_missed": [
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_074",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "material",
+                "polyester"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_078",
+            "m0_missed": [
+              [
+                "attribute",
+                "ıps"
+              ]
+            ],
+            "recovered": [
+              [
+                "attribute",
+                "ıps"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_096",
+            "m0_missed": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "recovered": [
+              [
+                "category",
+                "kulaklık"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_103",
+            "m0_missed": [
+              [
+                "gender",
+                "erkek"
+              ],
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "recovered": [
+              [
+                "gender",
+                "erkek"
+              ],
+              [
+                "size",
+                "xl"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d37_116",
+            "m0_missed": [
+              [
+                "size",
+                "xxl"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "xxl"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "category",
+                "tişört"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d37_118",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "mont"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_026",
+            "m0_missed": [
+              [
+                "brand",
+                "epıl"
+              ],
+              [
+                "model",
+                "on beş"
+              ],
+              [
+                "model",
+                "on üç"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "epıl"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "brand",
+                "ayfon"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_036",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "attribute",
+                "gürültü engelleyen"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_039",
+            "m0_missed": [
+              [
+                "brand",
+                "nayk"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "nayk"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_041",
+            "m0_missed": [
+              [
+                "size",
+                "m"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "m"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_048",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_050",
+            "m0_missed": [],
+            "recovered": [],
+            "new_false_candidates": [
+              [
+                "category",
+                "krem"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_052",
+            "m0_missed": [
+              [
+                "attribute",
+                "ıps"
+              ]
+            ],
+            "recovered": [
+              [
+                "attribute",
+                "ıps"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_062",
+            "m0_missed": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "l"
+              ]
+            ],
+            "new_false_candidates": [
+              [
+                "color",
+                "mavi"
+              ]
+            ]
+          },
+          {
+            "id": "w8_d38_077",
+            "m0_missed": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "recovered": [
+              [
+                "size",
+                "s"
+              ]
+            ],
+            "new_false_candidates": []
+          },
+          {
+            "id": "w8_d38_078",
+            "m0_missed": [
+              [
+                "brand",
+                "cey bi el"
+              ]
+            ],
+            "recovered": [
+              [
+                "brand",
+                "cey bi el"
+              ]
+            ],
+            "new_false_candidates": []
+          }
+        ]
+      }
+    }
+  },
+  "category_or_ood_error_ids": {
+    "M0": {
+      "dev": [
+        "w7_231",
+        "w8_d36_067",
+        "w8_d36_069",
+        "w8_d36_070",
+        "w8_d36_076",
+        "w8_d36_077",
+        "w8_d36_078",
+        "w8_d36_079",
+        "w8_d36_086",
+        "w8_d36_088",
+        "w8_d36_098",
+        "w8_d36_100",
+        "w8_d37_038",
+        "w8_d37_040",
+        "w8_d37_053",
+        "w8_d37_056",
+        "w8_d37_065",
+        "w8_d37_066",
+        "w8_d37_087",
+        "w8_d37_088",
+        "w8_d37_090",
+        "w8_d37_094",
+        "w8_d37_095",
+        "w8_d37_098",
+        "w8_d37_099",
+        "w8_d37_101",
+        "w8_d37_106",
+        "w8_d37_110",
+        "w8_d37_114",
+        "w8_d37_115",
+        "w8_d37_120",
+        "w8_d38_009",
+        "w8_d38_033",
+        "w8_d38_040",
+        "w8_d38_044",
+        "w8_d38_051",
+        "w8_d38_054",
+        "w8_d38_055",
+        "w8_d38_065"
+      ],
+      "test": [
+        "w8_d36_071",
+        "w8_d36_075",
+        "w8_d36_083",
+        "w8_d36_085",
+        "w8_d36_092",
+        "w8_d36_093",
+        "w8_d36_101",
+        "w8_d36_103",
+        "w8_d36_142",
+        "w8_d37_007",
+        "w8_d37_008",
+        "w8_d37_009",
+        "w8_d37_010",
+        "w8_d37_012",
+        "w8_d37_014",
+        "w8_d37_015",
+        "w8_d37_019",
+        "w8_d37_020",
+        "w8_d37_021",
+        "w8_d37_022",
+        "w8_d37_045",
+        "w8_d37_046",
+        "w8_d37_047",
+        "w8_d37_048",
+        "w8_d37_074",
+        "w8_d37_078",
+        "w8_d37_079",
+        "w8_d37_093",
+        "w8_d37_116",
+        "w8_d37_118",
+        "w8_d38_041",
+        "w8_d38_043",
+        "w8_d38_047",
+        "w8_d38_048",
+        "w8_d38_050",
+        "w8_d38_052",
+        "w8_d38_053",
+        "w8_d38_077"
+      ]
+    },
+    "M1": {
+      "dev": [
+        "w8_d36_140",
+        "w8_d36_165",
+        "w8_d37_106",
+        "w8_d38_086"
+      ],
+      "test": [
+        "w7_246",
+        "w8_d36_085",
+        "w8_d36_103",
+        "w8_d36_136",
+        "w8_d36_156",
+        "w8_d38_085"
+      ]
+    },
+    "dbmdz/distilbert-base-turkish-cased": {
+      "dev": [
+        "w8_d36_138",
+        "w8_d36_140"
+      ],
+      "test": [
+        "w8_d36_083",
+        "w8_d36_085",
+        "w8_d36_136"
+      ]
+    },
+    "dbmdz/bert-base-turkish-cased": {
+      "dev": [
+        "w8_d36_140",
+        "w8_d38_065"
+      ],
+      "test": [
+        "w8_d36_136"
+      ]
+    }
+  },
+  "gate_c": "OFFLINE_EXPERIMENTS_COMPLETE",
+  "production_promotion": false,
+  "limits": [
+    "M1 has no slot head",
+    "M0 candidate surfaces use normalized text; no raw-span or canonical AST equivalence",
+    "M1 historical timing uses three heads; others have different task coverage",
+    "one seed; 5 OOD test queries; sampled RSS is not an OS peak",
+    "checkpoint selection uses dev only; test was not used for hyperparameter selection",
+    "real device/STT/provider and independent acceptance remain open"
+  ]
+}

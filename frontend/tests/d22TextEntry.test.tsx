@@ -39,6 +39,7 @@ function ControlledTextEntryHarness({
         onChangeQuery={setQuery}
         onSubmit={() => onSubmit(query)}
         query={query}
+        showPrompts
       />
     </HehThemeProvider>
   );
@@ -182,6 +183,8 @@ describe("D22 TextEntry Prompts, Keyboard Accessibility, Validation & Offline Te
     });
 
     expect(screen.getByTestId("criteria-review-panel")).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId("edit-search-query"));
 
     // Editing query after an offline error clears stale error notice immediately while preserving text.
     globalThis.fetch = offlineFetch as unknown as typeof fetch;

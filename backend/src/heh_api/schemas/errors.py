@@ -1,5 +1,7 @@
 """Uniform HTTP error envelope schemas for the HEH API."""
 
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -30,3 +32,22 @@ class ApiErrorResponse(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     error: ApiErrorBody
+
+
+def build_error_payload(
+    *,
+    request_id: str,
+    code: str,
+    message: str,
+    details: tuple[ApiErrorDetail, ...] = (),
+) -> dict[str, Any]:
+    """Serialize a uniform `ApiErrorResponse` envelope dictionary."""
+    envelope = ApiErrorResponse(
+        error=ApiErrorBody(
+            code=code,
+            message=message,
+            request_id=request_id,
+            details=details,
+        )
+    )
+    return envelope.model_dump(mode="json")

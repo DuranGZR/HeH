@@ -1,9 +1,20 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextStyle,
+} from "react-native";
 
-import { MAX_SEARCH_QUERY_LENGTH, validateSearchQuery } from "../types";
+import { HehIcon } from "@/components/HehIcon";
 import type { SpeechSessionState } from "@/services/speech";
 import { useHehTheme } from "@/theme";
+
+import { MAX_SEARCH_QUERY_LENGTH, validateSearchQuery } from "../types";
+import { MicrophoneOrbit, SpringPressable, WEB_CARD_BLUR, WEB_GLASS_BLUR } from "./SearchSurface";
 
 export interface ListeningProps {
   readonly state: SpeechSessionState;
@@ -14,6 +25,9 @@ export interface ListeningProps {
   readonly onSubmitEditedTranscript: (transcript: string) => void;
   readonly onRetryVoice: () => void;
 }
+
+const WEB_NO_OUTLINE: TextStyle | undefined =
+  Platform.OS === "web" ? ({ outlineStyle: "none" } as unknown as TextStyle) : undefined;
 
 /**
  * Monochrome partial-vs-final STT surface (`D29` / `mobile/Listening.tsx`).
@@ -30,7 +44,8 @@ export function Listening({
   onSubmitEditedTranscript,
   onRetryVoice,
 }: ListeningProps) {
-  const { palette, typography, spacing, radius, borderWidth, touchTarget, hitSlop } = useHehTheme();
+  const { palette, shadows, typography, spacing, radius, borderWidth, touchTarget, hitSlop } =
+    useHehTheme();
 
   const [prevFinalTranscript, setPrevFinalTranscript] = useState(state.finalTranscript);
   const [draftTranscript, setDraftTranscript] = useState(state.finalTranscript);
@@ -49,45 +64,41 @@ export function Listening({
     return (
       <View
         accessibilityLiveRegion="polite"
-        style={[
-          styles.card,
-          {
-            borderRadius: radius.lg,
-            borderWidth: borderWidth.focus,
-            borderColor: palette.borderFocus,
-            backgroundColor: palette.surfaceMuted,
-            padding: spacing.md,
-            gap: spacing.sm,
-          },
-        ]}
+        style={styles.listeningContainer}
         testID="voice-listening-card"
       >
-        <View style={[styles.statusRow, { gap: spacing.xs }]}>
-          <ActivityIndicator color={palette.textPrimary} size="small" />
+        <MicrophoneOrbit
+          listening
+          onPress={onStopListening}
+          disabled={state.status !== "listening" && state.status !== "starting"}
+          label="Dinlemeyi bitir"
+          testID="voice-waveform"
+        />
+
+        <View style={styles.statusHeader}>
           <Text
-            maxFontSizeMultiplier={typography.bodyMedium.maxFontSizeMultiplier}
-            style={[typography.bodyMedium, { color: palette.textPrimary }]}
+            style={[styles.listeningTitle, { color: palette.textPrimary }]}
             testID="voice-listening-status"
           >
             {state.status === "permission_request"
               ? "Mikrofon izni bekleniyor..."
               : state.status === "stopping"
                 ? "Konuşma sonlandırılıyor..."
-                : "Dinleniyor (tr-TR)..."}
+                : "Dinliyorum..."}
           </Text>
           <View
-            style={{
-              borderRadius: radius.pill,
-              borderWidth: borderWidth.hairline,
-              borderColor: palette.borderControl,
-              paddingHorizontal: spacing.xs,
-              paddingVertical: spacing.xxs,
-            }}
-            testID="voice-partial-badge"
+            style={[
+              styles.ephemeralPill,
+              {
+                backgroundColor: palette.surfaceMuted,
+                borderWidth: 1,
+                borderColor: palette.hairlineRim,
+              },
+            ]}
           >
             <Text
-              maxFontSizeMultiplier={typography.badge.maxFontSizeMultiplier}
-              style={[typography.badge, { color: palette.textSecondary }]}
+              testID="voice-partial-badge"
+              style={{ color: palette.textSecondary, fontSize: 11, fontWeight: "500" }}
             >
               Anlık (geçici)
             </Text>
@@ -96,72 +107,44 @@ export function Listening({
 
         {state.partialTranscript ? (
           <Text
-            maxFontSizeMultiplier={typography.body.maxFontSizeMultiplier}
-            style={[typography.body, { color: palette.textPrimary }]}
             testID="voice-partial-transcript"
+            style={[styles.partialText, { color: palette.textSecondary }]}
           >
             {state.partialTranscript}
           </Text>
-        ) : (
-          <Text
-            maxFontSizeMultiplier={typography.caption.maxFontSizeMultiplier}
-            style={[typography.caption, { color: palette.textSecondary }]}
-          >
-            Örn. &ldquo;3000 altı siyah M erkek mont&rdquo;
-          </Text>
-        )}
+        ) : null}
 
-        <View style={[styles.actionRow, { gap: spacing.xs }]}>
+        <View style={styles.controlsCluster}>
           {state.status === "listening" || state.status === "starting" ? (
-            <Pressable
-              accessibilityLabel="Dinlemeyi bitir"
+            <SpringPressable
               accessibilityRole="button"
-              hitSlop={hitSlop}
+              accessibilityLabel="Dinlemeyi bitir"
+              testID="voice-mic-stop"
               onPress={onStopListening}
-              style={({ pressed }) => [
-                styles.button,
-                styles.flexButton,
+              pressScale={0.92}
+              pressOpacity={0.86}
+              style={[
+                styles.stopButton,
+                shadows.elevated,
+                WEB_GLASS_BLUR,
                 {
-                  minHeight: touchTarget.minimum,
-                  borderRadius: radius.md,
-                  backgroundColor: pressed ? palette.ctaPressed : palette.ctaBackground,
-                  paddingHorizontal: spacing.md,
+                  backgroundColor: palette.glassElevated,
+                  borderWidth: 1,
+                  borderColor: palette.glassRim,
                 },
               ]}
-              testID="voice-mic-stop"
             >
-              <Text
-                maxFontSizeMultiplier={typography.button.maxFontSizeMultiplier}
-                style={[typography.button, { color: palette.ctaText }]}
-              >
-                Bitir
-              </Text>
-            </Pressable>
+              <HehIcon name="stop" size={20} color={palette.textPrimary} />
+            </SpringPressable>
           ) : null}
-
           <Pressable
-            accessibilityLabel="Sesli aramayı iptal et"
             accessibilityRole="button"
-            hitSlop={hitSlop}
-            onPress={onCancelListening}
-            style={({ pressed }) => [
-              styles.button,
-              styles.flexButton,
-              {
-                minHeight: touchTarget.minimum,
-                borderRadius: radius.md,
-                borderWidth: borderWidth.hairline,
-                borderColor: palette.borderControl,
-                backgroundColor: pressed ? palette.surfacePressed : palette.background,
-                paddingHorizontal: spacing.md,
-              },
-            ]}
+            accessibilityLabel="Sesli aramayı iptal et"
             testID="voice-mic-cancel"
+            onPress={onCancelListening}
+            style={({ pressed }) => [styles.cancelButton, { opacity: pressed ? 0.5 : 1 }]}
           >
-            <Text
-              maxFontSizeMultiplier={typography.button.maxFontSizeMultiplier}
-              style={[typography.button, { color: palette.textPrimary }]}
-            >
+            <Text style={{ fontSize: 13, fontWeight: "500", color: palette.textSecondary }}>
               İptal
             </Text>
           </Pressable>
@@ -182,14 +165,16 @@ export function Listening({
     <View
       style={[
         styles.card,
+        shadows.card,
+        WEB_CARD_BLUR,
         {
-          borderRadius: radius.md,
+          borderRadius: radius.card,
           borderWidth: borderWidth.hairline,
-          borderColor: palette.borderControl,
-          backgroundColor: palette.surfaceMuted,
+          borderColor: palette.glassRim,
+          backgroundColor: palette.glassSurface,
           paddingHorizontal: spacing.md,
-          paddingVertical: spacing.sm,
-          gap: spacing.xs,
+          paddingVertical: spacing.md,
+          gap: spacing.sm,
         },
       ]}
       testID="voice-final-transcript-box"
@@ -235,11 +220,12 @@ export function Listening({
         style={[
           typography.body,
           styles.transcriptInput,
+          WEB_NO_OUTLINE,
           {
-            borderRadius: radius.sm,
+            borderRadius: 16,
             borderWidth: borderWidth.hairline,
-            borderColor: draftValidation.valid ? palette.borderSubtle : palette.borderFocus,
-            backgroundColor: palette.background,
+            borderColor: draftValidation.valid ? palette.hairlineRim : palette.borderFocus,
+            backgroundColor: palette.surfaceMuted,
             color: palette.textPrimary,
             paddingHorizontal: spacing.sm,
             paddingVertical: spacing.xs,
@@ -261,25 +247,26 @@ export function Listening({
 
       <View style={[styles.actionRow, { gap: spacing.xs }]}>
         {hasEditedDraft ? (
-          <Pressable
+          <SpringPressable
             accessibilityLabel="Düzeltilen metinle yeniden ara"
             accessibilityRole="button"
             accessibilityState={{ disabled: !canSubmitDraft }}
+            containerStyle={styles.flexButton}
             disabled={!canSubmitDraft}
             hitSlop={hitSlop}
             onPress={() => onSubmitEditedTranscript(draftTranscript.trim())}
-            style={({ pressed }) => [
+            pressScale={0.965}
+            pressOpacity={0.9}
+            style={[
               styles.button,
-              styles.flexButton,
+              canSubmitDraft ? shadows.pillAction : undefined,
               {
                 minHeight: touchTarget.minimum,
-                borderRadius: radius.sm,
+                borderRadius: radius.pill,
                 backgroundColor: !canSubmitDraft
                   ? palette.ctaDisabledBackground
-                  : pressed
-                    ? palette.ctaPressed
-                    : palette.ctaBackground,
-                paddingHorizontal: spacing.sm,
+                  : palette.ctaBackground,
+                paddingHorizontal: spacing.md,
               },
             ]}
             testID="voice-transcript-submit"
@@ -293,25 +280,29 @@ export function Listening({
             >
               Düzeltmeyi Ara
             </Text>
-          </Pressable>
+          </SpringPressable>
         ) : null}
 
-        <Pressable
+        <SpringPressable
           accessibilityLabel="Yeniden dinle"
           accessibilityRole="button"
           accessibilityState={{ disabled: isParsing }}
           disabled={isParsing}
           hitSlop={hitSlop}
           onPress={onRetryVoice}
-          style={({ pressed }) => [
+          pressScale={0.96}
+          pressOpacity={0.86}
+          style={[
             styles.button,
+            shadows.glass,
+            WEB_GLASS_BLUR,
             {
               minHeight: touchTarget.minimum,
-              borderRadius: radius.sm,
+              borderRadius: radius.pill,
               borderWidth: borderWidth.hairline,
-              borderColor: palette.borderControl,
-              backgroundColor: pressed ? palette.surfacePressed : palette.background,
-              paddingHorizontal: spacing.sm,
+              borderColor: palette.glassRim,
+              backgroundColor: palette.glassPill,
+              paddingHorizontal: spacing.md,
             },
           ]}
           testID="voice-relisten-button"
@@ -322,20 +313,58 @@ export function Listening({
           >
             Yeniden Söyle
           </Text>
-        </Pressable>
+        </SpringPressable>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  listeningContainer: {
+    width: "100%",
+    alignItems: "center",
+    gap: 14,
+  },
+  statusHeader: {
+    alignItems: "center",
+    gap: 8,
+  },
+  listeningTitle: {
+    fontSize: 20,
+    fontWeight: "600",
+    letterSpacing: -0.4,
+  },
+  ephemeralPill: {
+    borderRadius: 9999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  partialText: {
+    textAlign: "center",
+    fontSize: 17,
+    lineHeight: 24,
+    maxWidth: 320,
+    paddingHorizontal: 12,
+  },
+  controlsCluster: {
+    alignItems: "center",
+    gap: 10,
+    marginTop: 20,
+  },
+  stopButton: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cancelButton: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 20,
+  },
   card: {
     width: "100%",
-  },
-  statusRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
   },
   headerRow: {
     flexDirection: "row",
@@ -344,12 +373,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   transcriptInput: {
-    minHeight: 48,
+    minHeight: 52,
     textAlignVertical: "top",
   },
   actionRow: {
     flexDirection: "row",
     flexWrap: "wrap",
+    alignItems: "center",
   },
   button: {
     flexDirection: "row",

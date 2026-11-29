@@ -1,6 +1,6 @@
 import type { CriterionVisualStatus } from "./colors";
 
-/** Minimalist 1.5px stroke monochrome icon grammar matching the HEH visual reference. */
+/** Minimalist 1.5px stroke icon grammar matching the HEH visual reference. */
 export const ICON_STROKE_WIDTH = 1.5 as const;
 
 export const ICON_SIZES = {

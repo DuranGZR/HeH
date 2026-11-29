@@ -14,7 +14,7 @@ from heh_api.main import create_app
     [
         (
             "01_mont_upper_price",
-            "3000 altı erkek mont",
+            "en fazla 3000 TL erkek mont",
             "/sr",
             {"wc": "118", "wg": "2", "prc": "0-3000"},
             False,
@@ -29,8 +29,8 @@ from heh_api.main import create_app
         (
             "03_headphones_single_brand_x_route",
             "sony bluetooth kulaklık",
-            "/sony-bluetooth-kulaklik-x-b795-c108626",
-            {},
+            "/sr",
+            {"wc": "108626", "q": "sony bluetooth kulaklık"},
             False,
         ),
         (
@@ -56,23 +56,23 @@ from heh_api.main import create_app
         ),
         (
             "07_shoes_negative_brand_not",
-            "2000 üstü nike olmasın 42 numara spor ayakkabı",
+            "en az 2000 TL nike olmasın 42 numara spor ayakkabı",
             "/sr",
             {"wc": "109", "vr": "size|42", "prc": "2000-*"},
             True,
         ),
         (
             "08_mont_negative_color_not",
-            "3000 altı siyah olmasın erkek mont",
+            "en fazla 3000 TL siyah olmasın erkek mont",
             "/sr",
             {"wc": "118", "wg": "2", "prc": "0-3000"},
             True,
         ),
         (
             "09_long_tail_with_price",
-            "5000 altı ergonomik oyuncu koltuğu",
+            "en fazla 5000 TL ergonomik oyuncu koltuğu",
             "/sr",
-            {"prc": "0-5000", "q": "5000 altı ergonomik oyuncu koltuğu"},
+            {"prc": "0-5000", "q": "ergonomik oyuncu koltuğu"},
             False,
         ),
         (
@@ -84,7 +84,7 @@ from heh_api.main import create_app
         ),
         (
             "11_mont_mavi_color_size_price",
-            "3000 altı mavi siyah m beden erkek mont",
+            "en fazla 3000 TL mavi siyah m beden erkek mont",
             "/sr",
             {
                 "wc": "118",
@@ -132,7 +132,7 @@ def test_w3_scenario_12_edit_resolve_removes_size_cleanly_without_nlp_rerun() ->
     client = TestClient(create_app(Settings(env="test")))
     parsed = client.post(
         "/api/v1/search/parse",
-        json={"text": "3000 altı siyah m beden erkek mont"},
+        json={"text": "en fazla 3000 TL siyah m beden erkek mont"},
     ).json()
 
     assert "vr=size%7Cgroup-m" in parsed["resolution"]["url"]

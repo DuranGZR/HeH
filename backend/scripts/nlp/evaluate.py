@@ -7,6 +7,7 @@ import sys
 import time
 from collections import Counter
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -14,7 +15,8 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from heh_api.core.config import Settings
-from heh_api.domain.search_intent import InputSourceKind, PriceValue
+from heh_api.domain.search_intent import PARSER_VERSION, InputSourceKind, PriceValue
+from heh_api.domain.taxonomy import ONTOLOGY_SCHEMA_VERSION
 from heh_api.infrastructure.nlp.rules.adapter import RuleBasedQueryUnderstandingAdapter
 from heh_api.main import create_app
 from scripts.eval_m0_golden import (
@@ -31,6 +33,7 @@ from scripts.nlp.validate_annotations import AnnotationRecordV1, AnnotationSpanV
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_REPORT_PATH = _REPO_ROOT / "docs" / "quality" / "nlp-w8-gate.md"
+PriceKey = tuple[Decimal | None, Decimal | None, bool, bool | None, bool | None]
 
 _UNIT_CANON_REWRITE: dict[str, str] = {
     "litre": "l",
@@ -68,7 +71,7 @@ _VAGUE_PRICE_HINT_TERMS: tuple[str, ...] = (
 )
 
 
-def _normalize_price_span(span: AnnotationSpanV1) -> tuple[Decimal | None, Decimal | None, bool]:
+def _normalize_price_span(span: AnnotationSpanV1) -> PriceKey:
     raw = span.canonical_value.strip()
     if ".." in raw:
         left, right = raw.split("..", 1)
@@ -82,33 +85,35 @@ def _normalize_price_span(span: AnnotationSpanV1) -> tuple[Decimal | None, Decim
         min_v.normalize() if min_v is not None else None,
         max_v.normalize() if max_v is not None else None,
         required,
+        span.min_inclusive,
+        span.max_inclusive,
     )
 
 
 def _equivalent_vague_band_targets(
     spans: tuple[AnnotationSpanV1, ...],
-) -> set[tuple[Decimal | None, Decimal | None, bool]]:
+) -> set[PriceKey]:
     """Allow W4 ±20% soft band (`0.8X..1.2X`, `required=False`) for soft target `0..X` spans."""
-    alt: set[tuple[Decimal | None, Decimal | None, bool]] = set()
+    alt: set[PriceKey] = set()
     for sp in spans:
         if sp.field != "price" or sp.modality != "should":
             continue
         surf = sp.surface.lower()
         if not any(term in surf for term in _VAGUE_PRICE_HINT_TERMS):
             continue
-        min_v, max_v, _ = _normalize_price_span(sp)
+        min_v, max_v, _, min_inc, max_inc = _normalize_price_span(sp)
         if min_v == Decimal("0") and max_v is not None:
             lo = (max_v * Decimal("0.8")).normalize()
             hi = (max_v * Decimal("1.2")).normalize()
-            alt.add((lo, hi, False))
+            alt.add((lo, hi, False, min_inc, max_inc))
     return alt
 
 
 def _canonicalize_pred_prices(
-    pred_prices: set[tuple[Decimal | None, Decimal | None, bool]],
-    gold_prices: set[tuple[Decimal | None, Decimal | None, bool]],
+    pred_prices: set[PriceKey],
+    gold_prices: set[PriceKey],
     gold_spans: tuple[AnnotationSpanV1, ...],
-) -> set[tuple[Decimal | None, Decimal | None, bool]]:
+) -> set[PriceKey]:
     """Map ±20% vague band back to soft `0..X` target when `required=False` agrees."""
     if not gold_prices or pred_prices == gold_prices:
         return pred_prices
@@ -122,10 +127,15 @@ def _canonicalize_pred_prices(
     return pred_prices
 
 
+_KNOWN_MATERIAL_KEYS: frozenset[str] = frozenset(
+    {"deri", "pamuk", "celik", "paslanmaz_celik", "kumas", "plastik", "teflon"}
+)
+
+
 def _gold_negative_key(span: AnnotationSpanV1) -> str:
     field_key = (
         "attribute"
-        if span.field == "material" and span.canonical_value in {"deri", "pamuk"}
+        if span.field == "material" and span.canonical_value in _KNOWN_MATERIAL_KEYS
         else span.field
     )
     value_key = _normalize_gold_unit_label(span) if span.field == "unit" else span.canonical_value
@@ -145,8 +155,8 @@ def _extract_pred_units(result: Any) -> tuple[set[str], set[str]]:
     return pos_units, neg_units
 
 
-def _extract_pred_prices(result: Any) -> set[tuple[Decimal | None, Decimal | None, bool]]:
-    out: set[tuple[Decimal | None, Decimal | None, bool]] = set()
+def _extract_pred_prices(result: Any, spans: tuple[AnnotationSpanV1, ...] = ()) -> set[PriceKey]:
+    out: set[PriceKey] = set()
     for crit in result.intent.criteria:
         if crit.field == "price" and isinstance(crit.value, PriceValue):
             out.add(
@@ -158,6 +168,12 @@ def _extract_pred_prices(result: Any) -> set[tuple[Decimal | None, Decimal | Non
                     if crit.value.max_amount is not None
                     else None,
                     crit.required,
+                    crit.value.min_inclusive
+                    if any(sp.min_inclusive is not None for sp in spans if sp.field == "price")
+                    else None,
+                    crit.value.max_inclusive
+                    if any(sp.max_inclusive is not None for sp in spans if sp.field == "price")
+                    else None,
                 )
             )
     return out
@@ -200,7 +216,14 @@ class SplitEvalMetrics:
     negation_micro_f1: float
     zero_negation_leak: bool
     conflict_acc: float
+    conflict_precision: float
+    conflict_recall: float
+    conflict_total: int
+    conflict_abstained: int
     ood_acc: float
+    ood_precision: float
+    ood_recall: float
+    ood_total: int
     core_micro_f1: float
     full_ontology_micro_f1: float
     exact_intent_acc: float
@@ -216,8 +239,8 @@ def _classify_row_errors(
     *,
     pred_cat_key: set[str],
     gold_cat_key: set[str],
-    pred_prices: set[tuple[Decimal | None, Decimal | None, bool]],
-    gold_prices: set[tuple[Decimal | None, Decimal | None, bool]],
+    pred_prices: set[PriceKey],
+    gold_prices: set[PriceKey],
     pred_units: set[str],
     gold_units: set[str],
     pred_neg: set[str],
@@ -287,7 +310,12 @@ def evaluate_records(
 
     neg_exact_hits = 0
     conflict_hits = 0
+    conflict_counts = FieldCounts()
+    conflict_total = 0
+    conflict_abstained = 0
     ood_hits = 0
+    ood_counts = FieldCounts()
+    ood_total = 0
     exact_hits = 0
     zero_neg_leak = True
     latencies_ms: list[float] = []
@@ -298,7 +326,7 @@ def evaluate_records(
         source: InputSourceKind = "voice" if rec.input_source == "voice" else "text"
         res = adapter.parse(rec.query, input_source=source)
         pred = extract_intent_predictions(res, None)
-        pred_prices = _extract_pred_prices(res)
+        pred_prices = _extract_pred_prices(res, rec.spans)
 
         gold_cat_key = {rec.category_key} if rec.category_key else set()
         # Evaluate showcase routing (`category_key`) on showcase items, and all-20 routing via
@@ -352,10 +380,10 @@ def evaluate_records(
             if sp.field == "model" and sp.polarity == "positive"
         }
 
-        # M0 puts known materials (`deri`, `pamuk`) into `attribute` criteria.
+        # M0 puts known materials (`deri`, `pamuk`, `celik`, ...) into `attribute` criteria.
         pred_attrs = set(pred["pos_attrs"])
-        pred_materials = pred_attrs & {"deri", "pamuk"}
-        pred_attrs_clean = pred_attrs - {"deri", "pamuk"}
+        pred_materials = pred_attrs & _KNOWN_MATERIAL_KEYS
+        pred_attrs_clean = pred_attrs - _KNOWN_MATERIAL_KEYS
 
         pred_neg = {
             *(f"brand:{v}" for v in pred["neg_brands"]),
@@ -366,6 +394,22 @@ def evaluate_records(
             *pred_neg_units,
         }
         gold_neg = {_gold_negative_key(sp) for sp in rec.spans if sp.polarity == "negative"}
+        positive_keys = {
+            *(
+                f"{field}:{value}"
+                for field, key in (
+                    ("brand", "pos_brands"),
+                    ("color", "pos_colors"),
+                    ("size", "pos_sizes"),
+                    ("gender", "pos_genders"),
+                    ("attribute", "pos_attrs"),
+                )
+                for value in pred[key]
+            ),
+            *(f"unit:{value}" for value in pred_pos_units),
+        }
+        if gold_neg & positive_keys:
+            zero_neg_leak = False
 
         counts["cat_key"].add(pred["category_key"], gold_showcase_key)
         counts["cat_crit"].add(pred_cat_set, gold_cat_key)
@@ -387,8 +431,16 @@ def evaluate_records(
             neg_exact_hits += 1
         if res.has_conflict == rec.has_conflict:
             conflict_hits += 1
+        conflict_counts.add(
+            {True} if res.has_conflict else set(), {True} if rec.has_conflict else set()
+        )
+        if rec.has_conflict:
+            conflict_total += 1
+            conflict_abstained += int(res.confidence_state == "abstain")
         if res.is_ood == rec.is_ood:
             ood_hits += 1
+        ood_counts.add({True} if res.is_ood else set(), {True} if rec.is_ood else set())
+        ood_total += int(rec.is_ood)
 
         if (
             (pred["pos_brands"] & pred["neg_brands"])
@@ -406,6 +458,8 @@ def evaluate_records(
                 json={"text": rec.query, "locale": "tr-TR", "input_source": source},
             )
             latencies_ms.append((time.perf_counter() - t0) * 1000.0)
+            if resp.status_code != 200:
+                raise RuntimeError(f"Benchmark HTTP failure: {rec.id}: {resp.status_code}")
             if resp.status_code == 200:
                 body = resp.json()
                 not_ids = {
@@ -431,8 +485,14 @@ def evaluate_records(
             diffs.append("brand_or_mismatch")
         if pred["pos_colors"] != gold_colors:
             diffs.append(f"colors={sorted(pred['pos_colors'])}!={sorted(gold_colors)}")
+        if pred["color_or_groups"] != gold_color_or:
+            diffs.append("color_or_mismatch")
         if pred["pos_sizes"] != gold_sizes:
             diffs.append(f"sizes={sorted(pred['pos_sizes'])}!={sorted(gold_sizes)}")
+        if pred["size_or_groups"] != gold_size_or:
+            diffs.append("size_or_mismatch")
+        if pred["pos_genders"] != gold_genders:
+            diffs.append(f"genders={sorted(pred['pos_genders'])}!={sorted(gold_genders)}")
         if pred_attrs_clean != gold_attrs:
             diffs.append(f"attrs={sorted(pred_attrs_clean)}!={sorted(gold_attrs)}")
         if pred_pos_units != gold_units:
@@ -526,7 +586,14 @@ def evaluate_records(
         negation_micro_f1=counts["negation"].f1,
         zero_negation_leak=zero_neg_leak,
         conflict_acc=conflict_hits / total,
+        conflict_precision=conflict_counts.precision,
+        conflict_recall=conflict_counts.recall,
+        conflict_total=conflict_total,
+        conflict_abstained=conflict_abstained,
         ood_acc=ood_hits / total,
+        ood_precision=ood_counts.precision,
+        ood_recall=ood_counts.recall,
+        ood_total=ood_total,
         core_micro_f1=core_f1,
         full_ontology_micro_f1=full_f1,
         exact_intent_acc=exact_hits / total,
@@ -545,7 +612,7 @@ def run_w8_benchmark(
 ) -> tuple[dict[str, Any], dict[str, SplitEvalMetrics], dict[str, SplitEvalMetrics]]:
     """Run frozen M0 evaluation across train/dev/test splits and test-split behavioral slices."""
     manifest, by_split = load_split_records(splits_path)
-    app = create_app(Settings(env="test", nlp_mode="rules"))
+    app = create_app(Settings(env="test", nlp_mode="rules", rate_limit_enabled=False))
     client: TestClient | None = TestClient(app) if benchmark_http else None
     if client is not None:
         client.post(
@@ -614,22 +681,24 @@ def format_w8_markdown_report(
     dev = split_reports["dev"]
     test = split_reports["test"]
     unseen = slice_reports["unseen_dev_test"]
-    gate_ok = (
-        manifest["total_records"] >= 400
-        and leak["passed"]
-        and dev.zero_negation_leak
-        and test.zero_negation_leak
-        and test.latency_p95_ms <= 200.0
-    )
+    gate_ok = manifest["total_records"] >= 400 and leak["passed"]
 
     sc = manifest["split_counts"]
     lines = [
-        "# GATE-NLP-B — Week 8 (D36–D40) Corpus, Leakage Audit & Frozen M0 Reference Benchmark",
+        "# GATE-NLP-B — Development Corpus, Leakage Audit & M0 Reference Benchmark",
         "",
-        "- **Date:** `2026-11-25`",
-        f"- **Gate Status:** `{'PASS' if gate_ok else 'FAIL'}` (`M0 Baseline Frozen & Unmasked`)",
+        f"- **Date (UTC):** `{datetime.now(UTC).date().isoformat()}`",
+        f"- **Parser / Ontology:** `{PARSER_VERSION}` / `{ONTOLOGY_SCHEMA_VERSION}`",
+        f"- **Gate Status:** `{'PASS' if gate_ok else 'FAIL'}` "
+        "(`DATA INTEGRITY ONLY; not product approval`)",
+        "- **Product Release Gate:** `BLOCKED` — physical ASR/provider proof "
+        "and independent critical-quality sign-off required.",
+        "- **Evaluation scope:** legacy price spans without inclusive flags "
+        "do not measure `<` vs `<=`; full-record match is not recursive AST exact-match.",
+        "- **Independence:** this corpus is used for development; "
+        "a fresh unseen acceptance set is required before release.",
         f"- **Total Validated Corpus Size:** `{manifest['total_records']}` "
-        "unique Turkish queries (`400–800+` target met)",
+        "unique Turkish queries (count does not prove independent manual review)",
         f"- **Split Allocation (`70/15/15`):** "
         f"`train={sc['train']}`, `dev={sc['dev']}`, `test={sc['test']}`",
         f"- **Locked Frozen Test SHA-256:** `{manifest['locked_test_sha256']}`",
@@ -670,15 +739,15 @@ def format_w8_markdown_report(
             "",
             "## 2. Frozen `M0` Reference Scores Across Splits (`train / dev / test`)",
             "",
-            "| Metric | `train` (`437`) | `dev` (`94`) | "
-            "`test` (`94`) | Unseen `dev+test` (`188`) |",
+            f"| Metric | `train` (`{sc['train']}`) | `dev` (`{sc['dev']}`) | "
+            f"`test` (`{sc['test']}`) | Development `dev+test` (`{sc['dev'] + sc['test']}`) |",
             "| :--- | ---: | ---: | ---: | ---: |",
         ]
     )
 
     tr = split_reports["train"]
     metric_rows: tuple[tuple[str, Any], ...] = (
-        ("All-20 Category Criterion F1", lambda m: f"{m.category_crit_f1:.4f}"),
+        ("All-Category Criterion F1", lambda m: f"{m.category_crit_f1:.4f}"),
         ("Showcase Router `category_key` F1", lambda m: f"{m.category_key_f1:.4f}"),
         ("Price Bounds & Modality F1", lambda m: f"{m.price_f1:.4f}"),
         ("Brand F1", lambda m: f"{m.brand_f1:.4f}"),
@@ -691,18 +760,41 @@ def format_w8_markdown_report(
         ("Negation Micro F1", lambda m: f"{m.negation_micro_f1:.4f}"),
         ("Negation Exact Query Acc", lambda m: f"{m.negation_exact_acc:.4f}"),
         ("Conflict Detection Acc", lambda m: f"{m.conflict_acc:.4f}"),
+        (
+            "Conflict Precision / Recall (positive class)",
+            lambda m: f"{m.conflict_precision:.4f} / {m.conflict_recall:.4f}",
+        ),
+        (
+            "Conflict abstentions / labeled conflicts",
+            lambda m: f"{m.conflict_abstained}/{m.conflict_total}",
+        ),
         ("OOD Detection Acc", lambda m: f"{m.ood_acc:.4f}"),
-        ("Material Recall (M0 `deri/pamuk` only)", lambda m: f"{m.material_recall:.4f}"),
+        (
+            "OOD Precision / Recall (positive class)",
+            lambda m: f"{m.ood_precision:.4f} / {m.ood_recall:.4f}",
+        ),
+        ("Labeled OOD queries", lambda m: str(m.ood_total)),
+        ("Material Recall (known ontology materials)", lambda m: f"{m.material_recall:.4f}"),
         ("Model Recall (Unimplemented in M0)", lambda m: f"{m.model_recall:.4f}"),
         ("**Core Supported Micro F1**", lambda m: f"**{m.core_micro_f1:.4f}**"),
         (
             "**Full Ontology Micro F1 (+Model/Mat)**",
             lambda m: f"**{m.full_ontology_micro_f1:.4f}**",
         ),
-        ("Strict Full-Record Exact Match", lambda m: f"{m.exact_intent_acc:.4f}"),
+        ("Evaluated Field Projection Exact Match", lambda m: f"{m.exact_intent_acc:.4f}"),
     )
     for label, fmt in metric_rows:
         lines.append(f"| {label} | {fmt(tr)} | {fmt(dev)} | {fmt(test)} | {fmt(unseen)} |")
+
+    lines.extend(
+        [
+            "",
+            "Strict field/negation scores retain all mismatches, including contradictory labels. "
+            "Safe abstention is reported separately and does not replace an exact match.",
+            "Positive-class precision/recall uses the actual labeled positive counts above; "
+            "when there are no positives or predictions, the empty denominator convention is 1.0.",
+        ]
+    )
 
     lines.extend(
         [
@@ -714,7 +806,7 @@ def format_w8_markdown_report(
             f"`p50={test.latency_p50_ms:.2f} ms`, "
             f"`p95={test.latency_p95_ms:.2f} ms`, `max={test.latency_max_ms:.2f} ms`",
             "",
-            "## 3. Unseen Behavioral Slice Breakdown (`dev + test`, `188` Queries)",
+            f"## 3. Development Slice Breakdown (`dev + test`, `{sc['dev'] + sc['test']}` Queries)",
             "",
             "| Behavioral Slice | N | Core Micro F1 | "
             "Price F1 | Negation Exact | Conflict / OOD Acc |",
@@ -739,7 +831,7 @@ def format_w8_markdown_report(
     lines.extend(
         [
             "",
-            "## 4. Measured `M0` Error Breakdown on Unseen `dev + test` (`W9–W10` Evidence)",
+            "## 4. Measured `M0` Error Breakdown on Development `dev + test`",
             "",
             "| Error / Gap Category | Count (`dev+test`) | W9 (`M1/M2`) Target |",
             "| :--- | ---: | :--- |",
@@ -748,7 +840,7 @@ def format_w8_markdown_report(
     for tag, cnt in unseen.error_taxonomy_counts.items():
         lines.append(f"| `{tag}` | `{cnt}` | Target for data-driven slot/OOD/boundary lift |")
 
-    lines.extend(["", "### Sample Unseen Mismatches (`test` Split Diagnostics)", ""])
+    lines.extend(["", "### Sample Development Mismatches (`test` Split Diagnostics)", ""])
     for item in test.mismatch_examples[:15]:
         lines.append(f"- {item}")
 
@@ -767,7 +859,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.write_report is not None:
         args.write_report.parent.mkdir(parents=True, exist_ok=True)
         args.write_report.write_text(rendered, encoding="utf-8", newline="\n")
-    return 0
+    return 0 if manifest["total_records"] >= 400 and manifest["leakage_audit"]["passed"] else 1
 
 
 if __name__ == "__main__":

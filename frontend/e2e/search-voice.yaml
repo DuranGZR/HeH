@@ -8,13 +8,14 @@ tags:
 # 1. Launch app cleanly in guest voice-first layout (mic MUST NOT auto-start before user tap)
 - launchApp:
     clearState: true
-- assertVisible: "heh."
-- assertVisible: "Mikrofon yalnızca sen dokunduğunda açılır."
+- assertVisible:
+    id: "home-voice-button"
 
 # 2. Tap main microphone button -> arrive in explicit foreground voice entry screen
 - tapOn:
     id: "home-voice-button"
-- assertVisible: "Sesli Arama Hazır"
+- assertVisible:
+    id: "voice-entry-fallback-box"
 - assertVisible:
     id: "voice-mic-toggle"
 
@@ -40,11 +41,13 @@ tags:
 
 # 5. Once finalized, verify editable transcript box + 1-RTT CriteriaReview + edit-only /resolve
 - assertVisible:
+    id: "criteria-review-panel"
+- tapOn:
+    id: "edit-search-query"
+- assertVisible:
     id: "voice-final-transcript-box"
 - assertVisible:
     id: "voice-transcript-input"
-- assertVisible:
-    id: "criteria-review-panel"
 
 # 6. Edit a recognized transcript word directly in Listening box and re-run 1-RTT parse
 - tapOn:
@@ -66,6 +69,8 @@ tags:
 - pressKey: home
 - launchApp:
     clearState: false
+- tapOn:
+    id: "edit-search-query"
 - tapOn:
     id: "voice-fallback-text-button"
 - assertVisible:

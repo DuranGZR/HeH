@@ -1,5 +1,14 @@
 # D33 — Gerçek STT / ASR Gözlemleriyle Türkçe CQU Anotasyon El Kitabı
 
+29.11.2026 niteleyici incelemesi: ürün adındaki açık özellik ayrı etiketlenir.
+`bluetooth kulaklık` -> `bluetooth: attribute=kablosuz`, `kulaklık: category=bluetooth_kulaklik`.
+`kulak üstü kulaklık` -> `kulak üstü: attribute=kulak_ustu`, `kulaklık: category=bluetooth_kulaklik`.
+Kategori anahtarı tek başına söylenmeyen bir özellik ekleme gerekçesi değildir.
+Çakışmayan span kuralı korunur; ham sorguya göre offset kullanılır. ASR yüzeyi
+(`blutut`, `kulaküstü`, `kulakiçi`) değiştirilmeden kendi offset'iyle etiketlenir.
+50 kayıtlık gerekçe ve önce/sonra kaydı: `docs/quality/nlp-attribute-label-review.json`.
+Önceki korpus: `archive/v1.1-pre-attribute-review/`. Bu geliştirme verisidir.
+
 - **Tarih:** `2026-11-25` (W7 / D33)
 - **Şema Sürümü:** `SearchIntentV2` (`schema_version = "2.0.0"`, `ontology_version = "1.0.0"`)
 - **Ontoloji Kaynağı:** [`backend/src/heh_api/data/ontology/ontology.v1.yaml`](../../backend/src/heh_api/data/ontology/ontology.v1.yaml) ve [`aliases.v1.yaml`](../../backend/src/heh_api/data/ontology/aliases.v1.yaml)

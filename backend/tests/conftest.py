@@ -2,13 +2,27 @@
 
 import socket
 from collections.abc import Iterator
+from datetime import UTC, datetime, tzinfo
 from typing import Any
 
 import pytest
 
 from heh_api.core.config import get_settings
+from heh_api.domain import verification
 
 _ALLOWED_LOCAL_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
+
+
+@pytest.fixture(autouse=True)
+def fixed_mapping_test_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fix the evidence clock; expiry tests can still pass explicit future dates."""
+
+    class EvidenceClock(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> "EvidenceClock":
+            return cls(2026, 11, 25, 12, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(verification, "datetime", EvidenceClock)
 
 
 def _extract_host(address: Any) -> str | None:

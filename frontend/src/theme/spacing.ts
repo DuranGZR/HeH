@@ -1,4 +1,4 @@
-/** 8px monochrome spacing grid, corner radii, touch targets, and responsive breakpoints. */
+/** 8px spacing grid, corner radii, touch targets, and responsive breakpoints. */
 
 export const GRID_UNIT = 8 as const;
 
@@ -19,6 +19,9 @@ export const RADIUS = {
   md: 12,
   lg: 16,
   xl: 24,
+  card: 24,
+  cardLg: 26,
+  sheet: 32,
   pill: 9999,
 } as const;
 

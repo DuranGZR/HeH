@@ -213,3 +213,31 @@ def test_outbound_network_is_blocked_by_default() -> None:
             sock.connect(("1.1.1.1", 443))
     finally:
         sock.close()
+
+
+def test_cors_allows_dev_web_origin_and_rejects_wildcard() -> None:
+    """Verify development CORS allows local Expo web preflight and rejects wildcard '*'."""
+    with pytest.raises(ValidationError, match="Wildcard"):
+        Settings(env="development", cors_allowed_origins=["*"])
+
+    dev_client = TestClient(create_app(Settings(env="development")))
+    preflight = dev_client.options(
+        "/api/v1/search/parse",
+        headers={
+            "Origin": "http://localhost:8081",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "Content-Type, X-Request-ID",
+        },
+    )
+    assert preflight.status_code == 200
+    assert preflight.headers.get("access-control-allow-origin") == "http://localhost:8081"
+
+    prod_client = TestClient(create_app(Settings(env="production")))
+    prod_preflight = prod_client.options(
+        "/api/v1/search/parse",
+        headers={
+            "Origin": "http://localhost:8081",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert prod_preflight.headers.get("access-control-allow-origin") is None

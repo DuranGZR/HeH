@@ -1,4 +1,4 @@
-version: "1.0.0"
+version: "1.1.0"
 
 showcase_categories:
   - ontology_id: apparel.outerwear.mens_coat
@@ -47,6 +47,15 @@ showcase_categories:
     applicable_slots: [brand, color, price, model, attribute]
 
 long_tail_categories:
+  - ontology_id: apparel.outerwear.coat
+    canonical_key: mont
+    domain: apparel
+    parent_id: apparel.outerwear
+    display_name_tr: Mont
+    showcase: false
+    size_system: clothing
+    applicable_slots: [brand, color, size, gender, price, material, attribute]
+
   - ontology_id: home.furniture.gaming_chair
     canonical_key: oyuncu_koltugu
     domain: home

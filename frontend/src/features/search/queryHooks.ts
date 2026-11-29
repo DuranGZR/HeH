@@ -24,6 +24,7 @@ import {
   type SearchResolveRequest,
   type SearchResolveResponse,
 } from "@/api";
+import type { SearchHistoryEntry } from "@/services/storage";
 import type { CriterionVisualStatus } from "@/theme";
 
 import {
@@ -291,8 +292,10 @@ export interface UseSearchFlowResult {
   readonly errorMessage: string | null;
   readonly externalOpenError: string | null;
   readonly lastRequestId: string | null;
+  readonly activeSessionId: string | null;
   readonly canRestore: boolean;
   readonly runParse: (text: string, inputSource?: "text" | "voice") => Promise<void>;
+  readonly replaySavedIntent: (entry: SearchHistoryEntry) => Promise<void>;
   readonly removeCriterion: (criterionId: string) => Promise<void>;
   readonly removeOrOption: (criterionId: string, optionKey: string) => Promise<void>;
   readonly updatePriceRange: (
@@ -345,6 +348,7 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [externalOpenError, setExternalOpenError] = useState<string | null>(null);
   const [lastRequestId, setLastRequestId] = useState<string | null>(null);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const hasParseStateRef = useRef<boolean>(false);
   useEffect(() => {
     hasParseStateRef.current = parseState !== null;
@@ -395,6 +399,7 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
       setExternalOpenError(null);
       setUndoSnapshot(null);
       setLastRequestId(clientRequestId);
+      setActiveSessionId(clientRequestId);
 
       const parsePromise = (async () => {
         try {
@@ -451,6 +456,65 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
       return parsePromise;
     },
     [queryClient],
+  );
+
+  const replaySavedIntent = useCallback(
+    async (entry: SearchHistoryEntry) => {
+      abortRef.current?.abort();
+      inFlightParseRef.current = null;
+      void queryClient.cancelQueries({ queryKey: hehQueryKeys.searchParseRoot() });
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const reqSeq = ++requestSeqRef.current;
+      const clientRequestId = createClientRequestId("replay");
+
+      setPhase("parsing");
+      setErrorMessage(null);
+      setExternalOpenError(null);
+      setUndoSnapshot(null);
+      setLastRequestId(clientRequestId);
+      setActiveSessionId(entry.id);
+
+      try {
+        const resolved = await resolveMutation.mutateAsync({
+          payload: {
+            intent: toInputIntent(entry.intent),
+            // Omit the old mapping version so the saved edits resolve against the live snapshot.
+            client_request_id: clientRequestId,
+          },
+          signal: controller.signal,
+        });
+
+        if (reqSeq !== requestSeqRef.current || controller.signal.aborted) {
+          return;
+        }
+
+        setParseState({
+          request_id: resolved.request_id,
+          parser_version: resolved.intent.ontology_version ?? "1.1.0",
+          nlp_mode: "rules",
+          intent: resolved.intent,
+          confidence_state: "review_required",
+          warnings: resolved.warnings ?? [],
+          resolution: resolved.resolution,
+        });
+        setLastRequestId(resolved.request_id);
+        setPhase("reviewing");
+      } catch (err) {
+        if (reqSeq !== requestSeqRef.current || controller.signal.aborted || isAbortError(err)) {
+          return;
+        }
+        setParseState(null);
+        setUndoSnapshot(null);
+        setErrorMessage(mapFlowErrorMessage(err));
+        if (err instanceof HehApiError && err.requestId) {
+          setLastRequestId(err.requestId);
+        }
+        setPhase("error");
+      }
+    },
+    [queryClient, resolveMutation],
   );
 
   const executeResolveEdit = useCallback(
@@ -516,7 +580,7 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
           ...baseState,
           request_id: resolved.request_id,
           intent: resolved.intent,
-          warnings: remainingNotWarnings,
+          warnings: resolved.warnings ?? remainingNotWarnings,
           resolution: resolved.resolution,
         });
         setLastRequestId(resolved.request_id);
@@ -636,6 +700,7 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
     setErrorMessage(null);
     setExternalOpenError(null);
     setLastRequestId(null);
+    setActiveSessionId(null);
     setPhase("idle");
   }, [queryClient]);
 
@@ -670,8 +735,10 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
     errorMessage,
     externalOpenError,
     lastRequestId,
+    activeSessionId,
     canRestore: undoSnapshot !== null,
     runParse,
+    replaySavedIntent,
     removeCriterion,
     removeOrOption,
     updatePriceRange,

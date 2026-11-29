@@ -4,6 +4,37 @@
 
 > **Bağımsızlık Beyanı:** HEH bağımsız bir arama bağlantısı oluşturucusudur; Trendyol'un resmî ürünü veya iştiraki değildir. Ürün kataloğu barındırmaz, web kazıma (scraping) yapmaz ve yalnızca izinli HTTPS `www.trendyol.com` bağlantıları açar.
 
+## Geliştirme Durumu ve Yetkili Plan
+
+[Ana plan — W1–W18 / D01–D90](HEH_MASTER_PLAN_V2_NLP.txt), kullanıcının 29.11.2026 talebiyle
+yeniden yürürlüktedir. S00–S12 planı iptal edilmiştir; yalnız [tarihçe](docs/archive/HEH_MASTER_PLAN_V3_S_CANCELLED_2026-11-29.txt)
+olarak saklanır. M1, DistilBERTurk fine-tuning, BERTurk referansı ve hibrit/ONNX deneyleri eski plandaki kapsamıyla korunur.
+Yazılım kontrolleri, veri bütünlüğü ve ürün yayın onayı ayrı değerlendirilir. Gerçek cihaz STT,
+mobil provider kanıtı ve bağımsız kritik kabul seti tamamlanmadan **ürün yayın kapısı BLOCKED** kalır.
+M0, yerel geçmiş/ayarlar ve güvenlik yazılımı mevcut; gerçek cihaz sesi, mobil provider,
+widget, geçmiş kalıcılığı ve canlı deploy/rollback doğrulamaları `VERIFY_REQUIRED` kalır.
+Eski plandaki tarihli tamamlanma işaretleri güncel kabul kanıtı değildir; güncel ilerleme notu ana planın başındadır.
+
+- Cinsiyet belirtilmeyen `mont`, erkek filtresine dönüştürülmez.
+- Çözümlenemeyen koşullar görünür `unparsed` kriteriyle metinde korunur.
+- Mevcut `prc` kanıtı tam lira ve dahil sınırlar içindir. `<`, `>` veya ondalıklı sınırlar
+  yuvarlanıp kesin filtre diye gösterilmez; yaklaşık fiyat tercihi de kesin filtreye dönüşmez.
+- Ayrı marka AND koşulları provider'ın OR parametresine çevrilmez; karma kategori belirsizliği açıklanır.
+- API span konumları `normalized_query` içindeki Unicode codepoint konumlarıdır.
+- Mapping kanıtları 7 günlük süreye ve SHA-256 kontrolüne bağlıdır; checksum dijital imza değildir.
+- Android widget şu anda kapalıdır. Native doğrulama olmadan iki platform desteği tamamlandı denmez.
+- W8 korpusu geliştirme verisidir; eski ve yeni sayılar bağımsız genel doğruluk kanıtı değildir.
+
+[Güncel benchmark](docs/quality/nlp-w8-gate.md) · [Düzeltme ve doğrulama kaydı](docs/quality/semantic-safety-audit.md)
+
+W9 başladı: [izole ML ortamı](ml/README.md) ve [ilk gerçek M1 eğitim deneyi](docs/quality/w9-m1-experiment.md)
+mevcut. [D43 token/etiket hizalama](docs/quality/w9-d43-alignment.md) iki gerçek
+tokenizer ile 625'er kayıtta geçti. M1 henüz API'ye açılmadı;
+[D44–D45 GPU eğitimi ve karşılaştırması](docs/quality/nlp-w9-gate.md) tamamlandı.
+İki transformer yalnız çevrimdışı araştırma adayıdır; API M0 kullanır.
+[W14 geçmiş düzeltmeleri](docs/quality/w14-history-remediation.md): düzenlenmiş kriterleri
+koruyan replay, 30 gün saklama süresi ve depolama hata bildirimi eklendi.
+
 ## Depo Yapısı
 
 - `frontend/`: React Native (`0.88`) + Expo SDK `58` + strict TypeScript mobil istemci (`expo-widgets`, `expo-speech-recognition`)
@@ -15,7 +46,7 @@
 
 - `frontend/` hiçbir iş mantığı, parser kuralı veya Trendyol URL parametresi üretmez; yalnızca `backend/` OpenAPI kontratını (`src/api/generated.ts`) tüketir.
 - `backend/src/heh_api/domain/` hiçbir dış framework, FastAPI nesnesi veya ORM modeli import etmez.
-- Çekirdek misafir arama hattı (`/api/v1/search/parse`, `/api/v1/search/resolve`, `/api/v1/search/capabilities`, `/api/v1/health/ready`) PostgreSQL'e bağlı olmadan bellek-içi salt-okunur snapshot üzerinde çalışır (**Zero-DB Hot Path**).
+- Çekirdek misafir arama hattı (`/api/v1/search/parse`, `/api/v1/search/resolve`, `/api/v1/search/capabilities`) PostgreSQL'e bağlı olmadan bellek-içi salt-okunur snapshot üzerinde çalışır (**Zero-DB Hot Path**). `/api/v1/health/ready` ayrı DB probe'u yapar; DB kesintisi misafir aramayı kapatmaz.
 
 ## Hızlı Kurulum ve Kalite Kapıları
 

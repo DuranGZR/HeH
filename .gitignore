@@ -1,8 +1,7 @@
-# Local-only planning, design assets, internal docs, and manual QA evidence
-/HEH_MASTER_PLAN*.txt
+# Keep engineering plans and reproducible evidence versionable; private captures stay local.
 /uygulama-görselleri.png
-/docs/
-/evidence/
+/docs/private/
+/evidence/private/
 
 # Environment & secrets
 .env
@@ -32,7 +31,14 @@ __pycache__/
 *.pt
 *.bin
 *.ckpt
+*.safetensors
+/ml/artifacts/
+/ml/.cache/
 
 # OS
 .DS_Store
 Thumbs.db
+
+# Local browser verification sessions and screenshots
+.playwright-cli/
+output/playwright/

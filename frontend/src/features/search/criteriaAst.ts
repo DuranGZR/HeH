@@ -43,9 +43,9 @@ export interface CriteriaGroupViewModel {
 }
 
 const OR_GROUP_TITLES: Readonly<Partial<Record<LinkFilterItem["field"], string>>> = {
-  brand: "Marka Seçenekleri (VEYA)",
-  color: "Renk Seçenekleri (VEYA)",
-  size: "Beden Seçenekleri (VEYA)",
+  brand: "Marka seçenekleri",
+  color: "Renk seçenekleri",
+  size: "Beden seçenekleri",
 };
 
 function pruneLogicGroups(
@@ -395,7 +395,7 @@ export function buildCriteriaGroupViewModels(
     ordered.push({
       groupId: "group-not",
       kind: "not",
-      title: "Hariç Tutulanlar (Desteklenmez)",
+      title: "Hariç tutulanlar",
       items: notChips.map(toItem),
     });
   }

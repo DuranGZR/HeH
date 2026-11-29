@@ -1,8 +1,14 @@
-/** Monochrome design tokens, dark/light palettes, and WCAG 2.1 contrast helpers for heh. */
+/** Tahini Cream & Thunder Navy dual-tone design tokens & WCAG 2.1 helpers for heh. */
 
 export type ThemeMode = "system" | "light" | "dark";
 export type ResolvedThemeScheme = "light" | "dark";
 export type CriterionVisualStatus = "applied" | "query_only" | "unsupported";
+
+/** Core two-tone brand colors for heh. (Tahini Cream & Thunder Navy). */
+export const BRAND_PALETTE = {
+  tahiniCream: "#ECDFC6",
+  thunderNavy: "#1A2238",
+} as const;
 
 export interface ThemeColorPalette {
   readonly background: string;
@@ -16,6 +22,9 @@ export interface ThemeColorPalette {
   readonly borderSubtle: string;
   readonly borderControl: string;
   readonly borderFocus: string;
+  readonly accent: string;
+  readonly accentPressed: string;
+  readonly accentText: string;
   readonly ctaBackground: string;
   readonly ctaPressed: string;
   readonly ctaText: string;
@@ -24,6 +33,27 @@ export interface ThemeColorPalette {
   readonly iconPrimary: string;
   readonly iconSecondary: string;
   readonly iconOnInverse: string;
+  readonly desktopCanvas: string;
+  readonly switchTrack: string;
+  readonly switchThumb: string;
+  readonly switchActiveText: string;
+  readonly switchInactiveText: string;
+  readonly micSurface: string;
+  readonly micIcon: string;
+  readonly micActiveWave: string;
+  readonly micBorder: string;
+  readonly hairlineRim: string;
+  readonly sheetBackdrop: string;
+  readonly sheetSurface: string;
+  readonly dividerSubtle: string;
+  readonly shadowColor: string;
+  readonly rowTintedOverlay: string;
+  readonly glassSurface: string;
+  readonly glassElevated: string;
+  readonly glassPill: string;
+  readonly glassRim: string;
+  readonly ambientWarm: string;
+  readonly ambientDeep: string;
 }
 
 export interface StatusBadgePalette {
@@ -35,50 +65,98 @@ export interface StatusBadgePalette {
   readonly iconColor: string;
 }
 
-/** Light-mode monochrome palette (WCAG 2.1 AA+ verified against #FFFFFF & #F2F2F2). */
+/** Light-mode palette: Tahini Cream (#ECDFC6) canvas & Thunder Navy (#1A2238) ink/actions. */
 export const LIGHT_PALETTE: ThemeColorPalette = {
-  background: "#FFFFFF",
-  surfaceElevated: "#FFFFFF",
-  surfaceMuted: "#F2F2F2",
-  surfacePressed: "#E5E5E5",
-  textPrimary: "#000000",
-  textSecondary: "#525252",
-  textMuted: "#595959",
-  textDisabled: "#666666",
-  borderSubtle: "#D4D4D4",
-  borderControl: "#6E6E6E",
-  borderFocus: "#000000",
-  ctaBackground: "#000000",
-  ctaPressed: "#262626",
-  ctaText: "#FFFFFF",
-  ctaDisabledBackground: "#E5E5E5",
-  ctaDisabledText: "#525252",
-  iconPrimary: "#000000",
-  iconSecondary: "#525252",
-  iconOnInverse: "#FFFFFF",
+  background: BRAND_PALETTE.tahiniCream,
+  surfaceElevated: "#F5ECDA",
+  surfaceMuted: "#E2D2B4",
+  surfacePressed: "#D7C4A1",
+  textPrimary: BRAND_PALETTE.thunderNavy,
+  textSecondary: "#364059",
+  textMuted: "#475068",
+  textDisabled: "#575F75",
+  borderSubtle: "#C7B596",
+  borderControl: "#575F75",
+  borderFocus: BRAND_PALETTE.thunderNavy,
+  accent: BRAND_PALETTE.thunderNavy,
+  accentPressed: "#273252",
+  accentText: BRAND_PALETTE.tahiniCream,
+  ctaBackground: BRAND_PALETTE.thunderNavy,
+  ctaPressed: "#273252",
+  ctaText: BRAND_PALETTE.tahiniCream,
+  ctaDisabledBackground: "#DAC9AA",
+  ctaDisabledText: "#475068",
+  iconPrimary: BRAND_PALETTE.thunderNavy,
+  iconSecondary: "#364059",
+  iconOnInverse: BRAND_PALETTE.tahiniCream,
+  desktopCanvas: "#E1D2B6",
+  switchTrack: "#E2D2B4",
+  switchThumb: BRAND_PALETTE.thunderNavy,
+  switchActiveText: BRAND_PALETTE.tahiniCream,
+  switchInactiveText: "#364059",
+  micSurface: BRAND_PALETTE.thunderNavy,
+  micIcon: BRAND_PALETTE.tahiniCream,
+  micActiveWave: BRAND_PALETTE.tahiniCream,
+  micBorder: "rgba(236, 223, 198, 0.22)",
+  hairlineRim: "rgba(26, 34, 56, 0.14)",
+  sheetBackdrop: "rgba(26, 34, 56, 0.44)",
+  sheetSurface: "#F5ECDA",
+  dividerSubtle: "#D5C4A6",
+  shadowColor: "rgba(26, 34, 56, 0.16)",
+  rowTintedOverlay: "rgba(26, 34, 56, 0.035)",
+  glassSurface: "rgba(245, 236, 218, 0.80)",
+  glassElevated: "rgba(245, 236, 218, 0.90)",
+  glassPill: "rgba(245, 236, 218, 0.68)",
+  glassRim: "rgba(255, 252, 245, 0.68)",
+  ambientWarm: "#F7EFE0",
+  ambientDeep: "#D8C5A3",
 } as const;
 
-/** Dark-mode monochrome palette (true black base + high-contrast grays). */
+/** Dark-mode palette: Thunder Navy (#1A2238) canvas & Tahini Cream (#ECDFC6) ink/actions. */
 export const DARK_PALETTE: ThemeColorPalette = {
-  background: "#000000",
-  surfaceElevated: "#141414",
-  surfaceMuted: "#1F1F1F",
-  surfacePressed: "#2E2E2E",
-  textPrimary: "#FFFFFF",
-  textSecondary: "#B8B8B8",
-  textMuted: "#A3A3A3",
-  textDisabled: "#8F8F8F",
-  borderSubtle: "#2E2E2E",
-  borderControl: "#8C8C8C",
-  borderFocus: "#FFFFFF",
-  ctaBackground: "#FFFFFF",
-  ctaPressed: "#D4D4D4",
-  ctaText: "#000000",
-  ctaDisabledBackground: "#262626",
-  ctaDisabledText: "#A3A3A3",
-  iconPrimary: "#FFFFFF",
-  iconSecondary: "#B8B8B8",
-  iconOnInverse: "#000000",
+  background: BRAND_PALETTE.thunderNavy,
+  surfaceElevated: "#232C47",
+  surfaceMuted: "#2B3554",
+  surfacePressed: "#354166",
+  textPrimary: BRAND_PALETTE.tahiniCream,
+  textSecondary: "#CFC2AA",
+  textMuted: "#BEB098",
+  textDisabled: "#9E9381",
+  borderSubtle: "#343F61",
+  borderControl: "#9A8E7B",
+  borderFocus: BRAND_PALETTE.tahiniCream,
+  accent: BRAND_PALETTE.tahiniCream,
+  accentPressed: "#DDD0B6",
+  accentText: BRAND_PALETTE.thunderNavy,
+  ctaBackground: BRAND_PALETTE.tahiniCream,
+  ctaPressed: "#DDD0B6",
+  ctaText: BRAND_PALETTE.thunderNavy,
+  ctaDisabledBackground: "#2B3554",
+  ctaDisabledText: "#BEB098",
+  iconPrimary: BRAND_PALETTE.tahiniCream,
+  iconSecondary: "#CFC2AA",
+  iconOnInverse: BRAND_PALETTE.thunderNavy,
+  desktopCanvas: "#111727",
+  switchTrack: "#141B2E",
+  switchThumb: BRAND_PALETTE.tahiniCream,
+  switchActiveText: BRAND_PALETTE.thunderNavy,
+  switchInactiveText: BRAND_PALETTE.tahiniCream,
+  micSurface: "#232C47",
+  micIcon: BRAND_PALETTE.tahiniCream,
+  micActiveWave: BRAND_PALETTE.tahiniCream,
+  micBorder: "rgba(236, 223, 198, 0.16)",
+  hairlineRim: "rgba(236, 223, 198, 0.14)",
+  sheetBackdrop: "rgba(10, 14, 24, 0.72)",
+  sheetSurface: "#212A44",
+  dividerSubtle: "#2F3A5B",
+  shadowColor: "rgba(9, 13, 24, 0.72)",
+  rowTintedOverlay: "rgba(236, 223, 198, 0.04)",
+  glassSurface: "rgba(35, 44, 71, 0.80)",
+  glassElevated: "rgba(35, 44, 71, 0.90)",
+  glassPill: "rgba(35, 44, 71, 0.70)",
+  glassRim: "rgba(236, 223, 198, 0.18)",
+  ambientWarm: "#273252",
+  ambientDeep: "#121829",
 } as const;
 
 export const THEME_PALETTES: Readonly<Record<ResolvedThemeScheme, ThemeColorPalette>> = {
@@ -87,7 +165,7 @@ export const THEME_PALETTES: Readonly<Record<ResolvedThemeScheme, ThemeColorPale
 } as const;
 
 /**
- * Monochrome non-color-only criterion status styles.
+ * Non-color-only criterion status styles.
  * Each status has distinct fill/border geometry alongside paired icon + Turkish text.
  */
 export const STATUS_BADGE_TOKENS: Readonly<
@@ -96,11 +174,11 @@ export const STATUS_BADGE_TOKENS: Readonly<
   light: {
     applied: {
       label: "Filtre uygulandı",
-      background: LIGHT_PALETTE.ctaBackground,
-      text: LIGHT_PALETTE.ctaText,
-      border: LIGHT_PALETTE.ctaBackground,
+      background: BRAND_PALETTE.thunderNavy,
+      text: BRAND_PALETTE.tahiniCream,
+      border: BRAND_PALETTE.thunderNavy,
       borderStyle: "solid",
-      iconColor: LIGHT_PALETTE.iconOnInverse,
+      iconColor: BRAND_PALETTE.tahiniCream,
     },
     query_only: {
       label: "Arama metninde",
@@ -122,11 +200,11 @@ export const STATUS_BADGE_TOKENS: Readonly<
   dark: {
     applied: {
       label: "Filtre uygulandı",
-      background: DARK_PALETTE.ctaBackground,
-      text: DARK_PALETTE.ctaText,
-      border: DARK_PALETTE.ctaBackground,
+      background: BRAND_PALETTE.tahiniCream,
+      text: BRAND_PALETTE.thunderNavy,
+      border: BRAND_PALETTE.tahiniCream,
       borderStyle: "solid",
-      iconColor: DARK_PALETTE.iconOnInverse,
+      iconColor: BRAND_PALETTE.thunderNavy,
     },
     query_only: {
       label: "Arama metninde",

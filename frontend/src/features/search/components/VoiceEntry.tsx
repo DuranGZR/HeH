@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useSpeechSession, type SpeechProvider } from "@/services/speech";
 import { useHehTheme } from "@/theme";
 
 import { Listening } from "./Listening";
+import { MicrophoneOrbit, SpringPressable, WEB_GLASS_BLUR } from "./SearchSurface";
 
 export interface VoiceEntryProps {
   readonly speechProvider?: SpeechProvider;
@@ -31,7 +32,7 @@ export function VoiceEntry({
   onVoiceActivityStart,
   openSettingsImpl,
 }: VoiceEntryProps) {
-  const { palette, typography, spacing, radius, borderWidth, touchTarget, icons, hitSlop } =
+  const { palette, shadows, typography, spacing, radius, borderWidth, touchTarget, hitSlop } =
     useHehTheme();
 
   const speech = useSpeechSession({
@@ -81,52 +82,14 @@ export function VoiceEntry({
   };
 
   return (
-    <View style={[styles.container, { gap: spacing.sm }]} testID="voice-entry-fallback-box">
+    <View style={[styles.container, { gap: spacing.md }]} testID="voice-entry-fallback-box">
       {!isListeningPhase && speech.state.status !== "transcribed" ? (
-        <Pressable
-          accessibilityHint="Dokunduğunda mikrofon ve konuşma tanıma izni doğrulanarak Türkçe dinleme başlar"
-          accessibilityLabel={isParsing ? "Hazırlanıyor..." : "Sesli aramayı başlat"}
-          accessibilityRole="button"
-          accessibilityState={{ disabled: micButtonDisabled }}
-          disabled={micButtonDisabled}
-          hitSlop={hitSlop}
-          onPress={handleStartVoice}
-          style={({ pressed }) => [
-            styles.button,
-            {
-              minHeight: touchTarget.minimum,
-              borderRadius: radius.md,
-              backgroundColor: micButtonDisabled
-                ? palette.ctaDisabledBackground
-                : pressed
-                  ? palette.ctaPressed
-                  : palette.ctaBackground,
-              paddingVertical: spacing.sm,
-              paddingHorizontal: spacing.lg,
-              gap: spacing.xs,
-            },
-          ]}
+        <MicrophoneOrbit
           testID="voice-mic-toggle"
-        >
-          <Text
-            accessible={false}
-            style={[
-              typography.button,
-              { color: micButtonDisabled ? palette.ctaDisabledText : palette.iconOnInverse },
-            ]}
-          >
-            {icons.specs.mic.glyphFallback}
-          </Text>
-          <Text
-            maxFontSizeMultiplier={typography.button.maxFontSizeMultiplier}
-            style={[
-              typography.button,
-              { color: micButtonDisabled ? palette.ctaDisabledText : palette.ctaText },
-            ]}
-          >
-            {isParsing ? "Kriterler Hazırlanıyor..." : "Mikrofona Dokun ve Söyle"}
-          </Text>
-        </Pressable>
+          onPress={handleStartVoice}
+          disabled={micButtonDisabled}
+          label={isParsing ? "Hazırlanıyor..." : "Sesli aramayı başlat"}
+        />
       ) : null}
 
       <Listening
@@ -146,101 +109,104 @@ export function VoiceEntry({
       {activeError ? (
         <View
           accessibilityLiveRegion="polite"
-          style={{
-            borderRadius: radius.sm,
-            borderWidth: borderWidth.hairline,
-            borderStyle: "dashed",
-            borderColor: palette.borderControl,
-            paddingHorizontal: spacing.sm,
-            paddingVertical: spacing.xs,
-            gap: spacing.xs,
-          }}
+          style={[styles.errorSection, { gap: spacing.sm, paddingHorizontal: spacing.sm }]}
         >
           <Text
             maxFontSizeMultiplier={typography.caption.maxFontSizeMultiplier}
-            style={[typography.caption, { color: palette.textSecondary }]}
+            style={[typography.caption, styles.errorText, { color: palette.textSecondary }]}
             testID="voice-search-error"
           >
             {activeError}
           </Text>
 
-          <View style={[styles.actionRow, { gap: spacing.xs }]}>
-            {speech.isPermissionBlocked ? (
-              <Pressable
-                accessibilityLabel="Cihaz ayarlarını aç"
-                accessibilityRole="button"
-                hitSlop={hitSlop}
-                onPress={() => {
-                  void speech.openAppSettings();
-                }}
-                style={({ pressed }) => [
-                  styles.button,
-                  {
-                    minHeight: touchTarget.iosMinimum,
-                    borderRadius: radius.sm,
-                    borderWidth: borderWidth.hairline,
-                    borderColor: palette.borderControl,
-                    backgroundColor: pressed ? palette.surfacePressed : palette.surfaceMuted,
-                    paddingHorizontal: spacing.sm,
-                  },
-                ]}
-                testID="voice-open-settings-button"
-              >
-                <Text
-                  maxFontSizeMultiplier={typography.chip.maxFontSizeMultiplier}
-                  style={[typography.chip, { color: palette.textPrimary }]}
+          {speech.isPermissionBlocked || canRetryFailedParse ? (
+            <View style={[styles.actionRow, { gap: spacing.xs }]}>
+              {speech.isPermissionBlocked ? (
+                <SpringPressable
+                  accessibilityLabel="Cihaz ayarlarını aç"
+                  accessibilityRole="button"
+                  hitSlop={hitSlop}
+                  onPress={() => {
+                    void speech.openAppSettings();
+                  }}
+                  pressScale={0.96}
+                  pressOpacity={0.86}
+                  style={[
+                    styles.button,
+                    shadows.glass,
+                    WEB_GLASS_BLUR,
+                    {
+                      minHeight: touchTarget.iosMinimum,
+                      borderRadius: radius.pill,
+                      borderWidth: borderWidth.hairline,
+                      borderColor: palette.glassRim,
+                      backgroundColor: palette.glassPill,
+                      paddingHorizontal: spacing.md,
+                    },
+                  ]}
+                  testID="voice-open-settings-button"
                 >
-                  Ayarları Aç
-                </Text>
-              </Pressable>
-            ) : null}
+                  <Text
+                    maxFontSizeMultiplier={typography.chip.maxFontSizeMultiplier}
+                    style={[typography.chip, { color: palette.textPrimary }]}
+                  >
+                    Ayarları Aç
+                  </Text>
+                </SpringPressable>
+              ) : null}
 
-            {canRetryFailedParse ? (
-              <Pressable
-                accessibilityLabel="Tekrar dene"
-                accessibilityRole="button"
-                hitSlop={hitSlop}
-                onPress={() => onTranscriptReady(retryCandidate)}
-                style={({ pressed }) => [
-                  styles.button,
-                  {
-                    minHeight: touchTarget.iosMinimum,
-                    borderRadius: radius.sm,
-                    borderWidth: borderWidth.hairline,
-                    borderColor: palette.borderControl,
-                    backgroundColor: pressed ? palette.surfacePressed : palette.surfaceMuted,
-                    paddingHorizontal: spacing.sm,
-                  },
-                ]}
-                testID="voice-retry-parse-button"
-              >
-                <Text
-                  maxFontSizeMultiplier={typography.chip.maxFontSizeMultiplier}
-                  style={[typography.chip, { color: palette.textPrimary }]}
+              {canRetryFailedParse ? (
+                <SpringPressable
+                  accessibilityLabel="Tekrar dene"
+                  accessibilityRole="button"
+                  hitSlop={hitSlop}
+                  onPress={() => onTranscriptReady(retryCandidate)}
+                  pressScale={0.965}
+                  pressOpacity={0.9}
+                  style={[
+                    styles.button,
+                    shadows.pillAction,
+                    {
+                      minHeight: touchTarget.iosMinimum,
+                      borderRadius: radius.pill,
+                      backgroundColor: palette.ctaBackground,
+                      paddingHorizontal: spacing.md,
+                    },
+                  ]}
+                  testID="voice-retry-parse-button"
                 >
-                  Tekrar Dene
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
+                  <Text
+                    maxFontSizeMultiplier={typography.chip.maxFontSizeMultiplier}
+                    style={[typography.chip, { color: palette.ctaText }]}
+                  >
+                    Tekrar Dene
+                  </Text>
+                </SpringPressable>
+              ) : null}
+            </View>
+          ) : null}
         </View>
       ) : null}
 
-      <Pressable
+      <SpringPressable
         accessibilityLabel="Yazarak devam et"
         accessibilityRole="button"
         hitSlop={hitSlop}
         onPress={handleFallbackPress}
-        style={({ pressed }) => [
+        pressScale={0.965}
+        pressOpacity={0.88}
+        style={[
           styles.button,
+          shadows.glass,
+          WEB_GLASS_BLUR,
           {
             minHeight: touchTarget.minimum,
-            borderRadius: radius.md,
-            borderWidth: borderWidth.control,
-            borderColor: palette.borderControl,
-            paddingVertical: spacing.sm,
-            paddingHorizontal: spacing.lg,
-            backgroundColor: pressed ? palette.surfacePressed : palette.surfaceMuted,
+            height: 52,
+            borderRadius: radius.pill,
+            borderWidth: borderWidth.hairline,
+            borderColor: palette.glassRim,
+            paddingHorizontal: spacing.xl,
+            backgroundColor: palette.glassPill,
           },
         ]}
         testID="voice-fallback-text-button"
@@ -251,7 +217,7 @@ export function VoiceEntry({
         >
           Yazarak Devam Et
         </Text>
-      </Pressable>
+      </SpringPressable>
     </View>
   );
 }
@@ -259,10 +225,19 @@ export function VoiceEntry({
 const styles = StyleSheet.create({
   container: {
     width: "100%",
+    alignItems: "center",
+  },
+  errorSection: {
+    width: "100%",
+    alignItems: "center",
+  },
+  errorText: {
+    textAlign: "center",
   },
   actionRow: {
     flexDirection: "row",
     flexWrap: "wrap",
+    justifyContent: "center",
   },
   button: {
     flexDirection: "row",

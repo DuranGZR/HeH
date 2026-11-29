@@ -8,8 +8,8 @@ tags:
 # 1. Launch app cleanly in guest mode (no bottom tab bar, mic never auto-starts)
 - launchApp:
     clearState: true
-- assertVisible: "heh."
-- assertVisible: "Mikrofon yalnızca sen dokunduğunda açılır."
+- assertVisible:
+    id: "home-voice-button"
 
 # 2. Switch inline to text entry mode and submit natural Turkish search (1-RTT parse)
 - tapOn:
@@ -38,7 +38,8 @@ tags:
     id: "open-trendyol-cta"
 
 # 5. Navigate back to search text mode for negation + inline price edit check
-- tapOn: "Ana Ekrana Dön"
+- tapOn:
+    id: "search-back"
 - tapOn:
     id: "home-text-button"
 - tapOn:

@@ -171,6 +171,59 @@ describe("D01-D20 frontend audit regressions", () => {
     expect(screen.getByLabelText("Son kaldırılan ölçütü geri al")).toBeTruthy();
   });
 
+  it("does not duplicate raw query pill when a single text fallback criterion matches rawQuery", async () => {
+    await render(
+      <HehThemeProvider initialMode="light">
+        <CriteriaReviewPanel
+          resolution={{
+            provider: "trendyol",
+            url: "https://www.trendyol.com/sr?q=uveiuvuobuob",
+            route_strategy: "canonical_search_query",
+            mapping_version: "1.0.0",
+            applied_filters: [],
+            query_only: [
+              {
+                criterion_id: "attr-query-1",
+                field: "attribute",
+                label: "uveıuvuobuob",
+                operator: "eq",
+                status: "QUERY_ONLY",
+                reason: "fallback",
+              },
+            ],
+            unsupported: [],
+            warning_level: "partial",
+            verification_notice: "",
+          }}
+          chips={[
+            {
+              criterionId: "attr-query-1",
+              field: "attribute",
+              label: "uveıuvuobuob",
+              operator: "eq",
+              status: "QUERY_ONLY",
+              visualStatus: "query_only",
+              badgeLabel: "Arama metninde",
+              reason: "fallback",
+            },
+          ]}
+          rawQuery="uveıuvuobuob"
+          summaryText="uveıuvuobuob"
+          ctaLabel="Kısmi aramayı aç"
+          isBusy={false}
+          externalOpenError={null}
+          warnings={["Ürün arama ölçütü belirgin değil; genel metin araması hazırlanıyor."]}
+          onRemoveCriterion={jest.fn()}
+          onPressOpenExternal={jest.fn()}
+        />
+      </HehThemeProvider>,
+    );
+
+    expect(screen.queryByText("“uveıuvuobuob”")).toBeNull();
+    expect(screen.getAllByText(/uveıuvuobuob/)).toHaveLength(2);
+    expect(screen.queryByLabelText("Aranan ifade: uveıuvuobuob")).toBeNull();
+  });
+
   it("resets MoreMenuModal notice banner across close and reopen", async () => {
     const onClose = jest.fn();
     const { rerender } = await render(
@@ -182,7 +235,7 @@ describe("D01-D20 frontend audit regressions", () => {
     await fireEvent.press(screen.getByTestId("more-item-history"));
     const noticeNode = screen.getByTestId("more-menu-notice");
     expect(noticeNode).toBeTruthy();
-    expect(screen.getAllByText(/Cihazdaki son aramalar/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Henüz kayıtlı araman yok/).length).toBeGreaterThanOrEqual(1);
 
     await rerender(
       <HehThemeProvider initialMode="light">

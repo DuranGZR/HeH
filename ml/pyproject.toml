@@ -1,0 +1,43 @@
+[project]
+name = "heh-nlp-research"
+version = "0.1.0"
+description = "Offline HEH model training; never imported by the API"
+requires-python = ">=3.12,<3.14"
+dependencies = ["scikit-learn>=1.7,<2"]
+
+[project.optional-dependencies]
+tokenizer = ["transformers==4.57.6"]
+training = ["transformers==4.57.6", "torch==2.8.0", "psutil>=7,<8"]
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cuda", marker = "sys_platform == 'win32'" },
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<9", "ruff>=0.9,<1"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

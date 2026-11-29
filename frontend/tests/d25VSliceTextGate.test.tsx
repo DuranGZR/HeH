@@ -191,8 +191,11 @@ describe("D25 Gate-VSlice-Text — 20-Scenario End-to-End Text Vertical Slice", 
       </QueryClientProvider>,
     );
 
-    // Scenario 01: Happy showcase starter prompt ("3000 altı siyah M erkek mont")
-    await fireEvent.press(screen.getByTestId("text-prompt-chip-0"));
+    // Scenario 01: Happy showcase query ("3000 altı siyah M erkek mont")
+    await fireEvent.changeText(
+      screen.getByTestId("text-search-input"),
+      "3000 altı siyah M erkek mont",
+    );
     await fireEvent.press(screen.getByTestId("text-search-submit"));
     expect(counts.parseCalls).toBe(1);
     expect(counts.resolveCalls).toBe(0);
@@ -298,13 +301,19 @@ describe("D25 Gate-VSlice-Text — 20-Scenario End-to-End Text Vertical Slice", 
     await fireEvent.press(screen.getByTestId("remove-criterion-brand-not-1"));
     expect(screen.getByText("Trendyol'da göster")).toBeTruthy();
 
-    // Scenario 08: Long-tail query maps honestly to QUERY_ONLY + query partial callout
+    // Scenario 08: Long-tail query maps honestly to QUERY_ONLY in CriteriaReview + breakdown
     await fireEvent.changeText(screen.getByTestId("text-search-input"), "su geçirmez çadır");
     await fireEvent.press(screen.getByTestId("text-search-submit"));
-    expect(screen.getByTestId("redirect-pill-query-only").props.children.props.children).toBe(
-      "Metinde: 1",
+    expect(screen.getByTestId("criterion-badge-attr-query-1").props.children).toBe(
+      "Arama metninde",
     );
-    expect(screen.getByTestId("redirect-partial-warning")).toBeTruthy();
+    expect(
+      buildRedirectBreakdown(
+        await new MockSearchTransport()
+          .parseSearch({ text: "su geçirmez çadır" })
+          .then((r) => r.resolution),
+      ).queryOnlyLabel,
+    ).toBe("Metinde: 1");
 
     // Scenario 09: Critical unsupported-only criteria shows critical partial CTA
     await fireEvent.changeText(screen.getByTestId("text-search-input"), "nike olmasın");
@@ -352,7 +361,10 @@ describe("D25 Gate-VSlice-Text — 20-Scenario End-to-End Text Vertical Slice", 
         />
       </QueryClientProvider>,
     );
-    await fireEvent.press(screen.getByTestId("text-prompt-chip-0"));
+    await fireEvent.changeText(
+      screen.getByTestId("text-search-input"),
+      "3000 altı siyah M erkek mont",
+    );
     await fireEvent.press(screen.getByTestId("text-search-submit"));
     await fireEvent.press(screen.getByTestId("open-trendyol-cta"));
     await fireEvent.press(screen.getByTestId("open-trendyol-cta"));
@@ -399,7 +411,7 @@ describe("D25 Gate-VSlice-Text — 20-Scenario End-to-End Text Vertical Slice", 
         />
       </HehThemeProvider>,
     );
-    expect(screen.getByText("Filtre uygulandı: 1")).toBeTruthy();
+    expect(screen.getByText("Trendyol'da göster")).toBeTruthy();
   });
 
   it("Scenario 15-17: HomeScreen -> SearchEntryScreen deep-link nav, offline retry recovery, and resolve error banner", async () => {
@@ -410,7 +422,10 @@ describe("D25 Gate-VSlice-Text — 20-Scenario End-to-End Text Vertical Slice", 
       </HehThemeProvider>,
     );
     await fireEvent.press(screen.getByTestId("home-text-button"));
-    await fireEvent.press(screen.getByTestId("text-prompt-chip-0"));
+    await fireEvent.changeText(
+      screen.getByTestId("text-search-input"),
+      "3000 altı siyah M erkek mont",
+    );
     await fireEvent.press(screen.getByTestId("text-search-submit"));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/search",

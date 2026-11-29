@@ -1,0 +1,2703 @@
+{
+  "category_changes": [
+    {
+      "id": "w7_216",
+      "source": "data/annotations/seed-v1.jsonl",
+      "reason": "Açık mont/kaban ürün adı; cinsiyetsiz mont ontoloji düğümü. Cinsiyet ve intent/conflict etiketleri değişmedi.",
+      "before": {
+        "id": "w7_216",
+        "query": "siyah mont beş bin civarı bütçem var",
+        "input_source": "voice",
+        "intent_type": "product_search",
+        "category_key": null,
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "asr_simulation",
+        "source_id": "w7_w6_asr_inventory",
+        "template_family": "asr_no_assump_mont",
+        "tags": [
+          "voice",
+          "asr"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_1",
+            "field": "color",
+            "canonical_value": "siyah",
+            "surface": "siyah",
+            "start": 0,
+            "end": 5,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_2",
+            "field": "price",
+            "canonical_value": "0..5000",
+            "surface": "beş bin civarı",
+            "start": 11,
+            "end": 25,
+            "polarity": "positive",
+            "modality": "should",
+            "explicit": true,
+            "unit": "TRY",
+            "min_inclusive": true,
+            "max_inclusive": true
+          }
+        ],
+        "intended_meaning": "siyah mont ~5000 TL"
+      },
+      "after": {
+        "id": "w7_216",
+        "query": "siyah mont beş bin civarı bütçem var",
+        "input_source": "voice",
+        "intent_type": "product_search",
+        "category_key": "mont",
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "asr_simulation",
+        "source_id": "w7_w6_asr_inventory",
+        "template_family": "asr_no_assump_mont",
+        "tags": [
+          "voice",
+          "asr"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_1",
+            "field": "color",
+            "canonical_value": "siyah",
+            "surface": "siyah",
+            "start": 0,
+            "end": 5,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_category_review",
+            "field": "category",
+            "canonical_value": "mont",
+            "surface": "mont",
+            "start": 6,
+            "end": 10,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_2",
+            "field": "price",
+            "canonical_value": "0..5000",
+            "surface": "beş bin civarı",
+            "start": 11,
+            "end": 25,
+            "polarity": "positive",
+            "modality": "should",
+            "explicit": true,
+            "unit": "TRY",
+            "min_inclusive": true,
+            "max_inclusive": true
+          }
+        ],
+        "intended_meaning": "siyah mont ~5000 TL"
+      }
+    },
+    {
+      "id": "w7_231",
+      "source": "data/annotations/seed-v1.jsonl",
+      "reason": "Açık mont/kaban ürün adı; cinsiyetsiz mont ontoloji düğümü. Cinsiyet ve intent/conflict etiketleri değişmedi.",
+      "before": {
+        "id": "w7_231",
+        "query": "ucuz şık bir mont öner bütçem belirsiz",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": null,
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w7_conflicts",
+        "template_family": "ambig_vague_mont",
+        "tags": [
+          "conflict",
+          "edge_case"
+        ],
+        "spans": []
+      },
+      "after": {
+        "id": "w7_231",
+        "query": "ucuz şık bir mont öner bütçem belirsiz",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": "mont",
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w7_conflicts",
+        "template_family": "ambig_vague_mont",
+        "tags": [
+          "conflict",
+          "edge_case"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_category_review",
+            "field": "category",
+            "canonical_value": "mont",
+            "surface": "mont",
+            "start": 13,
+            "end": 17,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "w7_232",
+      "source": "data/annotations/seed-v1.jsonl",
+      "reason": "Açık mont/kaban ürün adı; cinsiyetsiz mont ontoloji düğümü. Cinsiyet ve intent/conflict etiketleri değişmedi.",
+      "before": {
+        "id": "w7_232",
+        "query": "siyah mont hem siyah hem beyaz hariç sadece tek ürün",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": null,
+        "is_showcase": false,
+        "has_conflict": true,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w7_conflicts",
+        "template_family": "ambig_color_self_neg",
+        "tags": [
+          "conflict",
+          "edge_case"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_1",
+            "field": "color",
+            "canonical_value": "siyah",
+            "surface": "siyah",
+            "start": 0,
+            "end": 5,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_2",
+            "field": "color",
+            "canonical_value": "siyah",
+            "surface": "siyah",
+            "start": 15,
+            "end": 20,
+            "polarity": "negative",
+            "modality": "must_not",
+            "explicit": true,
+            "relation_group": "not_color_1"
+          },
+          {
+            "span_id": "sp_3",
+            "field": "color",
+            "canonical_value": "beyaz",
+            "surface": "beyaz",
+            "start": 25,
+            "end": 30,
+            "polarity": "negative",
+            "modality": "must_not",
+            "explicit": true,
+            "relation_group": "not_color_1"
+          }
+        ]
+      },
+      "after": {
+        "id": "w7_232",
+        "query": "siyah mont hem siyah hem beyaz hariç sadece tek ürün",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": "mont",
+        "is_showcase": false,
+        "has_conflict": true,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w7_conflicts",
+        "template_family": "ambig_color_self_neg",
+        "tags": [
+          "conflict",
+          "edge_case"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_1",
+            "field": "color",
+            "canonical_value": "siyah",
+            "surface": "siyah",
+            "start": 0,
+            "end": 5,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_category_review",
+            "field": "category",
+            "canonical_value": "mont",
+            "surface": "mont",
+            "start": 6,
+            "end": 10,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_2",
+            "field": "color",
+            "canonical_value": "siyah",
+            "surface": "siyah",
+            "start": 15,
+            "end": 20,
+            "polarity": "negative",
+            "modality": "must_not",
+            "explicit": true,
+            "relation_group": "not_color_1"
+          },
+          {
+            "span_id": "sp_3",
+            "field": "color",
+            "canonical_value": "beyaz",
+            "surface": "beyaz",
+            "start": 25,
+            "end": 30,
+            "polarity": "negative",
+            "modality": "must_not",
+            "explicit": true,
+            "relation_group": "not_color_1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w8_d36_142",
+      "source": "data/seed/natural-v2.jsonl",
+      "reason": "Açık mont/kaban ürün adı; cinsiyetsiz mont ontoloji düğümü. Cinsiyet ve intent/conflict etiketleri değişmedi.",
+      "before": {
+        "id": "w8_d36_142",
+        "query": "kışlık sıcak tutan şık bir mont bakıyorum fiyat önemli değil",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": null,
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w8_d36_no_assumptions",
+        "template_family": "d36_ambig_no_gender",
+        "tags": [
+          "edge_case",
+          "no_assumptions"
+        ],
+        "spans": []
+      },
+      "after": {
+        "id": "w8_d36_142",
+        "query": "kışlık sıcak tutan şık bir mont bakıyorum fiyat önemli değil",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": "mont",
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w8_d36_no_assumptions",
+        "template_family": "d36_ambig_no_gender",
+        "tags": [
+          "edge_case",
+          "no_assumptions"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_category_review",
+            "field": "category",
+            "canonical_value": "mont",
+            "surface": "mont",
+            "start": 27,
+            "end": 31,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "w8_d36_143",
+      "source": "data/seed/natural-v2.jsonl",
+      "reason": "Açık mont/kaban ürün adı; cinsiyetsiz mont ontoloji düğümü. Cinsiyet ve intent/conflict etiketleri değişmedi.",
+      "before": {
+        "id": "w8_d36_143",
+        "query": "ucuz ama kaliteli günlük bir mont önerir misin",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": null,
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w8_d36_no_assumptions",
+        "template_family": "d36_ambig_subjective",
+        "tags": [
+          "edge_case",
+          "no_assumptions"
+        ],
+        "spans": []
+      },
+      "after": {
+        "id": "w8_d36_143",
+        "query": "ucuz ama kaliteli günlük bir mont önerir misin",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": "mont",
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w8_d36_no_assumptions",
+        "template_family": "d36_ambig_subjective",
+        "tags": [
+          "edge_case",
+          "no_assumptions"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_category_review",
+            "field": "category",
+            "canonical_value": "mont",
+            "surface": "mont",
+            "start": 29,
+            "end": 33,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "w8_d36_144",
+      "source": "data/seed/natural-v2.jsonl",
+      "reason": "Açık mont/kaban ürün adı; cinsiyetsiz mont ontoloji düğümü. Cinsiyet ve intent/conflict etiketleri değişmedi.",
+      "before": {
+        "id": "w8_d36_144",
+        "query": "siyah M beden kışlık kaban istiyorum",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": null,
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w8_d36_no_assumptions",
+        "template_family": "d36_ambig_coat_genderless",
+        "tags": [
+          "edge_case",
+          "no_assumptions"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_1",
+            "field": "color",
+            "canonical_value": "siyah",
+            "surface": "siyah",
+            "start": 0,
+            "end": 5,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_2",
+            "field": "size",
+            "canonical_value": "m",
+            "surface": "M",
+            "start": 6,
+            "end": 7,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          }
+        ]
+      },
+      "after": {
+        "id": "w8_d36_144",
+        "query": "siyah M beden kışlık kaban istiyorum",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": "mont",
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w8_d36_no_assumptions",
+        "template_family": "d36_ambig_coat_genderless",
+        "tags": [
+          "edge_case",
+          "no_assumptions"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_1",
+            "field": "color",
+            "canonical_value": "siyah",
+            "surface": "siyah",
+            "start": 0,
+            "end": 5,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_2",
+            "field": "size",
+            "canonical_value": "m",
+            "surface": "M",
+            "start": 6,
+            "end": 7,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_category_review",
+            "field": "category",
+            "canonical_value": "mont",
+            "surface": "kaban",
+            "start": 21,
+            "end": 26,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "w8_d37_111",
+      "source": "data/annotations/round2.jsonl",
+      "reason": "Açık mont/kaban ürün adı; cinsiyetsiz mont ontoloji düğümü. Cinsiyet ve intent/conflict etiketleri değişmedi.",
+      "before": {
+        "id": "w8_d37_111",
+        "query": "hem erkek hem kadın tek mont aynı ürün S beden",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": null,
+        "is_showcase": false,
+        "has_conflict": true,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w8_d37_conflict",
+        "template_family": "d37_conflict_gender",
+        "tags": [
+          "conflict"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_1",
+            "field": "gender",
+            "canonical_value": "erkek",
+            "surface": "erkek",
+            "start": 4,
+            "end": 9,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_2",
+            "field": "gender",
+            "canonical_value": "kadin",
+            "surface": "kadın",
+            "start": 14,
+            "end": 19,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_3",
+            "field": "size",
+            "canonical_value": "s",
+            "surface": "S",
+            "start": 39,
+            "end": 40,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          }
+        ]
+      },
+      "after": {
+        "id": "w8_d37_111",
+        "query": "hem erkek hem kadın tek mont aynı ürün S beden",
+        "input_source": "text",
+        "intent_type": "ambiguous",
+        "category_key": "mont",
+        "is_showcase": false,
+        "has_conflict": true,
+        "is_ood": false,
+        "provenance": "synthetic_curated",
+        "source_id": "w8_d37_conflict",
+        "template_family": "d37_conflict_gender",
+        "tags": [
+          "conflict"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_1",
+            "field": "gender",
+            "canonical_value": "erkek",
+            "surface": "erkek",
+            "start": 4,
+            "end": 9,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_2",
+            "field": "gender",
+            "canonical_value": "kadin",
+            "surface": "kadın",
+            "start": 14,
+            "end": 19,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_category_review",
+            "field": "category",
+            "canonical_value": "mont",
+            "surface": "mont",
+            "start": 24,
+            "end": 28,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_3",
+            "field": "size",
+            "canonical_value": "s",
+            "surface": "S",
+            "start": 39,
+            "end": 40,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "w8_d38_075",
+      "source": "data/annotations/asr.jsonl",
+      "reason": "Açık mont/kaban ürün adı; cinsiyetsiz mont ontoloji düğümü. Cinsiyet ve intent/conflict etiketleri değişmedi.",
+      "before": {
+        "id": "w8_d38_075",
+        "query": "mavi rengi istiyorum siyah olmasın ama Mavi marka da olmasın mont",
+        "input_source": "voice",
+        "intent_type": "product_search",
+        "category_key": null,
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "asr_simulation",
+        "source_id": "w8_d38_asr_homonym",
+        "template_family": "d38_homonym_mavi",
+        "tags": [
+          "asr",
+          "homonym",
+          "voice"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_1",
+            "field": "color",
+            "canonical_value": "mavi",
+            "surface": "mavi",
+            "start": 0,
+            "end": 4,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_2",
+            "field": "color",
+            "canonical_value": "siyah",
+            "surface": "siyah",
+            "start": 21,
+            "end": 26,
+            "polarity": "negative",
+            "modality": "must_not",
+            "explicit": true,
+            "relation_group": "not_color_1"
+          },
+          {
+            "span_id": "sp_3",
+            "field": "brand",
+            "canonical_value": "mavi",
+            "surface": "Mavi",
+            "start": 39,
+            "end": 43,
+            "polarity": "negative",
+            "modality": "must_not",
+            "explicit": true,
+            "relation_group": "not_brand_1"
+          }
+        ],
+        "intended_meaning": "Mavi renkli, siyah ve Mavi marka hariç mont (eşsesli ayrımı)"
+      },
+      "after": {
+        "id": "w8_d38_075",
+        "query": "mavi rengi istiyorum siyah olmasın ama Mavi marka da olmasın mont",
+        "input_source": "voice",
+        "intent_type": "product_search",
+        "category_key": "mont",
+        "is_showcase": false,
+        "has_conflict": false,
+        "is_ood": false,
+        "provenance": "asr_simulation",
+        "source_id": "w8_d38_asr_homonym",
+        "template_family": "d38_homonym_mavi",
+        "tags": [
+          "asr",
+          "homonym",
+          "voice"
+        ],
+        "spans": [
+          {
+            "span_id": "sp_1",
+            "field": "color",
+            "canonical_value": "mavi",
+            "surface": "mavi",
+            "start": 0,
+            "end": 4,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          },
+          {
+            "span_id": "sp_2",
+            "field": "color",
+            "canonical_value": "siyah",
+            "surface": "siyah",
+            "start": 21,
+            "end": 26,
+            "polarity": "negative",
+            "modality": "must_not",
+            "explicit": true,
+            "relation_group": "not_color_1"
+          },
+          {
+            "span_id": "sp_3",
+            "field": "brand",
+            "canonical_value": "mavi",
+            "surface": "Mavi",
+            "start": 39,
+            "end": 43,
+            "polarity": "negative",
+            "modality": "must_not",
+            "explicit": true,
+            "relation_group": "not_brand_1"
+          },
+          {
+            "span_id": "sp_category_review",
+            "field": "category",
+            "canonical_value": "mont",
+            "surface": "mont",
+            "start": 61,
+            "end": 65,
+            "polarity": "positive",
+            "modality": "must",
+            "explicit": true
+          }
+        ],
+        "intended_meaning": "Mavi renkli, siyah ve Mavi marka hariç mont (eşsesli ayrımı)"
+      }
+    }
+  ],
+  "golden_attribute_changes": [
+    {
+      "id": "g017",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g017",
+        "bucket": "showcase",
+        "query": "Sony bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g017",
+        "bucket": "showcase",
+        "query": "Sony bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g018",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g018",
+        "bucket": "showcase",
+        "query": "JBL siyah bluetooth kulaklık 2000 altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "2000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "jbl"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "siyah"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g018",
+        "bucket": "showcase",
+        "query": "JBL siyah bluetooth kulaklık 2000 altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "2000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "jbl"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "siyah"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g019",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g019",
+        "bucket": "showcase",
+        "query": "Anker Soundcore aktif gürültü engelleme siyah kulak üstü kulaklık 2000-5000 TL",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "2000",
+            "max": "5000",
+            "operator": "between",
+            "required": true
+          },
+          "positive_brands": [
+            "anker"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "siyah"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "anc"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g019",
+        "bucket": "showcase",
+        "query": "Anker Soundcore aktif gürültü engelleme siyah kulak üstü kulaklık 2000-5000 TL",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "2000",
+            "max": "5000",
+            "operator": "between",
+            "required": true
+          },
+          "positive_brands": [
+            "anker"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "siyah"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "anc",
+            "kulak_ustu"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g020",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g020",
+        "bucket": "showcase",
+        "query": "Apple beyaz kulak içi kulaklık 6000 altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "6000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "apple"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "beyaz"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g020",
+        "bucket": "showcase",
+        "query": "Apple beyaz kulak içi kulaklık 6000 altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "6000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "apple"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "beyaz"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kulak_ici"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g021",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g021",
+        "bucket": "showcase",
+        "query": "Samsung veya Xiaomi kablosuz kulaklık 1500 TL altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "1500",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "samsung",
+            "xiaomi"
+          ],
+          "brand_or_groups": [
+            [
+              "samsung",
+              "xiaomi"
+            ]
+          ],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g021",
+        "bucket": "showcase",
+        "query": "Samsung veya Xiaomi kablosuz kulaklık 1500 TL altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "1500",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "samsung",
+            "xiaomi"
+          ],
+          "brand_or_groups": [
+            [
+              "samsung",
+              "xiaomi"
+            ]
+          ],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g022",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g022",
+        "bucket": "showcase",
+        "query": "Sony WH-1000XM5 siyah ANC bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "siyah"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "anc"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g022",
+        "bucket": "showcase",
+        "query": "Sony WH-1000XM5 siyah ANC bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "siyah"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "anc",
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g023",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g023",
+        "bucket": "showcase",
+        "query": "su geçirmez lacivert kablosuz kulaklık 1000-3000 TL",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "1000",
+            "max": "3000",
+            "operator": "between",
+            "required": true
+          },
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "lacivert"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "su_gecirmez"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g023",
+        "bucket": "showcase",
+        "query": "su geçirmez lacivert kablosuz kulaklık 1000-3000 TL",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "1000",
+            "max": "3000",
+            "operator": "between",
+            "required": true
+          },
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "lacivert"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "su_gecirmez",
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g024",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g024",
+        "bucket": "showcase",
+        "query": "30 saat şarjlı beyaz bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "beyaz"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [
+            "30 saat"
+          ],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g024",
+        "bucket": "showcase",
+        "query": "30 saat şarjlı beyaz bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "beyaz"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [
+            "30 saat"
+          ],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g043",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g043",
+        "bucket": "showcase",
+        "query": "JBL kırmızı bluetooth kulaklık 1000-2500 TL",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "1000",
+            "max": "2500",
+            "operator": "between",
+            "required": true
+          },
+          "positive_brands": [
+            "jbl"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "kirmizi"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g043",
+        "bucket": "showcase",
+        "query": "JBL kırmızı bluetooth kulaklık 1000-2500 TL",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "1000",
+            "max": "2500",
+            "operator": "between",
+            "required": true
+          },
+          "positive_brands": [
+            "jbl"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "kirmizi"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g073",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g073",
+        "bucket": "prices_units",
+        "query": "3 bini geçmesin bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g073",
+        "bucket": "prices_units",
+        "query": "3 bini geçmesin bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g077",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g077",
+        "bucket": "prices_units",
+        "query": "1500 TL ile 3000 TL arası bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "1500",
+            "max": "3000",
+            "operator": "between",
+            "required": true
+          },
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g077",
+        "bucket": "prices_units",
+        "query": "1500 TL ile 3000 TL arası bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "1500",
+            "max": "3000",
+            "operator": "between",
+            "required": true
+          },
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g082",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g082",
+        "bucket": "prices_units",
+        "query": "maksimum 1800 TL bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "1800",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g082",
+        "bucket": "prices_units",
+        "query": "maksimum 1800 TL bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "1800",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g086",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g086",
+        "bucket": "prices_units",
+        "query": "3000 liraya kadar Sony bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g086",
+        "bucket": "prices_units",
+        "query": "3000 liraya kadar Sony bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g096",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g096",
+        "bucket": "prices_units",
+        "query": "20 saat pil ömürlü JBL bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [
+            "jbl"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [
+            "20 saat"
+          ],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g096",
+        "bucket": "prices_units",
+        "query": "20 saat pil ömürlü JBL bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [
+            "jbl"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [
+            "20 saat"
+          ],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g106",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g106",
+        "bucket": "boolean_or",
+        "query": "Sony veya JBL bluetooth kulaklık 2500 altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "2500",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "sony",
+            "jbl"
+          ],
+          "brand_or_groups": [
+            [
+              "sony",
+              "jbl"
+            ]
+          ],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g106",
+        "bucket": "boolean_or",
+        "query": "Sony veya JBL bluetooth kulaklık 2500 altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "2500",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "sony",
+            "jbl"
+          ],
+          "brand_or_groups": [
+            [
+              "sony",
+              "jbl"
+            ]
+          ],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g113",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g113",
+        "bucket": "boolean_or",
+        "query": "Sony veya JBL veya Anker bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [
+            "sony",
+            "jbl",
+            "anker"
+          ],
+          "brand_or_groups": [
+            [
+              "sony",
+              "jbl",
+              "anker"
+            ]
+          ],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g113",
+        "bucket": "boolean_or",
+        "query": "Sony veya JBL veya Anker bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [
+            "sony",
+            "jbl",
+            "anker"
+          ],
+          "brand_or_groups": [
+            [
+              "sony",
+              "jbl",
+              "anker"
+            ]
+          ],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g116",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g116",
+        "bucket": "boolean_or",
+        "query": "siyah veya beyaz veya gri bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "siyah",
+            "beyaz",
+            "gri"
+          ],
+          "color_or_groups": [
+            [
+              "siyah",
+              "beyaz",
+              "gri"
+            ]
+          ],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g116",
+        "bucket": "boolean_or",
+        "query": "siyah veya beyaz veya gri bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "siyah",
+            "beyaz",
+            "gri"
+          ],
+          "color_or_groups": [
+            [
+              "siyah",
+              "beyaz",
+              "gri"
+            ]
+          ],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g129",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g129",
+        "bucket": "boolean_or",
+        "query": "JBL / Anker bluetooth kulaklık 2000 TL altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "2000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "jbl",
+            "anker"
+          ],
+          "brand_or_groups": [
+            [
+              "jbl",
+              "anker"
+            ]
+          ],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g129",
+        "bucket": "boolean_or",
+        "query": "JBL / Anker bluetooth kulaklık 2000 TL altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "2000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "jbl",
+            "anker"
+          ],
+          "brand_or_groups": [
+            [
+              "jbl",
+              "anker"
+            ]
+          ],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g139",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g139",
+        "bucket": "boolean_not",
+        "query": "siyah olmayan kablosuz kulaklık Sony 3000 altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [
+            "siyah"
+          ],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "review_required"
+          ]
+        }
+      },
+      "after": {
+        "id": "g139",
+        "bucket": "boolean_not",
+        "query": "siyah olmayan kablosuz kulaklık Sony 3000 altı",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [
+            "siyah"
+          ],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "review_required"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g145",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g145",
+        "bucket": "boolean_not",
+        "query": "Xiaomi veya Anker olmasın bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [
+            "xiaomi",
+            "anker"
+          ],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "review_required"
+          ]
+        }
+      },
+      "after": {
+        "id": "g145",
+        "bucket": "boolean_not",
+        "query": "Xiaomi veya Anker olmasın bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [
+            "xiaomi",
+            "anker"
+          ],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "review_required"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g153",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g153",
+        "bucket": "boolean_not",
+        "query": "JBL olmasın Sony bluetooth kulaklık siyah",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [
+            "jbl"
+          ],
+          "positive_colors": [
+            "siyah"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "review_required"
+          ]
+        }
+      },
+      "after": {
+        "id": "g153",
+        "bucket": "boolean_not",
+        "query": "JBL olmasın Sony bluetooth kulaklık siyah",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [
+            "jbl"
+          ],
+          "positive_colors": [
+            "siyah"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "review_required"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g163",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g163",
+        "bucket": "conflicts",
+        "query": "Sony bluetooth kulaklık Sony hariç",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": true,
+          "is_ood": false,
+          "confidence_states": [
+            "abstain"
+          ]
+        }
+      },
+      "after": {
+        "id": "g163",
+        "bucket": "conflicts",
+        "query": "Sony bluetooth kulaklık Sony hariç",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": null,
+          "positive_brands": [],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": true,
+          "is_ood": false,
+          "confidence_states": [
+            "abstain"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g173",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g173",
+        "bucket": "locale_asr_voice",
+        "query": "blutut kulaklik sony yada jbl gurultu engelleme 3000 alti",
+        "input_source": "voice",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "sony",
+            "jbl"
+          ],
+          "brand_or_groups": [
+            [
+              "sony",
+              "jbl"
+            ]
+          ],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "anc"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g173",
+        "bucket": "locale_asr_voice",
+        "query": "blutut kulaklik sony yada jbl gurultu engelleme 3000 alti",
+        "input_source": "voice",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "sony",
+            "jbl"
+          ],
+          "brand_or_groups": [
+            [
+              "sony",
+              "jbl"
+            ]
+          ],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "anc",
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g178",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g178",
+        "bucket": "locale_asr_voice",
+        "query": "Sony'nin siyah bluetooth kulaklık 3000'e kadar",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "siyah"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g178",
+        "bucket": "locale_asr_voice",
+        "query": "Sony'nin siyah bluetooth kulaklık 3000'e kadar",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "siyah"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g183",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g183",
+        "bucket": "locale_asr_voice",
+        "query": "kablosuz kulaklik kirmizi 1500 alti jbl",
+        "input_source": "voice",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "1500",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "jbl"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "kirmizi"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g183",
+        "bucket": "locale_asr_voice",
+        "query": "kablosuz kulaklik kirmizi 1500 alti jbl",
+        "input_source": "voice",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "1500",
+            "operator": "lte",
+            "required": true
+          },
+          "positive_brands": [
+            "jbl"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [
+            "kirmizi"
+          ],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    },
+    {
+      "id": "g209",
+      "reason": "Anotasyon rehberindeki aynı açık niteleyici kuralı: kategori adı içinde söylenen özellik ayrıca beklenir. Parser çıktısı kullanılmadı.",
+      "before": {
+        "id": "g209",
+        "bucket": "prices_units",
+        "query": "3000'i geçmesin Sony bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true,
+            "min_inclusive": true,
+            "max_inclusive": true
+          },
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      },
+      "after": {
+        "id": "g209",
+        "bucket": "prices_units",
+        "query": "3000'i geçmesin Sony bluetooth kulaklık",
+        "input_source": "text",
+        "expected": {
+          "category_key": "bluetooth_kulaklik",
+          "category_criterion": "bluetooth_kulaklik",
+          "price": {
+            "min": "0",
+            "max": "3000",
+            "operator": "lte",
+            "required": true,
+            "min_inclusive": true,
+            "max_inclusive": true
+          },
+          "positive_brands": [
+            "sony"
+          ],
+          "brand_or_groups": [],
+          "negative_brands": [],
+          "positive_colors": [],
+          "color_or_groups": [],
+          "negative_colors": [],
+          "positive_sizes": [],
+          "negative_sizes": [],
+          "positive_attributes": [
+            "kablosuz"
+          ],
+          "negative_attributes": [],
+          "measurements": [],
+          "has_conflict": false,
+          "is_ood": false,
+          "confidence_states": [
+            "high"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+# Staging / hardened API + PostgreSQL stack overlay.
+# Validate:
+#   docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.staging.yml config -q
+# Run (requires staging .env file or exported variables — never commit .env):
+#   docker compose --env-file infrastructure/.env.staging -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.staging.yml up -d --build
+
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: ${HEH_POSTGRES_DB:-heh_staging}
+      POSTGRES_USER: ${HEH_POSTGRES_USER:-heh}
+      POSTGRES_PASSWORD: ${HEH_POSTGRES_PASSWORD:?Set HEH_POSTGRES_PASSWORD in untracked staging env}
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: heh-api-staging
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HEH_ENV: ${HEH_ENV:-staging}
+      HEH_API_HOST: 0.0.0.0
+      HEH_API_PORT: 8000
+      HEH_LOG_LEVEL: ${HEH_LOG_LEVEL:-INFO}
+      HEH_NLP_MODE: ${HEH_NLP_MODE:-rules}
+      HEH_MAX_REQUEST_BYTES: ${HEH_MAX_REQUEST_BYTES:-65536}
+      HEH_RATE_LIMIT_ENABLED: ${HEH_RATE_LIMIT_ENABLED:-true}
+      HEH_RATE_LIMIT_REQUESTS: ${HEH_RATE_LIMIT_REQUESTS:-120}
+      HEH_RATE_LIMIT_WINDOW_SECONDS: ${HEH_RATE_LIMIT_WINDOW_SECONDS:-60}
+      HEH_TRUSTED_PROXIES: ${HEH_TRUSTED_PROXIES:-}
+      HEH_CORS_ALLOWED_ORIGINS: ${HEH_CORS_ALLOWED_ORIGINS:-}
+      HEH_DATABASE_URL: ${HEH_DATABASE_URL:-}
+      HEH_DB_HEALTH_TIMEOUT_SECONDS: ${HEH_DB_HEALTH_TIMEOUT_SECONDS:-1.0}
+      HEH_SECRET_KEY: ${HEH_SECRET_KEY:-}
+    ports:
+      - "127.0.0.1:${HEH_API_PORT:-8000}:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/live', timeout=2)",
+        ]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

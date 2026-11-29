@@ -18,7 +18,7 @@ from heh_api.domain.verification import VerificationStatus
 class SearchParseRequest(BaseModel):
     """Guest-first 1-RTT parse + initial link resolution request."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
 
     text: str = Field(min_length=1, max_length=MAX_QUERY_LENGTH)
     locale: Literal["tr-TR"] = "tr-TR"
@@ -55,7 +55,7 @@ class SearchParseResponse(BaseModel):
 class SearchResolveRequest(BaseModel):
     """Edit-only link resolution request (never re-runs NLP or trusts raw filter IDs)."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
 
     intent: SearchIntentV2
     mapping_version: str | None = Field(default=None, max_length=64)
@@ -91,7 +91,7 @@ class SearchResolveRequest(BaseModel):
             if not isinstance(raw_ids, list | tuple):
                 pruned_groups.append(group)
                 continue
-            kept_ids = [cid for cid in raw_ids if cid in active_ids]
+            kept_ids = [cid for cid in raw_ids if not isinstance(cid, str) or cid in active_ids]
             if kept_ids:
                 pruned_groups.append({**group, "criterion_ids": kept_ids})
         updated: dict[str, object] = {**raw_value, "logic_groups": pruned_groups}
@@ -108,6 +108,7 @@ class SearchResolveResponse(BaseModel):
     request_id: str = Field(min_length=1, max_length=64)
     intent: SearchIntentV2
     resolution: LinkResolution
+    warnings: tuple[str, ...] = ()
 
 
 class CategoryCapabilitySummary(BaseModel):

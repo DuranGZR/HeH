@@ -1,13 +1,37 @@
 """Validated environment settings and feature flags for the HEH API."""
 
+import ipaddress
+import json
 from functools import lru_cache
-from typing import Any, Literal
+from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlparse
 
-from pydantic import AliasChoices, Field, SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+type IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
 _POSTGRES_DSN_PREFIXES = ("postgresql://", "postgresql+psycopg://")
+_MIN_PROD_SECRET_LENGTH = 32
+
+
+def _parse_string_sequence(raw_value: Any, *, field_name: str) -> list[str]:
+    """Parse comma-separated, JSON-array, or Python-list strings cleanly without eval."""
+    if isinstance(raw_value, str):
+        stripped = raw_value.strip()
+        if not stripped:
+            return []
+        if stripped.startswith("["):
+            try:
+                loaded = json.loads(stripped)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{field_name} contains invalid JSON list syntax") from exc
+            if not isinstance(loaded, list):
+                raise ValueError(f"{field_name} JSON value must be an array")
+            return [str(item).strip() for item in loaded if str(item).strip()]
+        return [item.strip() for item in stripped.split(",") if item.strip()]
+    if isinstance(raw_value, list | tuple):
+        return [str(item).strip() for item in raw_value if str(item).strip()]
+    raise ValueError(f"{field_name} must be a list or comma-separated string")
 
 
 def _extract_non_empty_postgres_dsn(raw_value: Any) -> str | None:
@@ -58,15 +82,106 @@ class Settings(BaseSettings):
     )
     db_health_timeout_seconds: float = Field(default=1.0, gt=0.1, le=10.0)
 
+    # Runtime & abuse hardening (S10)
+    max_request_bytes: int = Field(default=65_536, ge=1024, le=1_048_576)
+    rate_limit_enabled: bool | None = None
+    rate_limit_requests: int = Field(default=120, ge=1, le=10_000)
+    rate_limit_window_seconds: int = Field(default=60, ge=1, le=3600)
+    trusted_proxies: Annotated[list[str], NoDecode] = Field(default_factory=list)
+
     # Feature flags (progressive capability gating)
     enable_ml_reranker: bool = False
     enable_account_sync: bool = False
     enable_redirect_telemetry: bool = False
+    cors_allowed_origins: Annotated[list[str] | None, NoDecode] = None
+
+    @field_validator("cors_allowed_origins", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, value: Any) -> list[str] | None:
+        if value is None or value == "":
+            return None
+        parsed = _parse_string_sequence(value, field_name="cors_allowed_origins")
+        origins = [origin.rstrip("/") for origin in parsed if origin.rstrip("/")]
+        if any(origin == "*" for origin in origins):
+            raise ValueError("Wildcard '*' is not allowed in cors_allowed_origins")
+        return origins
+
+    @field_validator("trusted_proxies", mode="before")
+    @classmethod
+    def _parse_trusted_proxies(cls, value: Any) -> list[str]:
+        if value is None or value == "":
+            return []
+        entries = _parse_string_sequence(value, field_name="trusted_proxies")
+        normalized: list[str] = []
+        for entry in entries:
+            if entry == "*":
+                raise ValueError("Wildcard '*' is not allowed in trusted_proxies")
+            try:
+                net = ipaddress.ip_network(entry, strict=False)
+            except ValueError as exc:
+                raise ValueError("trusted_proxies entries must be valid IPs or CIDRs") from exc
+            if net.prefixlen == 0:
+                raise ValueError("Catch-all network prefixes (/0) are forbidden in trusted_proxies")
+            normalized.append(str(net))
+        return normalized
+
+    def is_rate_limit_enabled(self) -> bool:
+        """Return active rate-limit toggle (defaults ON outside offline unit-test runs)."""
+        if self.rate_limit_enabled is not None:
+            return self.rate_limit_enabled
+        return self.env != "test"
+
+    def parsed_trusted_proxies(self) -> tuple[IPNetwork, ...]:
+        """Return validated IP network objects authorized to supply forwarded client IPs."""
+        return tuple(ipaddress.ip_network(entry, strict=False) for entry in self.trusted_proxies)
+
+    def resolved_cors_origins(self) -> list[str]:
+        """Return explicit CORS origins, defaulting to local Expo web dev origins in development."""
+        if self.cors_allowed_origins is not None:
+            return self.cors_allowed_origins
+        if self.env in {"development", "test"}:
+            return [
+                "http://localhost:8081",
+                "http://127.0.0.1:8081",
+                "http://localhost:19006",
+                "http://127.0.0.1:19006",
+            ]
+        return []
+
+    @field_validator("nlp_mode")
+    @classmethod
+    def _reject_unimplemented_nlp_modes(cls, value: str) -> str:
+        if value != "rules":
+            raise ValueError(
+                "Only rules mode is implemented; shadow/hybrid require approved adapters"
+            )
+        return value
 
     @field_validator("database_url", mode="before")
     @classmethod
     def _validate_database_url(cls, value: Any) -> str | None:
         return _extract_non_empty_postgres_dsn(value)
+
+    @model_validator(mode="after")
+    def _validate_environment_posture(self) -> Self:
+        if self.env in {"staging", "production"}:
+            for origin in self.cors_allowed_origins or []:
+                if not origin.lower().startswith("https://"):
+                    raise ValueError(
+                        "Staging and production cors_allowed_origins must use 'https://' origins"
+                    )
+            if self.enable_account_sync:
+                raw_secret = (
+                    self.secret_key.get_secret_value().strip()
+                    if self.secret_key is not None
+                    else ""
+                )
+                if len(raw_secret) < _MIN_PROD_SECRET_LENGTH:
+                    raise ValueError(
+                        f"secret_key must be at least {_MIN_PROD_SECRET_LENGTH} characters "
+                        "when account sync is enabled in staging/production"
+                    )
+        return self
 
 
 @lru_cache(maxsize=1)

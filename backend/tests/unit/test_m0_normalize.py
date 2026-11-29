@@ -69,7 +69,10 @@ def test_asr_aliases_yaml_loads_and_resolves_phonetic_brand_size_and_number_slip
     criteria_by_field = {c.field: c for c in parsed_headphones.intent.criteria}
     assert criteria_by_field["brand"].value == "jbl"
     assert criteria_by_field["category"].value == "bluetooth_kulaklik"
-    assert criteria_by_field["attribute"].value == "kablosuz"
+    assert {c.value for c in parsed_headphones.intent.criteria if c.field == "attribute"} == {
+        "kablosuz",
+        "kulak_ustu",
+    }
     assert criteria_by_field["price"].value.max_amount == 2500  # type: ignore[union-attr]
 
     # Phonetic negation + fused Turkish thousand ("üçbin") + phonetic clothing size ("el beden")

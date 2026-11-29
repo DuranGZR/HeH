@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from itertools import pairwise
 
 from heh_api.domain.search_intent import (
     MAX_CRITERIA_COUNT,
@@ -12,7 +13,9 @@ from heh_api.domain.search_intent import (
     CriterionField,
     SearchCriterionNode,
     SearchIntentV2,
+    strip_conversational_fillers,
 )
+from heh_api.domain.taxonomy import ONTOLOGY_CATALOG_V1
 from heh_api.infrastructure.nlp.rules.entities import (
     EntityExtractionResult,
     EntityMention,
@@ -20,18 +23,33 @@ from heh_api.infrastructure.nlp.rules.entities import (
 from heh_api.infrastructure.nlp.rules.normalize import NormalizationResult, ProtectedSpan
 from heh_api.infrastructure.nlp.rules.numbers import PriceExtractionResult
 
+_APPLICABLE_SLOTS_BY_CATEGORY: dict[str, tuple[str, ...]] = {
+    node.canonical_key: node.applicable_slots
+    for node in (
+        *ONTOLOGY_CATALOG_V1.showcase_categories,
+        *ONTOLOGY_CATALOG_V1.long_tail_categories,
+    )
+}
+
 _OR_CONNECTOR_PATTERN = re.compile(r"^\s*(?:veya|ya\s+da|yada|/)\s*$")
-_LIST_OR_NEG_BRIDGE_PATTERN = re.compile(r"^\s*(?:ve|veya|ya\s+da|yada|,|/)\s*$")
+_LIST_OR_NEG_BRIDGE_PATTERN = re.compile(r"^\s*(?:ve|veya|ya\s+da|yada|hem|,|/)\s*$")
 _COMMA_BRIDGE_PATTERN = re.compile(r"^\s*,\s*$")
 _HARD_CLAUSE_BREAK_PATTERN = re.compile(r"\b(?:ama|fakat|ancak)\b|[;!?]")
-_OPTIONAL_SLOT_NOUN_PREFIX = r"(?:\s+(?:marka(?:s[ıi])?|renk|rengi|beden(?:i)?|model(?:i)?))?"
+_OPTIONAL_SLOT_NOUN_PREFIX = (
+    r"(?:\s+(?:marka(?:s[ıi])?|renk|rengi|beden(?:i)?|model(?:i)?|"
+    r"[öo]zelli[ğg]i(?:ni)?|[öo]zellik(?:leri)?|[ıi][şs][ıi](?:k|[ğg][ıi])))?"
+)
 _POST_NEGATION_PATTERN = re.compile(
-    rf"^{_OPTIONAL_SLOT_NOUN_PREFIX}\s*(?:(?:da|de)\s+)?"
-    r"(?:olmas[ıi]n|olmayan|hari[çc](?:tir|t[ıi]r)?|d[ıi][şs][ıi]nda|istemiyorum)\b"
+    rf"^{_OPTIONAL_SLOT_NOUN_PREFIX}\s*(?:i[çc]in\s+)?(?:(?:da|de)\s+)?(?:kesinlikle\s+)?"
+    r"(?:olmas[ıi]n|olmayan|i[çc]ermeyen|hari[çc](?:tir|t[ıi]r)?|d[ıi][şs][ıi]nda(?:ki(?:ler)?)?|"
+    r"d[ıi][şs]lans[ıi]n|istemiyorum|istemem|istenmiyor)\b"
 )
 _PRE_CLAUSE_BREAK_PATTERN = re.compile(r"\b(?:ama|fakat|ancak)\b|[;,.!?]")
 _MODIFIER_NEGATION_DEĞIL_PATTERN = re.compile(
-    rf"^{_OPTIONAL_SLOT_NOUN_PREFIX}\s*de[ğg]il(?:dir)?\b"
+    rf"^{_OPTIONAL_SLOT_NOUN_PREFIX}\s*(?:(?:da|de)\s+)?de[ğg]il(?:dir)?\b"
+)
+_OR_BETWEEN_WITH_MODEL_RE = re.compile(
+    r"^(?:\s+[a-z0-9çğıöşü-]{1,20}){0,2}\s+(?:veya|ya\s+da|yada|/)\s*$"
 )
 
 _ONTOLOGY_UNIT_KEY_MAP: dict[str, str] = {
@@ -72,6 +90,7 @@ class LogicAssemblyResult:
     warnings: tuple[str, ...]
     has_conflict: bool
     is_ood: bool
+    has_ambiguity: bool = False
 
 
 def _compute_negated_indices(
@@ -86,20 +105,44 @@ def _compute_negated_indices(
         if _is_negated_directly(text, mention, protected_spans):
             negated.add(idx)
 
-    # Pass 2: right-to-left transitive propagation across list bridges ('Nike ve siyah olmasın')
+    negated_np_indices: set[int] = {
+        idx for idx, mention in enumerate(mentions) if mention.kind == "category" and idx in negated
+    }
+    # Attributes inside an excluded category share its exclusion, even with overlapping spans.
+    for idx, mention in enumerate(mentions):
+        if any(
+            mentions[cat_idx].start <= mention.start and mention.end <= mentions[cat_idx].end
+            for cat_idx in negated_np_indices
+        ):
+            negated.add(idx)
+
+    # Pass 2: right-to-left transitive propagation across list bridges and negated NP modifiers
     for idx in range(len(mentions) - 1, -1, -1):
-        if idx in negated:
-            continue
         mention = mentions[idx]
+        if idx in negated:
+            for next_idx in range(idx + 1, len(mentions)):
+                later = mentions[next_idx]
+                between = text[mention.end : later.start]
+                if not between.strip() and next_idx in negated_np_indices:
+                    negated_np_indices.add(idx)
+                    break
+                if between.strip():
+                    break
+            continue
         for next_idx in range(idx + 1, len(mentions)):
             later = mentions[next_idx]
             between = text[mention.end : later.start]
             if _HARD_CLAUSE_BREAK_PATTERN.search(between):
                 break
-            if not _LIST_OR_NEG_BRIDGE_PATTERN.match(between):
+            if between.strip() == "hem" and not re.search(r"\bhem\s*$", text[: mention.start]):
+                break
+            directly_excluded_np = not between.strip() and next_idx in negated_np_indices
+            if not _LIST_OR_NEG_BRIDGE_PATTERN.match(between) and not directly_excluded_np:
                 break
             if next_idx in negated:
                 negated.add(idx)
+                if directly_excluded_np:
+                    negated_np_indices.add(idx)
                 break
 
     return negated
@@ -127,7 +170,17 @@ def _has_or_connector_between(text: str, first: EntityMention, second: EntityMen
     between = text[first.end : second.start]
     if _HARD_CLAUSE_BREAK_PATTERN.search(between):
         return False
-    return bool(_OR_CONNECTOR_PATTERN.match(between))
+    if _OR_CONNECTOR_PATTERN.match(between):
+        return True
+    return bool(
+        first.kind == second.kind
+        and first.kind == "brand"
+        and not re.search(
+            r"\b(?:olmas[ıi]n|olmayan|i[çc]ermeyen|hari[çc]|d[ıi][şs][ıi]nda|de[ğg]il|istemiyorum)\b|[,.]",
+            between,
+        )
+        and _OR_BETWEEN_WITH_MODEL_RE.match(between)
+    )
 
 
 def _chain_terminates_with_or(
@@ -175,6 +228,12 @@ def assemble_search_intent_ast(
     criteria: list[SearchCriterionNode] = []
     logic_groups: list[ConstraintGroup] = []
     has_conflict = False
+    has_ambiguity = numbers.is_ambiguous
+    if len({m.canonical_key for m in entities.mentions if m.kind == "category"}) > 1:
+        has_ambiguity = True
+        warnings.append(
+            "Birden fazla ürün kategorisi bulundu; tek kategori seçmeden kesin filtre uygulanmaz."
+        )
 
     if numbers.warning:
         warnings.append(numbers.warning)
@@ -200,7 +259,19 @@ def assemble_search_intent_ast(
     }
 
     non_cat_mentions = [m for m in entities.mentions if m.kind != "category"]
-    negated_idx_set = _compute_negated_indices(text, non_cat_mentions, norm.protected_spans)
+    all_mentions = list(entities.mentions)
+    if any(
+        _has_or_connector_between(text, left, right)
+        and (left.kind != right.kind or left.kind in {"attribute", "category"})
+        for left, right in pairwise(all_mentions)
+    ):
+        has_ambiguity = True
+        warnings.append("Bu VEYA grubunun kapsamı desteklenmiyor; kesin filtre uygulanmadı.")
+    all_negated = _compute_negated_indices(text, all_mentions, norm.protected_spans)
+    negated_mentions = {all_mentions[i] for i in all_negated}
+    negated_idx_set = {
+        i for i, mention in enumerate(non_cat_mentions) if mention in negated_mentions
+    }
     for idx, mention in enumerate(non_cat_mentions):
         if idx in negated_idx_set:
             negative_by_kind[mention.kind].append(mention)
@@ -221,12 +292,31 @@ def assemble_search_intent_ast(
             )
 
     # Category node (skip if negated directly e.g. 'erkek mont olmasın')
-    cat_mention = next((m for m in entities.mentions if m.kind == "category"), None)
+    cat_mention = next(
+        (
+            m
+            for m in entities.mentions
+            if m.kind == "category"
+            and entities.category is not None
+            and m.canonical_key == entities.category.canonical_key
+        ),
+        None,
+    )
     cat_is_negated = cat_mention is not None and _is_negated_directly(
         text, cat_mention, norm.protected_spans
     )
     active_category = None if cat_is_negated else entities.category
+    if active_category is not None:
+        allowed_slots = _APPLICABLE_SLOTS_BY_CATEGORY.get(active_category.canonical_key)
+        if allowed_slots is not None and "gender" not in allowed_slots:
+            positive_by_kind["gender"] = []
+            negative_by_kind["gender"] = []
     if cat_mention is not None and cat_is_negated and entities.category is not None:
+        if any(positive_by_kind.values()):
+            has_ambiguity = True
+            warnings.append(
+                "Kategori dışlandıktan sonraki ölçüt kapsamı belirsiz; kesin filtre uygulanmadı."
+            )
         criteria.append(
             SearchCriterionNode(
                 id="cat-not-1",
@@ -254,6 +344,26 @@ def assemble_search_intent_ast(
                 span_end=cat_mention.end,
             )
         )
+
+    for extra in (m for m in entities.mentions if m.kind == "category" and m != cat_mention):
+        extra_negative = _is_negated_directly(text, extra, norm.protected_spans)
+        extra_id = f"cat-extra-{len(criteria)}"
+        criteria.append(
+            SearchCriterionNode(
+                id=extra_id,
+                field="category",
+                operator="not_in" if extra_negative else "eq",
+                value=(extra.canonical_key,) if extra_negative else extra.canonical_key,
+                display_label=f"{extra.display_label} olmasın"
+                if extra_negative
+                else extra.display_label,
+                source_span=extra.raw_span,
+                span_start=extra.start,
+                span_end=extra.end,
+            )
+        )
+        if extra_negative:
+            logic_groups.append(ConstraintGroup(operator="not", criterion_ids=(extra_id,)))
 
     # Price node from Decimal parser (skip if contradictory min > max)
     if numbers.price is not None and numbers.operator is not None and numbers.display_label:
@@ -293,6 +403,35 @@ def assemble_search_intent_ast(
             last_index_by_key[item.canonical_key] = len(deduped_pos)
             deduped_pos.append(item)
 
+        if kind == "gender" and len(deduped_pos) > 1:
+            gender_has_or = all(
+                _has_or_connector_between(text, deduped_pos[i], deduped_pos[i + 1])
+                or _chain_terminates_with_or(text, deduped_pos, i)
+                for i in range(len(deduped_pos) - 1)
+            )
+            if not gender_has_or:
+                has_conflict = True
+                warnings.append(
+                    "Birden fazla farklı cinsiyet seçildi; çelişki nedeniyle uygulanmadı."
+                )
+                continue
+
+        if (
+            kind == "color"
+            and len(deduped_pos) > 1
+            and re.search(r"\b(?:tek\s+renk|ayn[ıi]\s+renk)\b", text)
+            and not all(
+                _has_or_connector_between(text, deduped_pos[i], deduped_pos[i + 1])
+                or _chain_terminates_with_or(text, deduped_pos, i)
+                for i in range(len(deduped_pos) - 1)
+            )
+        ):
+            has_conflict = True
+            warnings.append(
+                "Tek ürün/renk için birden fazla renk istendi; çelişki nedeniyle uygulanmadı."
+            )
+            continue
+
         idx = 0
         group_counter = 1
         while idx < len(deduped_pos):
@@ -314,7 +453,7 @@ def assemble_search_intent_ast(
                         operator="in",
                         value=tuple(c.canonical_key for c in cluster),
                         display_label=" veya ".join(c.display_label for c in cluster),
-                        modality="should",
+                        modality="must",
                         source_span=text[cluster[0].start : cluster[-1].end],
                         span_start=cluster[0].start,
                         span_end=cluster[-1].end,
@@ -368,7 +507,7 @@ def assemble_search_intent_ast(
                 operator="in",
                 value=tuple(s.canonical_key for s in distinct_pos_sizes),
                 display_label=" veya ".join(s.display_label for s in distinct_pos_sizes),
-                modality="should",
+                modality="must",
                 source_span=text[distinct_pos_sizes[0].start : distinct_pos_sizes[-1].end],
                 span_start=distinct_pos_sizes[0].start,
                 span_end=distinct_pos_sizes[-1].end,
@@ -456,19 +595,38 @@ def assemble_search_intent_ast(
             "",
             text[meas.end :],
         )
+        comp_trailing = re.sub(
+            r"^\s*(?:[üu]st[üu](?:nde)?|[üu]zeri(?:nde)?|alt[ıi](?:nda)?|az|fazla)\b",
+            "",
+            trailing_meas,
+        )
+        has_comp_modifier = comp_trailing != trailing_meas
         meas_negated = bool(
             _POST_NEGATION_PATTERN.match(trailing_meas)
             or _MODIFIER_NEGATION_DEĞIL_PATTERN.match(trailing_meas)
         )
+        comp_negated = has_comp_modifier and bool(
+            _POST_NEGATION_PATTERN.match(comp_trailing)
+            or _MODIFIER_NEGATION_DEĞIL_PATTERN.match(comp_trailing)
+        )
+        if comp_negated:
+            warnings.append(f"'{val_str}' karşılaştırmalı dışlama çözümlenemedi; uygulanmadı.")
+            continue
         if meas_negated:
             crit_id = f"unit-not-{neg_counter}"
             neg_counter += 1
+            first_tok = meas.raw_span.split()[0] if meas.raw_span else ""
+            canon_unit_val = (
+                f"{fixed_dec} {meas.unit}".lower()
+                if re.search(r"[a-zçğıöşü]", first_tok)
+                else meas.raw_span
+            )
             criteria.append(
                 SearchCriterionNode(
                     id=crit_id,
                     field="attribute",
                     operator="not_in",
-                    value=(meas.raw_span,),
+                    value=(canon_unit_val,),
                     display_label=f"{val_str} olmasın",
                     unit=_ONTOLOGY_UNIT_KEY_MAP.get(meas.unit, meas.unit),
                     source_span=meas.raw_span,
@@ -499,7 +657,84 @@ def assemble_search_intent_ast(
     )
     safe_raw_query = (norm.raw_display or "arama")[:MAX_QUERY_LENGTH]
     safe_norm_query = (text or safe_raw_query)[:MAX_QUERY_LENGTH]
-    if (not criteria and not has_conflict) or is_ood:
+    if len(text) > MAX_QUERY_LENGTH:
+        has_ambiguity = True
+        warnings.append(
+            "Normalizasyon sonrası sorgu çok uzun; kısaltmadan kesin filtre uygulanmaz."
+        )
+    if criteria and not is_ood:
+        covered: list[tuple[int, int]] = (
+            list(numbers.consumed_spans)
+            + list(entities.extra_consumed_spans)
+            + [(m.start, m.end) for m in entities.mentions]
+        )
+        for crit in criteria:
+            if crit.operator == "in" and crit.span_start is not None and crit.span_end is not None:
+                covered.append((crit.span_start, crit.span_end))
+        for mention in entities.mentions:
+            trailing_neg = text[mention.end :]
+            neg_match = _POST_NEGATION_PATTERN.match(
+                trailing_neg
+            ) or _MODIFIER_NEGATION_DEĞIL_PATTERN.match(trailing_neg)
+            if neg_match and mention in negated_mentions:
+                covered.append((mention.end, mention.end + neg_match.end()))
+        for meas in numbers.measurements:
+            trailing_m = re.sub(
+                r"^\s*(?:ram|haf[ıi]za|kapasite|ekran|batarya|pil)\b",
+                "",
+                text[meas.end :],
+            )
+            offset_m = len(text[meas.end :]) - len(trailing_m)
+            neg_m = _POST_NEGATION_PATTERN.match(
+                trailing_m
+            ) or _MODIFIER_NEGATION_DEĞIL_PATTERN.match(trailing_m)
+            if neg_m:
+                covered.append((meas.end, meas.end + offset_m + neg_m.end()))
+        remainder = list(text)
+        for start, end in covered:
+            remainder[start:end] = " " * (end - start)
+        residual = " ".join("".join(remainder).split()).strip(" ,.;:!?")
+        has_unresolved_scope = bool(
+            re.search(
+                r"\b(?:veya|ya\s+da|yada|hem|istem\w*|olma\w*|değil|hariç|dış\w*|almayan)\b|/",
+                residual,
+            )
+        )
+        cleaned_residual = (
+            residual if has_unresolved_scope else strip_conversational_fillers(residual)
+        )
+        meaningful = re.sub(
+            r"\b(?:ve|veya|ya|da|yada|de|ile|ama|fakat|ancak|olsun|olmasın|olmayan|hariç|dışında|"
+            r"istemiyorum|istemem|istenmiyor|değil|istiyorum|arıyorum|almak|için|olan|bir|"
+            r"şart|lütfen|lazım|gerek|model|modeli|marka|markası|renk|rengi|beden|bedeni|"
+            r"ram|pil|ekran|hafıza|kapasite|batarya|ömrü|tl|lira)\b",
+            " ",
+            cleaned_residual,
+        )
+        if re.search(r"\w", meaningful):
+            if re.search(
+                r"\b(?:veya|ya\s+da|yada|hem|istem\w*|olma\w*|değil|hariç|dış\w*)\b|/",
+                cleaned_residual,
+            ):
+                has_ambiguity = True
+                warnings.append(
+                    "Çözümlenemeyen mantık/dışlama kapsamı var; kesin filtre uygulanmadı."
+                )
+            criteria.append(
+                SearchCriterionNode(
+                    id="unparsed-1",
+                    field="unparsed",
+                    operator="eq",
+                    value=cleaned_residual,
+                    display_label=cleaned_residual[:120],
+                    confidence=0.0,
+                )
+            )
+            all_of_ids.append("unparsed-1")
+            warnings.append(
+                "Cümlenin bir bölümü çözümlenemedi; arama metninde korunuyor. Kontrol et."
+            )
+    if (not criteria and not has_conflict and not has_ambiguity) or is_ood:
         is_ood = True
         warnings.append("Ürün arama ölçütü belirgin değil; genel metin araması hazırlanıyor.")
     if not criteria:
@@ -515,14 +750,17 @@ def assemble_search_intent_ast(
         )
         all_of_ids.append("attr-query-1")
 
-    max_span_bound = max(len(safe_raw_query), len(safe_norm_query))
+    max_span_bound = len(safe_norm_query)
+    if len(criteria) > MAX_CRITERIA_COUNT:
+        has_ambiguity = True
+        warnings.append("Çok fazla ölçüt var; sorguyu kısalt. Kesin filtre uygulanmadı.")
     bounded_criteria: list[SearchCriterionNode] = []
     for crit in criteria[:MAX_CRITERIA_COUNT]:
         updates: dict[str, object] = {}
         if len(crit.display_label) > 120:
             updates["display_label"] = crit.display_label[:120]
         if crit.source_span is not None and len(crit.source_span) > 160:
-            updates["source_span"] = crit.source_span[:160]
+            updates.update(source_span=None, span_start=None, span_end=None)
         if crit.span_end is not None and crit.span_end > max_span_bound:
             updates["span_start"] = None
             updates["span_end"] = None
@@ -544,13 +782,17 @@ def assemble_search_intent_ast(
             )
 
     confidence_state: ConfidenceState = "review_required"
-    if has_conflict or is_ood:
+    if has_conflict or has_ambiguity or is_ood:
         confidence_state = "abstain"
     elif active_category is not None and active_category.showcase and not warnings:
         confidence_state = "high"
 
     intent = SearchIntentV2(
-        intent_type="unsupported" if is_ood else "ambiguous" if has_conflict else "product_search",
+        intent_type="unsupported"
+        if is_ood
+        else "ambiguous"
+        if has_conflict or has_ambiguity
+        else "product_search",
         raw_query=safe_raw_query,
         normalized_query=safe_norm_query,
         locale="tr-TR",
@@ -570,4 +812,5 @@ def assemble_search_intent_ast(
         warnings=tuple(dict.fromkeys(warnings)),
         has_conflict=has_conflict,
         is_ood=is_ood,
+        has_ambiguity=has_ambiguity,
     )

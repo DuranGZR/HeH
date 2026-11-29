@@ -2,7 +2,7 @@
 
 import re
 from datetime import datetime
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 from typing import Protocol
 from urllib.parse import quote, urlencode
 
@@ -16,6 +16,7 @@ from heh_api.domain.search_intent import (
     SearchIntentV2,
     normalize_display_query,
     normalize_turkish_text,
+    strip_conversational_fillers,
 )
 from heh_api.domain.verification import (
     ALLOWED_FACET_SEGMENT_PATTERN,
@@ -81,16 +82,19 @@ class TrendyolRouteStrategy(Protocol):
 
 def format_price_param(price: PriceValue) -> str:
     """Format monetary PriceValue into Trendyol's canonical `prc` integer range token."""
-    low_str = (
-        str(price.min_amount.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-        if price.min_amount is not None
-        else "0"
-    )
-    high_str = (
-        str(price.max_amount.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
-        if price.max_amount is not None
-        else "*"
-    )
+    if (
+        not price.min_inclusive
+        or not price.max_inclusive
+        or any(
+            amount is not None and amount != amount.to_integral_value()
+            for amount in (price.min_amount, price.max_amount)
+        )
+    ):
+        raise UnsafeUrlConstructionError(
+            "Kesin veya ondalıklı fiyat sınırının prc karşılığı doğrulanmadı."
+        )
+    low_str = str(price.min_amount.quantize(Decimal("1"))) if price.min_amount is not None else "0"
+    high_str = str(price.max_amount.quantize(Decimal("1"))) if price.max_amount is not None else "*"
     return f"{low_str}-{high_str}"
 
 
@@ -209,7 +213,8 @@ class CanonicalSearchQueryStrategy:
 
 
 _NEGATION_MARKER_GROUP = (
-    r"(?:olmas[ıi]n|olmayan|hari[çc](?:tir|t[ıi]r)?|d[ıi][şs][ıi]nda|istemiyorum|de[ğg]il(?:dir)?)"
+    r"(?:olmas[ıi]n|olmayan|hari[çc](?:tir|t[ıi]r)?|d[ıi][şs][ıi]nda(?:ki(?:ler)?)?|"
+    r"d[ıi][şs]lans[ıi]n|istemiyorum|istemem|istenmiyor|de[ğg]il(?:dir)?)"
 )
 _NEGATION_SUFFIX_RE = rf"(?:\s+(?:de|da))?(?:\s+{_NEGATION_MARKER_GROUP})?"
 
@@ -257,7 +262,7 @@ def _strip_unsupported_negations(intent: SearchIntentV2) -> str:
 
     # Remove dangling exclusion markers left behind after stripping excluded terms.
     stripped = re.sub(
-        r"(?<!\w)(?:ve\s+)?(?:olmas[ıi]n|olmayan|hari[çc](?:tir|t[ıi]r)?|d[ıi][şs][ıi]nda|istemiyorum)(?!\w)",
+        r"(?<!\w)(?:ve\s+)?(?:olmas[ıi]n|olmayan|hari[çc](?:tir|t[ıi]r)?|d[ıi][şs][ıi]nda|istemiyorum|istemem|istenmiyor)(?!\w)",
         " ",
         stripped,
     )
@@ -265,6 +270,28 @@ def _strip_unsupported_negations(intent: SearchIntentV2) -> str:
         stripped = re.sub(r"^\s*(?:ve|veya|ile|,)+\s*", " ", stripped)
         stripped = re.sub(r"\s*(?:ve|veya|ile|,)+\s*$", " ", stripped)
     return normalize_display_query(stripped)
+
+
+def _build_clean_source_query(
+    intent: SearchIntentV2,
+    applied_filters: list[LinkFilterItem],
+) -> str:
+    """Build clean `q=` text without NOT exclusions, applied price bounds, or spoken fillers."""
+    base = _strip_unsupported_negations(intent)
+    has_applied_price = any(item.field == "price" for item in applied_filters)
+    if has_applied_price:
+        for crit in intent.criteria:
+            if crit.field == "price" and crit.source_span:
+                norm_span = normalize_turkish_text(crit.source_span)
+                if norm_span:
+                    base = re.sub(
+                        rf"(?<!\w){re.escape(norm_span)}(?!\w)",
+                        " ",
+                        normalize_turkish_text(base),
+                    )
+                    base = normalize_display_query(base)
+    cleaned = strip_conversational_fillers(base)
+    return cleaned or normalize_display_query(base)
 
 
 class TrendyolURLBuilder:
@@ -366,6 +393,18 @@ class TrendyolURLBuilder:
             raw_category is not None and raw_category.category_status in _VERIFIED_MAPPING_STATUSES
         )
         category = raw_category if (not category_expired and category_verified) else None
+        ambiguous = intent.intent_type in {"ambiguous", "unsupported"} or len(active_categories) > 1
+        if ambiguous:
+            category = None
+        blocked_ids: set[str] = set()
+        for field in ("brand", "color", "size", "gender", "price"):
+            positives = [c for c in intent.criteria if c.field == field and c.operator != "not_in"]
+            if len(positives) > 1:
+                # Separate predicates mean AND; provider OR must be a single `in` predicate.
+                blocked_ids.update(c.id for c in positives)
+        for group in intent.logic_groups:
+            if group.operator == "any_of" and len(group.criterion_ids) > 1:
+                blocked_ids.update(group.criterion_ids)
 
         applied: list[LinkFilterItem] = []
         query_only: list[LinkFilterItem] = []
@@ -387,6 +426,31 @@ class TrendyolURLBuilder:
                         operator=criterion.operator,
                         status="UNSUPPORTED",
                         reason="Trendyol yan menü ve URL şemasında negatif dışlama desteği yok.",
+                    )
+                )
+                continue
+
+            if criterion.id in blocked_ids:
+                unsupported.append(
+                    LinkFilterItem(
+                        criterion_id=criterion.id,
+                        field=criterion.field,
+                        label=criterion.display_label,
+                        operator=criterion.operator,
+                        status="UNSUPPORTED",
+                        reason="Bu mantık grubu Trendyol filtresine anlamı korunarak çevrilemiyor.",
+                    )
+                )
+                continue
+            if ambiguous:
+                query_only.append(
+                    LinkFilterItem(
+                        criterion_id=criterion.id,
+                        field=criterion.field,
+                        label=criterion.display_label,
+                        operator=criterion.operator,
+                        status="QUERY_ONLY",
+                        reason="Belirsiz sorgu; kesin filtre yerine metinle arandı.",
                     )
                 )
                 continue
@@ -426,6 +490,54 @@ class TrendyolURLBuilder:
                 continue
 
             if criterion.field == "price" and isinstance(criterion.value, PriceValue):
+                proof = snapshot.price_range
+                if not criterion.required or criterion.modality != "must":
+                    query_only.append(
+                        LinkFilterItem(
+                            criterion_id=criterion.id,
+                            field="price",
+                            label=criterion.display_label,
+                            operator=criterion.operator,
+                            status="QUERY_ONLY",
+                            reason="Yaklaşık fiyat tercihi kesin fiyat filtresine dönüştürülmedi.",
+                        )
+                    )
+                    continue
+                try:
+                    price_param = format_price_param(criterion.value)
+                except UnsafeUrlConstructionError:
+                    unsupported.append(
+                        LinkFilterItem(
+                            criterion_id=criterion.id,
+                            field="price",
+                            label=criterion.display_label,
+                            operator=criterion.operator,
+                            status="UNSUPPORTED",
+                            reason=(
+                                "Hariç veya ondalıklı sınır aynen uygulanamıyor; "
+                                "fiyat filtresi eklenmedi."
+                            ),
+                        )
+                    )
+                    continue
+                if (
+                    proof is None
+                    or proof.status not in _VERIFIED_MAPPING_STATUSES
+                    or is_evidence_expired(proof.expires_at, now=now)
+                ):
+                    query_only.append(
+                        LinkFilterItem(
+                            criterion_id=criterion.id,
+                            field="price",
+                            label=criterion.display_label,
+                            operator=criterion.operator,
+                            status="UNKNOWN",
+                            reason=(
+                                "Fiyat parametresinin güncel doğrulama kanıtı yok; metinle arandı."
+                            ),
+                        )
+                    )
+                    continue
                 if price_value is not None:
                     query_only.append(
                         LinkFilterItem(
@@ -445,11 +557,11 @@ class TrendyolURLBuilder:
                         field="price",
                         label=criterion.display_label,
                         operator=criterion.operator,
-                        status="WEB_VERIFIED_PENDING_MOBILE",
+                        status=proof.status,
                         url_param="prc",
-                        url_value=format_price_param(price_value),
+                        url_value=price_param,
                         reason="Fiyat aralığı Trendyol prc parametresine bağlandı.",
-                        evidence_ref="evidence/W1/d02-url-observations.json",
+                        evidence_ref=proof.evidence_ref,
                     )
                 )
                 continue
@@ -620,7 +732,12 @@ class TrendyolURLBuilder:
         query_text_override: str | None = None
         if include_source_query:
             if rebuild_query_from_criteria:
-                query_tokens = [item.label for item in query_only if item.label.strip()]
+                by_id = {c.id: c for c in intent.criteria}
+                query_tokens = [
+                    str(by_id[item.criterion_id].value) if item.field == "unparsed" else item.label
+                    for item in query_only
+                    if item.label.strip()
+                ]
                 if not query_tokens and category is None:
                     query_tokens = [
                         c.display_label
@@ -628,9 +745,15 @@ class TrendyolURLBuilder:
                         if c.operator != "not_in" and c.field != "price" and c.display_label.strip()
                     ]
                 query_text_override = normalize_display_query(" ".join(query_tokens))
-            elif unsupported:
-                # Never forward excluded NOT phrases (including ASR/uppercase variants) into q=
-                query_text_override = _strip_unsupported_negations(intent)
+            elif (
+                any(c.operator == "not_in" for c in intent.criteria)
+                or any(item.field == "price" for item in applied)
+                or strip_conversational_fillers(intent.normalized_query)
+                != normalize_turkish_text(intent.normalized_query)
+            ):
+                # Strip excluded NOT phrases, already-applied prc= price spans, and spoken filler
+                # from fallback `q=` so Trendyol returns real products instead of 0-match sentences.
+                query_text_override = _build_clean_source_query(intent, applied)
 
             if (
                 query_text_override is not None

@@ -58,10 +58,22 @@ def resolve_search_intent(
     resolution = _URL_BUILDER.build_resolution(
         request.intent, snapshot, rebuild_query_from_criteria=True
     )
+    warnings = [
+        f"'{criterion.display_label}' negatif filtresi uygulanamaz."
+        for criterion in request.intent.criteria
+        if criterion.operator == "not_in"
+    ]
+    if any(c.field == "unparsed" for c in request.intent.criteria):
+        warnings.append("Cümlenin bir bölümü çözümlenemedi; arama metninde korunuyor. Kontrol et.")
+    if request.intent.intent_type == "ambiguous":
+        warnings.append("Sorgunun kapsamı belirsiz veya çelişkili; yeniden düzenleyip kontrol et.")
+    if any(c.field == "price" and c.modality == "should" for c in request.intent.criteria):
+        warnings.append("Yaklaşık fiyat tercihi kesin fiyat filtresine dönüştürülmedi.")
     return SearchResolveResponse(
         request_id=request_id,
         intent=request.intent,
         resolution=resolution,
+        warnings=tuple(warnings),
     )
 
 

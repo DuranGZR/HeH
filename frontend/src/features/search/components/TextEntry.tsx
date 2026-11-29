@@ -1,9 +1,21 @@
 import { useRef, useState, type ComponentRef } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  Animated,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type TextStyle,
+} from "react-native";
 
+import { HehIcon } from "@/components/HehIcon";
 import { useHehTheme } from "@/theme";
 
 import { EXAMPLE_SEARCH_PROMPTS, MAX_SEARCH_QUERY_LENGTH, validateSearchQuery } from "../types";
+import { EditorialHeadline, SpringPressable, WEB_CARD_BLUR, WEB_GLASS_BLUR } from "./SearchSurface";
 
 export interface TextEntryProps {
   readonly query: string;
@@ -19,10 +31,12 @@ export interface TextEntryProps {
 
 const CHAR_COUNTER_THRESHOLD = 420;
 
+const WEB_NO_OUTLINE: TextStyle | undefined =
+  Platform.OS === "web" ? ({ outlineStyle: "none" } as unknown as TextStyle) : undefined;
+
 /**
- * Monochrome natural-Turkish text entry experience (`D22` / `SCREEN-03`).
- * Provides starter prompts, keyboard focus/clear management, validation feedback,
- * and offline/error text preservation with one-tap focus or retry recovery.
+ * Minimal natural-Turkish text entry experience (`D22` / `SCREEN-03`).
+ * Keeps only the centered search box and submit action, with clean validation/offline recovery.
  */
 export function TextEntry({
   query,
@@ -33,14 +47,15 @@ export function TextEntry({
   autoFocus = false,
   onRetry,
   prompts = EXAMPLE_SEARCH_PROMPTS,
-  showPrompts = true,
+  showPrompts = false,
 }: TextEntryProps) {
-  const { palette, typography, spacing, radius, borderWidth, touchTarget, icons, hitSlop } =
+  const { palette, shadows, reducedMotion, typography, spacing, radius, touchTarget, hitSlop } =
     useHehTheme();
 
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [isFocused, setIsFocused] = useState(false);
   const [blankSubmitAttempted, setBlankSubmitAttempted] = useState(false);
+  const [shakeX] = useState(() => new Animated.Value(0));
 
   const validation = validateSearchQuery(query);
   const canSubmit = validation.valid && !isBusy;
@@ -80,6 +95,18 @@ export function TextEntry({
     focusInput();
   };
 
+  const triggerShake = (): void => {
+    if (reducedMotion) return;
+    const useNative = Platform.OS !== "web";
+    Animated.sequence([
+      Animated.timing(shakeX, { toValue: -6, duration: 48, useNativeDriver: useNative }),
+      Animated.timing(shakeX, { toValue: 6, duration: 48, useNativeDriver: useNative }),
+      Animated.timing(shakeX, { toValue: -4, duration: 42, useNativeDriver: useNative }),
+      Animated.timing(shakeX, { toValue: 3, duration: 42, useNativeDriver: useNative }),
+      Animated.timing(shakeX, { toValue: 0, duration: 40, useNativeDriver: useNative }),
+    ]).start();
+  };
+
   const handleSubmitAttempt = (): void => {
     if (isBusy) {
       return;
@@ -88,6 +115,7 @@ export function TextEntry({
       if (validation.reason === "empty") {
         setBlankSubmitAttempted(true);
       }
+      triggerShake();
       focusInput();
       return;
     }
@@ -96,72 +124,91 @@ export function TextEntry({
   };
 
   return (
-    <View style={[styles.wrapper, { gap: spacing.sm }]} testID="text-search-composer">
-      <View
-        style={[
-          styles.inputCard,
-          {
-            borderRadius: radius.lg,
-            borderWidth: isFocused ? borderWidth.focus : borderWidth.control,
-            borderColor: activeError || isFocused ? palette.borderFocus : palette.borderControl,
-            backgroundColor: palette.surfaceMuted,
-            paddingHorizontal: spacing.md,
-            paddingVertical: spacing.sm,
-          },
-        ]}
-        testID="text-search-input-card"
-      >
-        <TextInput
-          ref={inputRef}
-          accessibilityHint="Fiyat, renk, marka veya beden gibi ölçütleri Türkçe yaz"
-          accessibilityLabel="Arama metni"
-          autoCapitalize="none"
-          autoCorrect
-          autoFocus={autoFocus}
-          blurOnSubmit
-          maxLength={MAX_SEARCH_QUERY_LENGTH}
-          multiline
-          onBlur={() => setIsFocused(false)}
-          onChangeText={handleChangeText}
-          onFocus={() => setIsFocused(true)}
-          onSubmitEditing={handleSubmitAttempt}
-          placeholder="Örn. 3000 TL altı siyah M erkek mont"
-          placeholderTextColor={palette.textMuted}
-          returnKeyType="search"
-          submitBehavior="submit"
+    <View style={[styles.wrapper, { gap: 16 }]} testID="text-search-composer">
+      <EditorialHeadline
+        leading="Aradığını"
+        accent="yaz."
+        subtitle="Fiyat, renk, marka veya bedeni doğal Türkçe ile belirt."
+      />
+      <Animated.View style={{ transform: reducedMotion ? [] : [{ translateX: shakeX }] }}>
+        <View
           style={[
-            typography.body,
-            styles.inputField,
+            styles.inputCard,
+            isFocused ? shadows.elevated : shadows.card,
+            WEB_CARD_BLUR,
             {
-              color: palette.textPrimary,
+              borderRadius: radius.card,
+              borderWidth: isFocused ? 2 : 1,
+              borderColor: activeError || isFocused ? palette.borderFocus : palette.glassRim,
+              backgroundColor: isFocused ? palette.surfaceElevated : palette.glassSurface,
+              paddingHorizontal: 20,
+              paddingVertical: 18,
             },
           ]}
-          testID="text-search-input"
-          value={query}
-        />
-
-        {query.length > 0 ? (
-          <Pressable
-            accessibilityHint="Arama kutusundaki metni temizler ve odağı korur"
-            accessibilityLabel="Metni temizle"
-            accessibilityRole="button"
-            hitSlop={hitSlop}
-            onPress={handleClearPress}
+          testID="text-search-input-card"
+        >
+          <TextInput
+            ref={inputRef}
+            accessibilityHint="Fiyat, renk, marka veya beden gibi ölçütleri Türkçe yaz"
+            accessibilityLabel="Arama metni"
+            autoCapitalize="none"
+            autoCorrect
+            autoFocus={autoFocus}
+            blurOnSubmit
+            maxLength={MAX_SEARCH_QUERY_LENGTH}
+            multiline
+            onBlur={() => setIsFocused(false)}
+            onChangeText={handleChangeText}
+            onFocus={() => setIsFocused(true)}
+            onSubmitEditing={handleSubmitAttempt}
+            placeholder=""
+            placeholderTextColor={palette.textMuted}
+            returnKeyType="search"
+            submitBehavior="submit"
             style={[
-              styles.clearButton,
-              { minWidth: touchTarget.iosMinimum, minHeight: touchTarget.iosMinimum },
+              typography.body,
+              styles.inputField,
+              WEB_NO_OUTLINE,
+              {
+                color: palette.textPrimary,
+                borderWidth: 0,
+                fontSize: 16,
+                lineHeight: 23,
+              },
             ]}
-            testID="text-search-clear"
-          >
-            <Text
-              accessible={false}
-              style={[typography.bodyMedium, { color: palette.textSecondary }]}
+            testID="text-search-input"
+            value={query}
+          />
+
+          {query.length > 0 ? (
+            <Pressable
+              accessibilityHint="Arama kutusundaki metni temizler ve odağı korur"
+              accessibilityLabel="Metni temizle"
+              accessibilityRole="button"
+              hitSlop={hitSlop}
+              onPress={handleClearPress}
+              style={({ pressed }) => [
+                styles.clearButton,
+                {
+                  minWidth: touchTarget.iosMinimum,
+                  minHeight: touchTarget.iosMinimum,
+                  opacity: pressed ? 0.5 : 1,
+                },
+              ]}
+              testID="text-search-clear"
             >
-              {icons.specs.close.glyphFallback}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
+              <View
+                style={[
+                  styles.clearCircle,
+                  { backgroundColor: palette.surfaceMuted, borderColor: palette.hairlineRim },
+                ]}
+              >
+                <HehIcon name="close" size={14} color={palette.textSecondary} />
+              </View>
+            </Pressable>
+          ) : null}
+        </View>
+      </Animated.View>
 
       {shouldShowCounter ? (
         <View style={styles.counterRow}>
@@ -175,71 +222,27 @@ export function TextEntry({
         </View>
       ) : null}
 
-      {shouldShowPrompts ? (
-        <View style={[styles.promptsSection, { gap: spacing.xs }]} testID="text-search-prompts">
-          <Text
-            maxFontSizeMultiplier={typography.caption.maxFontSizeMultiplier}
-            style={[typography.caption, { color: palette.textSecondary }]}
-          >
-            Örnek aramalar (dokunarak doldur):
-          </Text>
-          <View style={[styles.promptsWrap, { gap: spacing.xs }]}>
-            {prompts.map((promptText, idx) => (
-              <Pressable
-                key={promptText}
-                accessibilityHint="Arama kutusunu bu örnekle doldurur"
-                accessibilityLabel={promptText}
-                accessibilityRole="button"
-                hitSlop={hitSlop}
-                onPress={() => handlePromptPress(promptText)}
-                style={({ pressed }) => [
-                  styles.promptChip,
-                  {
-                    minHeight: touchTarget.minimum,
-                    borderRadius: radius.pill,
-                    borderWidth: borderWidth.hairline,
-                    borderColor: palette.borderControl,
-                    backgroundColor: pressed ? palette.surfacePressed : palette.surfaceElevated,
-                    paddingHorizontal: spacing.sm,
-                    paddingVertical: spacing.xs,
-                  },
-                ]}
-                testID={`text-prompt-chip-${idx}`}
-              >
-                <Text
-                  maxFontSizeMultiplier={typography.chip.maxFontSizeMultiplier}
-                  style={[typography.chip, { color: palette.textPrimary }]}
-                >
-                  {promptText}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-      ) : null}
-
       {activeError ? (
         <View
           accessibilityLiveRegion="polite"
           style={[
             styles.errorContainer,
+            shadows.glass,
+            WEB_GLASS_BLUR,
             {
-              borderRadius: radius.sm,
-              borderWidth: borderWidth.hairline,
-              borderStyle: "dashed",
-              borderColor: palette.borderControl,
-              backgroundColor: palette.background,
-              paddingHorizontal: spacing.sm,
-              paddingVertical: spacing.xs,
-              gap: spacing.xs,
+              borderRadius: 20,
+              borderWidth: 1,
+              borderColor: palette.glassRim,
+              backgroundColor: palette.glassSurface,
+              paddingHorizontal: 14,
+              paddingVertical: 12,
+              gap: 10,
             },
           ]}
           testID="text-search-error"
         >
           <View style={[styles.errorBannerRow, { gap: spacing.xs }]}>
-            <Text accessible={false} style={[typography.caption, { color: palette.iconSecondary }]}>
-              {icons.specs.alert.glyphFallback}
-            </Text>
+            <HehIcon name="info" size={16} color={palette.iconSecondary} />
             <Text
               maxFontSizeMultiplier={typography.caption.maxFontSizeMultiplier}
               style={[typography.caption, { color: palette.textSecondary, flex: 1 }]}
@@ -260,11 +263,11 @@ export function TextEntry({
                 styles.recoveryButton,
                 {
                   minHeight: touchTarget.iosMinimum,
-                  borderRadius: radius.sm,
-                  borderWidth: borderWidth.hairline,
-                  borderColor: palette.borderControl,
-                  paddingHorizontal: spacing.sm,
-                  backgroundColor: pressed ? palette.surfacePressed : palette.surfaceMuted,
+                  borderRadius: radius.pill,
+                  borderWidth: 1,
+                  borderColor: palette.hairlineRim,
+                  paddingHorizontal: spacing.md,
+                  backgroundColor: pressed ? palette.surfacePressed : palette.surfaceElevated,
                 },
               ]}
               testID="text-search-focus-edit"
@@ -287,18 +290,18 @@ export function TextEntry({
                   styles.recoveryButton,
                   {
                     minHeight: touchTarget.iosMinimum,
-                    borderRadius: radius.sm,
-                    borderWidth: borderWidth.hairline,
-                    borderColor: palette.ctaBackground,
-                    paddingHorizontal: spacing.sm,
-                    backgroundColor: pressed ? palette.ctaPressed : palette.ctaBackground,
+                    borderRadius: radius.pill,
+                    borderWidth: 1,
+                    borderColor: palette.hairlineRim,
+                    paddingHorizontal: spacing.md,
+                    backgroundColor: pressed ? palette.surfacePressed : palette.surfaceElevated,
                   },
                 ]}
                 testID="text-search-retry"
               >
                 <Text
                   maxFontSizeMultiplier={typography.caption.maxFontSizeMultiplier}
-                  style={[typography.chip, { color: palette.ctaText }]}
+                  style={[typography.chip, { color: palette.textPrimary }]}
                 >
                   Tekrar Dene
                 </Text>
@@ -308,26 +311,26 @@ export function TextEntry({
         </View>
       ) : null}
 
-      <Pressable
+      <SpringPressable
         accessibilityHint="Yazdığın ölçütleri inceleme ve bağlantı oluşturma adımına taşır"
-        accessibilityLabel={isBusy ? "Hazırlanıyor..." : "Kriterleri Göster"}
+        accessibilityLabel={isBusy ? "Hazırlanıyor..." : "Ara"}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canSubmit, busy: isBusy }}
         disabled={!canSubmit}
         hitSlop={hitSlop}
         onPress={handleSubmitAttempt}
-        style={({ pressed }) => [
+        pressScale={0.965}
+        pressOpacity={0.9}
+        style={[
           styles.submitButton,
+          canSubmit ? shadows.pillAction : undefined,
           {
             minHeight: touchTarget.minimum,
-            borderRadius: radius.md,
-            paddingHorizontal: spacing.lg,
+            height: 54,
+            borderRadius: radius.pill,
+            paddingHorizontal: spacing.xl,
             gap: spacing.xs,
-            backgroundColor: !canSubmit
-              ? palette.ctaDisabledBackground
-              : pressed
-                ? palette.ctaPressed
-                : palette.ctaBackground,
+            backgroundColor: !canSubmit ? palette.ctaDisabledBackground : palette.ctaBackground,
           },
         ]}
         testID="text-search-submit"
@@ -337,12 +340,66 @@ export function TextEntry({
           maxFontSizeMultiplier={typography.button.maxFontSizeMultiplier}
           style={[
             typography.button,
-            { color: canSubmit ? palette.ctaText : palette.ctaDisabledText },
+            {
+              fontSize: 15,
+              fontWeight: "600",
+              letterSpacing: -0.2,
+              color: canSubmit ? palette.ctaText : palette.ctaDisabledText,
+            },
           ]}
         >
-          {isBusy ? "Hazırlanıyor..." : "Kriterleri Göster"}
+          {isBusy ? "Hazırlanıyor..." : "Ara"}
         </Text>
-      </Pressable>
+        {!isBusy ? (
+          <HehIcon
+            name="arrowRight"
+            size={18}
+            color={canSubmit ? palette.ctaText : palette.ctaDisabledText}
+            strokeWidth={1.7}
+          />
+        ) : null}
+      </SpringPressable>
+
+      {shouldShowPrompts ? (
+        <View style={[styles.promptsSection, { gap: 10 }]} testID="text-search-prompts">
+          <View style={[styles.promptsWrap, { gap: spacing.xs }]}>
+            {prompts.map((promptText, idx) => (
+              <SpringPressable
+                key={promptText}
+                accessibilityHint="Arama kutusunu bu örnekle doldurur"
+                accessibilityLabel={promptText}
+                accessibilityRole="button"
+                hitSlop={hitSlop}
+                onPress={() => handlePromptPress(promptText)}
+                pressScale={0.95}
+                pressOpacity={0.86}
+                style={[
+                  styles.promptChip,
+                  shadows.glass,
+                  WEB_GLASS_BLUR,
+                  {
+                    minHeight: touchTarget.minimum,
+                    borderRadius: radius.pill,
+                    borderWidth: 1,
+                    borderColor: palette.glassRim,
+                    backgroundColor: palette.glassPill,
+                    paddingHorizontal: 14,
+                    paddingVertical: 10,
+                  },
+                ]}
+                testID={`text-prompt-chip-${idx}`}
+              >
+                <Text
+                  maxFontSizeMultiplier={typography.chip.maxFontSizeMultiplier}
+                  style={[typography.caption, { color: palette.textPrimary, fontWeight: "500" }]}
+                >
+                  {promptText}
+                </Text>
+              </SpringPressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -358,11 +415,20 @@ const styles = StyleSheet.create({
   },
   inputField: {
     flex: 1,
-    minHeight: 72,
+    minWidth: 0,
+    minHeight: 78,
     maxHeight: 144,
     textAlignVertical: "top",
   },
   clearButton: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  clearCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -371,6 +437,7 @@ const styles = StyleSheet.create({
   },
   promptsSection: {
     width: "100%",
+    marginTop: 6,
   },
   promptsWrap: {
     flexDirection: "row",

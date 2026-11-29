@@ -9,9 +9,15 @@ import {
   Text,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  PreparingSearch,
+  SearchHeader,
+  SearchSurface,
+  visuallyHidden,
+} from "@/features/search/components/SearchSurface";
 
 import {
+  MoreMenuModal,
   CriteriaReviewPanel,
   TextSearchComposer,
   VoiceEntry,
@@ -19,6 +25,7 @@ import {
   useSearchFlow,
 } from "@/features/search";
 import { normalizeSearchModeParam } from "@/services/widgets/deepLink";
+import { useLocalStore } from "@/services/storage";
 import { useHehTheme } from "@/theme";
 
 /**
@@ -27,9 +34,16 @@ import { useHehTheme } from "@/theme";
  */
 export default function SearchEntryScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ mode?: string | string[]; q?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    mode?: string | string[];
+    q?: string | string[];
+    replayId?: string | string[];
+  }>();
   const mode = normalizeSearchModeParam(params.mode);
   const initialQuery = Array.isArray(params.q) ? (params.q[0] ?? "") : (params.q ?? "");
+  const replayId = Array.isArray(params.replayId)
+    ? (params.replayId[0] ?? "")
+    : (params.replayId ?? "");
 
   const [prevInitialQuery, setPrevInitialQuery] = useState<string>(initialQuery);
   const [queryText, setQueryText] = useState<string>(initialQuery);
@@ -37,11 +51,15 @@ export default function SearchEntryScreen() {
     setPrevInitialQuery(initialQuery);
     setQueryText(initialQuery);
   }
-  const { palette, typography, spacing, radius, borderWidth, touchTarget, layout, icons, hitSlop } =
-    useHehTheme();
+  const { palette, reducedMotion } = useHehTheme();
+  const { isReady, settings, storageError, recordSearch, getHistoryById } = useLocalStore();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [editingQuery, setEditingQuery] = useState(false);
+  const [exiting, setExiting] = useState(false);
 
   const {
     phase,
+    intent,
     resolution,
     chips,
     criteriaGroups,
@@ -50,8 +68,11 @@ export default function SearchEntryScreen() {
     warnings,
     errorMessage,
     externalOpenError,
+    lastRequestId,
+    activeSessionId,
     canRestore,
     runParse,
+    replaySavedIntent,
     removeCriterion,
     removeOrOption,
     updatePriceRange,
@@ -63,8 +84,34 @@ export default function SearchEntryScreen() {
 
   const prevRouteKeyRef = useRef<string | null>(null);
   const lastVoiceTranscriptRef = useRef<string | null>(null);
+  const lastSavedFingerprintRef = useRef<string | null>(null);
 
   useEffect(() => {
+    if (replayId) {
+      if (!isReady) return;
+      const routeKey = `replay:${replayId}`;
+      if (prevRouteKeyRef.current === routeKey) {
+        return;
+      }
+      prevRouteKeyRef.current = routeKey;
+      let cancelled = false;
+      void getHistoryById(replayId).then((entry) => {
+        if (cancelled) return;
+        if (!entry) {
+          reset();
+          return;
+        }
+        setQueryText(entry.rawQuery);
+        setEditingQuery(false);
+        const replayFingerprint = `${entry.id}:${entry.rawQuery}:${entry.summaryText}:${(entry.intent.criteria ?? []).length}`;
+        lastSavedFingerprintRef.current = replayFingerprint;
+        void replaySavedIntent(entry);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
     const routeKey = `${mode}:${initialQuery}`;
     const prevRouteKey = prevRouteKeyRef.current;
     if (prevRouteKey === routeKey) {
@@ -84,9 +131,56 @@ export default function SearchEntryScreen() {
     if (prevRouteKey !== null && !initialQuery.trim()) {
       reset();
     }
-  }, [clearError, initialQuery, mode, reset, runParse]);
+  }, [
+    clearError,
+    getHistoryById,
+    initialQuery,
+    isReady,
+    mode,
+    replayId,
+    replaySavedIntent,
+    reset,
+    runParse,
+  ]);
 
-  const modeIcon = mode === "voice" ? icons.specs.mic : icons.specs.keyboard;
+  useEffect(() => {
+    if (
+      !isReady ||
+      !settings.historyEnabled ||
+      phase !== "reviewing" ||
+      !intent ||
+      !resolution ||
+      !summaryText ||
+      !activeSessionId
+    ) {
+      return;
+    }
+    const fingerprint = `${activeSessionId}:${lastRequestId ?? ""}:${resolution.mapping_version}:${(intent.criteria ?? []).length}:${resolution.url}`;
+    if (lastSavedFingerprintRef.current === fingerprint) {
+      return;
+    }
+    lastSavedFingerprintRef.current = fingerprint;
+    void recordSearch({
+      id: activeSessionId,
+      rawQuery: intent.raw_query,
+      inputSource: intent.input_source === "voice" ? "voice" : "text",
+      intent,
+      summaryText,
+      appliedCount: (resolution.applied_filters ?? []).length,
+      mappingVersion: resolution.mapping_version,
+    });
+  }, [
+    activeSessionId,
+    intent,
+    isReady,
+    lastRequestId,
+    phase,
+    recordSearch,
+    resolution,
+    settings.historyEnabled,
+    summaryText,
+  ]);
+
   const isBusy = phase === "parsing" || phase === "resolving" || phase === "opening_external";
 
   const handleChangeQueryText = (nextText: string): void => {
@@ -96,198 +190,161 @@ export default function SearchEntryScreen() {
     }
   };
 
+  const finishGoHome = (): void => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  };
+
+  const goHome = (): void => {
+    if (reducedMotion || Platform.OS !== "web") {
+      finishGoHome();
+      return;
+    }
+    if (!exiting) {
+      setExiting(true);
+    }
+  };
+
   return (
-    <SafeAreaView
-      edges={["top", "right", "bottom", "left"]}
-      style={[styles.screen, { backgroundColor: palette.background }]}
-      testID="search-entry-screen"
-    >
+    <SearchSurface testID="search-entry-screen" exiting={exiting} onExitComplete={finishGoHome}>
+      <SearchHeader onMore={() => setMenuOpen(true)} onBack={goHome} />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.screen}
       >
         <ScrollView
-          contentContainerStyle={[
-            styles.frame,
-            {
-              maxWidth: layout.maxContentWidth,
-              paddingHorizontal: layout.horizontalPadding,
-              paddingVertical: layout.verticalPadding,
-              gap: layout.sectionGap,
-            },
-          ]}
-          keyboardDismissMode="interactive"
+          contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <Text
-            accessibilityRole="header"
-            maxFontSizeMultiplier={typography.wordmarkCompact.maxFontSizeMultiplier}
-            style={[typography.wordmarkCompact, { color: palette.textPrimary }]}
-          >
-            heh.
-          </Text>
-
-          <View
-            style={[
-              styles.modeBadge,
-              {
-                alignSelf: "flex-start",
-                borderRadius: radius.pill,
-                borderWidth: borderWidth.hairline,
-                borderColor: palette.borderControl,
-                backgroundColor: palette.surfaceMuted,
-                paddingHorizontal: spacing.sm,
-                paddingVertical: spacing.xxs,
-                gap: spacing.xs,
-              },
-            ]}
-          >
-            <Text accessible={false} style={[typography.caption, { color: palette.iconPrimary }]}>
-              {modeIcon.glyphFallback}
-            </Text>
+          {storageError ? (
             <Text
-              maxFontSizeMultiplier={typography.badge.maxFontSizeMultiplier}
-              style={[typography.badge, { color: palette.textPrimary }]}
+              accessibilityLiveRegion="polite"
+              testID="search-storage-error"
+              style={{ color: palette.textSecondary, paddingVertical: 8 }}
             >
-              {mode === "voice" ? "Sesli Giriş" : "Yazılı Giriş"}
+              {storageError}
             </Text>
+          ) : null}
+          <View pointerEvents="none" style={visuallyHidden}>
+            <Text>Mikrofon yalnızca açık iznin ve dokunuşunla başlatılır.</Text>
           </View>
-
-          <Text
-            maxFontSizeMultiplier={typography.heroTitle.maxFontSizeMultiplier}
-            style={[typography.heroTitle, { color: palette.textPrimary }]}
-          >
-            {mode === "voice" ? "Sesli Arama Hazır" : "Yazarak Arama"}
-          </Text>
-
-          <Text
-            maxFontSizeMultiplier={typography.body.maxFontSizeMultiplier}
-            style={[typography.body, { color: palette.textSecondary }]}
-          >
-            {mode === "voice"
-              ? "Mikrofon yalnızca açık iznin ve dokunuşunla başlatılır."
-              : "Aradığın ürünü doğal Türkçe ile yazabilirsin."}
-          </Text>
-
           {mode === "voice" ? (
-            <VoiceEntry
-              isParsing={phase === "parsing"}
-              onSwitchToText={(prefill) => {
-                lastVoiceTranscriptRef.current = prefill ?? null;
-                router.replace({
-                  pathname: "/search",
-                  params: prefill ? { mode: "text", q: prefill } : { mode: "text" },
-                });
-              }}
-              onTranscriptReady={(spokenText) => {
-                lastVoiceTranscriptRef.current = spokenText;
-                setQueryText(spokenText);
-                void runParse(spokenText, "voice");
-              }}
-              onVoiceActivityStart={clearError}
-              parseErrorMessage={phase === "error" ? errorMessage : null}
-            />
-          ) : (
-            <TextSearchComposer
-              autoFocus={!initialQuery.trim()}
-              errorMessage={phase === "error" ? errorMessage : null}
-              isBusy={isBusy}
-              onChangeQuery={handleChangeQueryText}
-              onRetry={() => {
-                void runParse(queryText, "text");
-              }}
-              onSubmit={() => {
-                void runParse(queryText, "text");
-              }}
-              query={queryText}
-            />
-          )}
-
-          {resolution && summaryText ? (
+            <View
+              style={[
+                styles.voice,
+                ((resolution && !editingQuery) || phase === "parsing") && { display: "none" },
+              ]}
+            >
+              <VoiceEntry
+                isParsing={phase === "parsing"}
+                onSwitchToText={(prefill) => {
+                  lastVoiceTranscriptRef.current = prefill ?? null;
+                  router.replace({
+                    pathname: "/search",
+                    params: prefill ? { mode: "text", q: prefill } : { mode: "text" },
+                  });
+                }}
+                onTranscriptReady={(spokenText) => {
+                  setEditingQuery(false);
+                  lastVoiceTranscriptRef.current = spokenText;
+                  setQueryText(spokenText);
+                  void runParse(spokenText, "voice");
+                }}
+                onVoiceActivityStart={clearError}
+                parseErrorMessage={phase === "error" ? errorMessage : null}
+              />
+            </View>
+          ) : (!resolution || editingQuery || phase === "error") && phase !== "parsing" ? (
+            <View style={styles.textEntry}>
+              <TextSearchComposer
+                errorMessage={phase === "error" ? errorMessage : null}
+                isBusy={isBusy}
+                onChangeQuery={handleChangeQueryText}
+                onRetry={() => {
+                  void runParse(queryText, "text");
+                }}
+                onSubmit={() => {
+                  setEditingQuery(false);
+                  void runParse(queryText, "text");
+                }}
+                query={queryText}
+              />
+            </View>
+          ) : null}
+          {phase === "parsing" ? (
+            <PreparingSearch />
+          ) : resolution && summaryText && !editingQuery && phase !== "error" ? (
             <CriteriaReviewPanel
               canRestore={canRestore}
               chips={chips}
+              groups={criteriaGroups}
               ctaLabel={ctaLabel}
               externalOpenError={externalOpenError}
-              groups={criteriaGroups}
               isBusy={isBusy}
               isOpeningExternal={phase === "opening_external"}
+              onEditQuery={() => setEditingQuery(true)}
               onPressOpenExternal={() => {
                 void openExternalResult();
               }}
-              onRemoveCriterion={(criterionId) => {
-                void removeCriterion(criterionId);
+              onRemoveCriterion={(id) => {
+                void removeCriterion(id);
               }}
-              onRemoveOrOption={(criterionId, optionKey) => {
-                void removeOrOption(criterionId, optionKey);
+              onRemoveOrOption={(id, option) => {
+                void removeOrOption(id, option);
               }}
               onRestoreLast={() => {
                 void restoreLastRemoved();
               }}
-              onUpdatePriceRange={(criterionId, minAmt, maxAmt) => {
-                void updatePriceRange(criterionId, minAmt, maxAmt);
+              onUpdatePriceRange={(id, min, max) => {
+                void updatePriceRange(id, min, max);
               }}
+              rawQuery={intent?.raw_query}
               resolveError={phase === "reviewing" ? errorMessage : null}
               resolution={resolution}
               summaryText={summaryText}
               warnings={warnings}
             />
           ) : null}
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Ana ekrana dön"
-            hitSlop={hitSlop}
-            onPress={() => {
-              if (router.canGoBack()) {
-                router.back();
-              } else {
-                router.replace("/");
-              }
-            }}
-            style={({ pressed }) => [
-              styles.button,
-              {
-                marginTop: spacing.sm,
-                minHeight: touchTarget.minimum,
-                borderRadius: radius.md,
-                borderWidth: borderWidth.hairline,
-                borderColor: palette.borderControl,
-                paddingVertical: spacing.sm,
-                paddingHorizontal: spacing.lg,
-                backgroundColor: pressed ? palette.surfacePressed : palette.surfaceMuted,
-              },
-            ]}
-          >
-            <Text
-              maxFontSizeMultiplier={typography.button.maxFontSizeMultiplier}
-              style={[typography.button, { color: palette.textPrimary }]}
-            >
-              Ana Ekrana Dön
-            </Text>
-          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+      {resolution && !editingQuery ? (
+        <Pressable
+          testID="edit-search-query"
+          accessibilityRole="button"
+          accessibilityLabel="Aramanı düzenle"
+          onPress={() => setEditingQuery(true)}
+          style={styles.backLink}
+        >
+          <Text style={{ color: palette.textSecondary, fontSize: 12 }}>Aramanı düzenle</Text>
+        </Pressable>
+      ) : null}
+      <MoreMenuModal
+        visible={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        onReplayHistoryItem={(entry) => {
+          setMenuOpen(false);
+          setEditingQuery(false);
+          setQueryText(entry.rawQuery);
+          prevRouteKeyRef.current = `replay:${entry.id}`;
+          void replaySavedIntent(entry);
+        }}
+      />
+    </SearchSurface>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
-  frame: {
-    flexGrow: 1,
-    width: "100%",
+  screen: { flex: 1 },
+  content: { flexGrow: 1, paddingBottom: 12 },
+  voice: { flex: 1, justifyContent: "center" },
+  textEntry: { flex: 1, justifyContent: "center", paddingVertical: 24 },
+  backLink: {
     alignSelf: "center",
-    justifyContent: "center",
-  },
-  modeBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  button: {
-    alignItems: "center",
+    paddingHorizontal: 18,
+    paddingTop: 10,
+    paddingBottom: 4,
+    minHeight: 40,
     justifyContent: "center",
   },
 });

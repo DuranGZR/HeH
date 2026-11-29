@@ -10,7 +10,7 @@ describe("HomeScreen", () => {
     jest.restoreAllMocks();
   });
 
-  it("renders the heh. wordmark and tagline in light theme baseline", async () => {
+  it("renders the heh. brand and accessible tagline in light theme baseline", async () => {
     await render(
       <HehThemeProvider initialMode="light" initialReduceMotion={false}>
         <HomeScreen />
@@ -21,13 +21,17 @@ describe("HomeScreen", () => {
     expect(StyleSheet.flatten(container.props.style).backgroundColor).toBe(
       LIGHT_PALETTE.background,
     );
-    expect(screen.getByText("heh.")).toBeTruthy();
+    const voiceButton = screen.getByTestId("home-voice-button");
+    expect(StyleSheet.flatten(voiceButton.props.style).backgroundColor).toBe(
+      LIGHT_PALETTE.micSurface,
+    );
+    expect(screen.getByLabelText("heh.")).toBeTruthy();
     expect(screen.getByText("Söyle, aradığını hemen bul.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Sesli ara" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Yazarak ara" })).toBeTruthy();
   });
 
-  it("renders monochrome dark tokens with accessible CTA sizing", async () => {
+  it("renders Thunder Navy dark tokens with accessible CTA sizing", async () => {
     await render(
       <HehThemeProvider initialMode="dark" initialReduceMotion>
         <HomeScreen />
@@ -39,7 +43,7 @@ describe("HomeScreen", () => {
 
     const voiceButton = screen.getByTestId("home-voice-button");
     const voiceStyle = StyleSheet.flatten(voiceButton.props.style);
-    expect(voiceStyle.backgroundColor).toBe(DARK_PALETTE.ctaBackground);
+    expect(voiceStyle.backgroundColor).toBe(DARK_PALETTE.micSurface);
     expect(voiceStyle.minHeight).toBe(48);
   });
 

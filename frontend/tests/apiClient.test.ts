@@ -1,6 +1,46 @@
 import { HehApiClient, HehApiError, type FetchLike } from "../src/api";
 
 describe("HehApiClient (D08 / D10 Contract Parity)", () => {
+  it("times out a stalled response body after headers arrive", async () => {
+    jest.useFakeTimers();
+    try {
+      let requestSignal: AbortSignal | null | undefined;
+      const client = new HehApiClient({
+        timeoutMs: 50,
+        fetchImpl: async (_url, init) => {
+          requestSignal = init?.signal;
+          const response = new Response("{}", { status: 200 });
+          jest
+            .spyOn(response, "json")
+            .mockImplementation(() => new Promise<never>(() => undefined));
+          return response;
+        },
+      });
+      const pending = client.parseSearch({ text: "laptop" });
+      const assertion = expect(pending).rejects.toMatchObject({ code: "REQUEST_TIMEOUT" });
+      await jest.advanceTimersByTimeAsync(51);
+      await assertion;
+      expect(requestSignal?.aborted).toBe(true);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("cancels body consumption when the caller aborts after headers", async () => {
+    const controller = new AbortController();
+    const client = new HehApiClient({
+      fetchImpl: async () => {
+        const response = new Response("{}", { status: 200 });
+        jest.spyOn(response, "json").mockImplementation(() => new Promise<never>(() => undefined));
+        return response;
+      },
+    });
+    const pending = client.parseSearch({ text: "laptop" }, controller.signal);
+    await Promise.resolve();
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  });
+
   it("sends 1-RTT /search/parse and edit-only /search/resolve cleanly", async () => {
     const mockFetch = jest.fn<ReturnType<FetchLike>, Parameters<FetchLike>>().mockResolvedValueOnce(
       new Response(

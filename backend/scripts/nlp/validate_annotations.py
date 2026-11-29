@@ -21,6 +21,7 @@ from heh_api.domain.search_intent import (
     normalize_turkish_text,
 )
 from heh_api.domain.taxonomy import (
+    ONTOLOGY_SCHEMA_VERSION,
     IntentType,
     ModalityKind,
     OntologyCatalogV1,
@@ -92,6 +93,8 @@ class AnnotationSpanV1(BaseModel):
     relation_group: str | None = Field(default=None, max_length=64)
     unit: str | None = Field(default=None, max_length=32)
     confidence_note: str | None = Field(default=None, max_length=160)
+    min_inclusive: bool | None = None
+    max_inclusive: bool | None = None
 
     @model_validator(mode="after")
     def _validate_span_bounds(self) -> AnnotationSpanV1:
@@ -173,7 +176,7 @@ class AnnotationValidationReport:
         """Serialize manifest statistics cleanly for D34/D35 freeze artifacts."""
         return {
             "manifest_version": "1.0.0",
-            "ontology_version": "1.0.0",
+            "ontology_version": ONTOLOGY_SCHEMA_VERSION,
             "valid": self.valid,
             "total_records": self.total_records,
             "showcase_count": self.showcase_count,
