@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="560" viewBox="0 0 1440 560" role="img" aria-labelledby="title desc">
+  <title id="title">HeH — Turkish NLP, from meaning to search</title>
+  <desc id="desc">A cream and navy HeH cover. A Turkish product request becomes category, color, price, and exclusion criteria.</desc>
+  <rect width="1440" height="560" rx="28" fill="#1A2238"/>
+  <path d="M990 0h450v560H850z" fill="#222D46"/>
+  <g fill="#ECDFC6" font-family="Arial, Helvetica, sans-serif">
+    <text x="76" y="135" font-size="86" font-weight="700" letter-spacing="-5">HeH</text>
+    <text x="78" y="207" font-size="23" fill="#C5BBA8">Turkish natural language processing</text>
+    <text x="76" y="304" font-size="49" font-weight="700">Describe it.</text>
+    <text x="76" y="367" font-size="49" font-weight="700">Keep the meaning.</text>
+    <text x="78" y="447" font-size="20" fill="#C5BBA8">Rules · Model training · Bounded ONNX serving</text>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="880" y="111" width="478" height="104" rx="20" fill="#ECDFC6"/>
+    <text x="905" y="154" font-size="23" fill="#1A2238" font-weight="700">“3000 TL altında siyah mont,</text>
+    <text x="905" y="188" font-size="23" fill="#1A2238" font-weight="700">deri olmasın”</text>
+    <path d="M1119 232v37m-8-10 8 10 8-10" fill="none" stroke="#ECDFC6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="880" y="289" width="225" height="62" rx="14" fill="#313E57"/>
+    <rect x="1121" y="289" width="237" height="62" rx="14" fill="#313E57"/>
+    <rect x="880" y="367" width="225" height="62" rx="14" fill="#313E57"/>
+    <rect x="1121" y="367" width="237" height="62" rx="14" fill="none" stroke="#C5BBA8" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <g fill="#ECDFC6" font-size="22">
+      <text x="903" y="328">category: mont</text>
+      <text x="1144" y="328">color: siyah</text>
+      <text x="903" y="406">price &lt; 3000 TL</text>
+      <text x="1144" y="406">NOT: deri</text>
+    </g>
+    <text x="880" y="477" font-size="18" fill="#C5BBA8">Understanding a condition ≠ enforcing a filter</text>
+  </g>
+</svg>
