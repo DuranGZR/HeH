@@ -8,7 +8,7 @@ dependencies = ["scikit-learn>=1.7,<2"]
 [project.optional-dependencies]
 tokenizer = ["transformers==5.24.1"]
 training = ["transformers==5.24.1", "torch==2.8.0", "psutil>=7,<8", "pyyaml>=6,<7"]
-export = ["onnx==1.22.0", "onnxruntime==1.23.2", "onnxconverter-common==1.16.0"]
+export = ["onnx==1.23.2", "onnxruntime==1.23.2", "onnxconverter-common==1.16.0"]
 
 [[tool.uv.index]]
 name = "pytorch-cuda"
