@@ -61,3 +61,9 @@ Gecikme ölçümü Windows amd64 CPU ve yerel TCP/INFO log koşuludur; WAN/TLS v
 production kapasite/uzun süreli yük kanıtı değildir. Model kartındaki dağıtım
 lisans/notice doğrulaması, canlı deploy/rollback ve harici alarm kabulü açık kalır.
 Commit/PR/CI takip sonucu bu yerel ölçümü bağımsız kalite veya release onayına çevirmez.
+
+Hafta sonu push/CI takibi: [PR #27](https://github.com/DuranGZR/HeH/pull/27).
+İlk Linux typecheck koşumunda Windows-only subprocess sabitinin statik erişimi
+reddedildi; platformda yoksa 0 kullanan erişimle düzeltildi. Linux ve Windows
+Mypy kontrolleri birlikte çalıştırılır. Güncel uzak check sonuçları PR kaydındadır;
+bu dosyadaki/JSON'lardaki yerel NOT_RUN alanları ilk yerel koşumun tarihsel durumudur.

@@ -69,14 +69,14 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
   kural grafiği PASS. Linux Docker'da ağsız, read-only, UID 10001 gerçek model çalıştı;
   PyTorch/Transformers yok. API hâlâ M0; model modları yalnız inceleme harness'inde.
   D52 provenance/API bağlantısı ve D53 yerel timeout/shadow kabulü aşağıda.
-  Kanıt: docs/quality/w11-d51-serving.md. D51 değişiklikleri henüz push/uzak CI görmedi.
+  Yerel kanıt: docs/quality/w11-d51-serving.md. W11 push/CI takibi D55 notundadır.
 - W11 / D52: ortak analyze sonucu ve API dependency üzerinden parser_version /
   nullable onnx_model_version entegrasyonu; criterion provenance ve normalized_query
   span kontratı, edit-only resolve uyumu yerel PASS. 14 yeni backend ve 2 frontend
   testi; gerçek modelle HTTP harness'inde 625/625 M0 intent'i ve model sürümü aynı,
   2.763 rule provenance ve 1.803 kaynak span doğrulandı. Varsayılan API M0 kalır;
   başarılı model çalışması yoksa model sürümü null, ML adayı aktif filtre olmaz.
-  Kanıt: docs/quality/w11-d52-provenance.md. D51–D52 henüz push/uzak CI görmedi.
+  Yerel kanıt: docs/quality/w11-d52-provenance.md. W11 push/CI takibi D55 notundadır.
 - W11 / D53: ayrı/prewarmed ONNX worker, sabit 120ms deadline, busy istekleri
   kuyruklamadan M0 fallback, timeout'ta process kill ve canlı kill switch yerel PASS.
   Sorgu/span/score içermeyen aggregate log, aynı timeout yanıtında rules/null ve
@@ -84,7 +84,7 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
   yerel TCP HTTP p95 29,18ms, 8 istemci/64 burst p95 55,31ms; ikisi de <=350ms.
   Varsayılan rules; shadow opt-in ve mutlak/read-only bundle gerektirir. Hybrid
   promotion kapalı; bu ölçüm canlı WAN/TLS/Linux yük veya bağımsız kalite kabulü değildir.
-  Kanıt: docs/quality/nlp-shadow.md ve w11-d53-shadow.json. D51–D53 uzak CI görmedi.
+  Yerel kanıt: docs/quality/nlp-shadow.md ve w11-d53-shadow.json; uzak takip D55 notunda.
 - W11 / D54: sabit etiket/bucket'lı thread-safe aggregate sayaçlar, startup hata
   gözlemi, 64 observation/60s sonraki ilk observation ve shutdown JSON emit'i PASS.
   Model/veri kartları, monitoring ve M0 rollback runbook tamam. 14 yeni test;
@@ -92,14 +92,16 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
   training framework import etmez. INFO loglu yerel HTTP replay 625/625 M0 eşliği,
   p95 29,57ms; 8 istemci/64 burst p95 51,56ms, sayaç eşliği ve cleanup PASS.
   Kanıt: docs/quality/w11-d54-observability.md. Canlı deploy/rollback, harici alarm
-  altyapısı ve bağımsız kabul yapılmadı; D51–D54 henüz push/uzak CI görmedi.
+  altyapısı ve bağımsız kabul yapılmadı; W11 push/CI takibi D55 notundadır.
 - W11 / D55: tekrarlanabilir gerçek ONNX/TCP harness, 625/625 M0 intent/provider
   çözümü/uyarı/confidence eşliği, golden kritik eşikleri ve failover testleri yerel PASS.
   Son backend 315, frontend 113 test PASS; yerel p95 29,58ms, burst 53,71ms.
   Golden'da 2 yaklaşık bütçe required ve 6 konservatif confidence beklenti farkı
   açık kaydedildi; etiket değiştirilmedi, exact %100 iddiası yok. W11 kararı RULES_ONLY;
   model aktif filtre üretmez, shadow opt-in. Kanıt: docs/quality/nlp-prod-readiness.md.
-  Hafta sonu commit/PR/CI takibi bu yerel kabulden ayrıdır; yayın kapısı BLOCKED kalır.
+  Hafta sonu commit/push PR #27 ile yapıldı: https://github.com/DuranGZR/HeH/pull/27
+  Uzak kontroller PR Checks kaydındadır; ilk Linux typecheck platform sabiti
+  düzeltildi. Yerel kabul/uzak CI bağımsız NLP veya yayın onayı değildir; yayın BLOCKED.
 - W12–W13: fiziksel provider kanıtı ve iki platform widget kabulü açık;
   Android widget kapalı. W14 geçmiş replay/silinen kriter düzeltmesi, 30 gün TTL,
   hata bildirimi ve gerçek SQLite motor testi tamam; fiziksel cihaz kalıcılığı bekler.
