@@ -40,7 +40,9 @@ jobs:
         run: uv run --extra inference ruff check .
 
       - name: Typecheck with Mypy
-        run: uv run --extra inference mypy src tests scripts
+        run: |
+          uv run --extra inference mypy --platform linux src tests scripts
+          uv run --extra inference mypy --platform win32 src tests scripts
 
       - name: Run unit tests
         run: uv run --extra inference pytest -q

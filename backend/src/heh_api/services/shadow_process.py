@@ -57,7 +57,7 @@ class ShadowProcess:
                 text=True,
                 encoding="utf-8",
                 bufsize=1,
-                creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             Thread(target=self._read, args=(self._process,), daemon=True).start()
             if json.loads(self._messages.get(timeout=10) or "null") == {"ready": True}:
