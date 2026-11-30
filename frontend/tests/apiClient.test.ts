@@ -1,4 +1,5 @@
 import { HehApiClient, HehApiError, type FetchLike } from "../src/api";
+import { MockSearchTransport, toInputIntent } from "../src/features/search/demoFixtures";
 
 describe("HehApiClient (D08 / D10 Contract Parity)", () => {
   it("times out a stalled response body after headers arrive", async () => {
@@ -85,6 +86,7 @@ describe("HehApiClient (D08 / D10 Contract Parity)", () => {
     );
 
     expect(parsed.request_id).toBe("req-1");
+    expect(parsed.onnx_model_version).toBeUndefined();
     expect(parsed.intent.category_key).toBe("erkek_mont");
     expect(mockFetch).toHaveBeenCalledWith(
       "http://127.0.0.1:8000/api/v1/search/parse",
@@ -94,6 +96,60 @@ describe("HehApiClient (D08 / D10 Contract Parity)", () => {
       }),
     );
   });
+
+  it.each([null, "distil-d49-fp32"])(
+    "preserves execution identity %s and criterion provenance through edit-only resolve",
+    async (modelVersion) => {
+      const fixture = await new MockSearchTransport().parseSearch({ text: "3000 altı erkek mont" });
+      const parsedPayload = {
+        ...fixture,
+        onnx_model_version: modelVersion,
+        intent: {
+          ...fixture.intent,
+          criteria: (fixture.intent.criteria ?? []).map((criterion) => ({
+            ...criterion,
+            provenance: "rule" as const,
+          })),
+        },
+      };
+      const fetchMock = jest.fn<ReturnType<FetchLike>, Parameters<FetchLike>>();
+      fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(parsedPayload)));
+      const client = new HehApiClient({ fetchImpl: fetchMock });
+      const parsed = await client.parseSearch({ text: "3000 altı erkek mont" });
+      expect(parsed.onnx_model_version).toBe(modelVersion);
+      expect(parsed.parser_version).toBe(fixture.parser_version);
+      expect(parsed.intent).toEqual(parsedPayload.intent);
+
+      const editedIntent = {
+        ...parsed.intent,
+        criteria: (parsed.intent.criteria ?? []).map((criterion) => ({
+          ...criterion,
+          provenance: "user_edit" as const,
+          source_span: null,
+          span_start: null,
+          span_end: null,
+        })),
+      };
+      const resolvePayload = {
+        request_id: "edit-only",
+        intent: editedIntent,
+        resolution: parsed.resolution,
+        warnings: [],
+      };
+      fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(resolvePayload)));
+      const resolved = await client.resolveSearch({ intent: toInputIntent(editedIntent) });
+      expect(resolved.intent).toEqual(editedIntent);
+      expect(resolved).not.toHaveProperty("onnx_model_version");
+      const requestBody = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body));
+      expect(requestBody.intent.criteria[0].provenance).toBe("user_edit");
+      expect(requestBody).not.toHaveProperty("onnx_model_version");
+      expect(requestBody).not.toHaveProperty("parser_version");
+      expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+        expect.stringContaining("/search/parse"),
+        expect.stringContaining("/search/resolve"),
+      ]);
+    },
+  );
 
   it("maps uniform ApiErrorResponse into typed HehApiError with requestId", async () => {
     const mockFetch = jest.fn<ReturnType<FetchLike>, Parameters<FetchLike>>().mockResolvedValue(

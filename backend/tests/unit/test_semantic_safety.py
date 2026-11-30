@@ -187,10 +187,9 @@ def test_expired_price_proof_never_applies_prc() -> None:
     assert any(f.field == "price" and f.status == "UNKNOWN" for f in resolution.query_only)
 
 
-@pytest.mark.parametrize("mode", ["shadow", "hybrid"])
-def test_unimplemented_modes_cannot_be_reported_as_active(mode: str) -> None:
-    with pytest.raises(ValidationError, match="Only rules mode"):
-        Settings.model_validate({"nlp_mode": mode})
+def test_unapproved_hybrid_cannot_be_reported_as_active() -> None:
+    with pytest.raises(ValidationError, match="hybrid promotion is blocked"):
+        Settings.model_validate({"nlp_mode": "hybrid"})
 
 
 def test_malformed_logic_group_ids_return_422_instead_of_500() -> None:

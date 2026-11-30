@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-30",
+  "scope": "D54 local TCP HTTP with aggregate telemetry and INFO logging; no production load or independent NLP acceptance",
+  "status": "PASS",
+  "model_version": "distil-d49-fp32",
+  "manifest_sha256": "095e1fcf54d36513d7f4298ffaabeffb7927e829f9b703d4ff8874dec76d7b33",
+  "split_manifest_sha256": "3278ea88edd072bae09c5c9a6581b21be63231a52dcd5024b8d375f681cb383d",
+  "internal_deadline_ms": 120,
+  "startup_ms": 1272.25,
+  "sequential": {
+    "requests": 625,
+    "successful_model_comparisons": 625,
+    "unchanged_m0_intents": 625,
+    "p50_ms": 23.21,
+    "p95_ms": 29.57,
+    "max_ms": 199.86
+  },
+  "concurrent": {
+    "requests": 64,
+    "clients": 8,
+    "model_compared": 12,
+    "immediate_busy_fallbacks": 52,
+    "p95_ms": 51.56
+  },
+  "kill_switch_request_ms": 5.92,
+  "torch_loaded_in_api": false,
+  "transformers_loaded_in_api": false,
+  "remote_ci": "NOT_RUN",
+  "physical_device_acceptance": "VERIFY_REQUIRED",
+  "release_gate": "BLOCKED",
+  "worker_process_cleanup": "PASS",
+  "log_level": "INFO",
+  "aggregate_metrics": {
+    "process_id": 15156,
+    "candidate_model_version": "distil-d49-fp32",
+    "manifest_sha256": "095e1fcf54d36513d7f4298ffaabeffb7927e829f9b703d4ff8874dec76d7b33",
+    "outcomes": {
+      "compared": 637,
+      "busy": 52,
+      "timeout": 0,
+      "unavailable": 0,
+      "error": 0,
+      "disabled": 1,
+      "startup_unavailable": 0
+    },
+    "duration_ms": {
+      "count": 689,
+      "sum": 11582.745,
+      "max": 77.641,
+      "cumulative_buckets_le": {
+        "5": 52,
+        "10": 53,
+        "25": 668,
+        "50": 688,
+        "100": 689,
+        "120": 689,
+        "+Inf": 689
+      }
+    },
+    "candidates": 2311,
+    "review": 493,
+    "covered_by_rule": 1114
+  },
+  "software_checks": {
+    "backend_unit_tests": 315,
+    "d54_tests": 14,
+    "ruff": "PASS",
+    "mypy": "PASS",
+    "contracts": "PASS",
+    "split_integrity": "PASS",
+    "provider_evidence": "PASS",
+    "rules_rollback_without_artifact": "PASS",
+    "serving_training_import_guard": "PASS",
+    "documentation_local_links": "PASS"
+  },
+  "documentation_sha256": {
+    "docs/nlp/model-card.md": "eb0deef9bd52ff80cbe1a03b2d2ccf36ca31626d5feca91852e3cf7bac1d658d",
+    "docs/nlp/dataset-card.md": "8ddc702a716e82c4b36a18b7c3a13dd6a0760cab860ee742e154948ddebd755e",
+    "docs/nlp/monitoring.md": "ecd88e0f5601721b5b013bd96b68b2bf7c9d48a9128f30aa8356b74b4986c5e0",
+    "docs/runbooks/nlp-rollback.md": "1d5a2fe660bbbd9d2a6e266c79be293db084d2f001847d1fd889819ff82128f8"
+  },
+  "aggregate_log_snapshots": 11,
+  "aggregate_log_sha256": "5627c88f69a675920c1dd5ca45c27a4c4f875e2f9695cfbf48489cfd3888bad4"
+}

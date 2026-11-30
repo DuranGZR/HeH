@@ -18,7 +18,7 @@ Eski önerilen klasör adları mevcut frontend/ ve backend/ yapısını yeniden 
 emri değildir. Güncel sözleşme ve uygulanmış semantik düzeltmeler ADR-0015'te korunur.
 
 GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
-- W4 / D16–D20: M0 kuralları mevcut; parser 1.1.1. Son backend koşumu 251 test PASS.
+- W4 / D16–D20: M0 kuralları mevcut; parser 1.1.1. Son backend koşumu 315 test PASS.
 - W5–W6 / D21–D30: yazı/ses yazılımı mevcut. Gerçek iOS/Android metin, mikrofon,
   izin, kesinti ve dış uygulama dönüşü kabulü VERIFY_REQUIRED.
 - W7–W8 / D31–D40: ontology/validator, 625 geliştirme sorgusu, 437/94/94 grup split'i
@@ -61,8 +61,45 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
   Etkin M3 kalite artışı kanıtlanmadığından ML üretim geçişi ONAYLANMADI.
   W10 çevrimdışı yazılım/deney/seçim kapsamı tamam; başarısız INT8/kalibrasyon
   onaylanmış sayılmaz. Kanıt: docs/adr/0007-nlp-model-decision.md ve
-  docs/quality/nlp-w10-gate.md. D51–D55 serving/shadow kabulü henüz başlamadı.
+  docs/quality/nlp-w10-gate.md. D51–D55 yerel serving/fallback kabulü aşağıda.
   Modelin üretime alınması ölçülen faydaya bağlıdır; eğitim hedefi iptal edilmedi.
+- W11 / D51: QueryUnderstandingPort, ONNX FP32 registry/adapter, sabit manifest ve
+  model/tokenizer SHA256 doğrulaması, eksik/bozuk artifact ve runtime hata fallback'i
+  yerel PASS. 22 yeni test, 625 ham + 625 normalize aday/score eşliği ve 625 değişmeyen
+  kural grafiği PASS. Linux Docker'da ağsız, read-only, UID 10001 gerçek model çalıştı;
+  PyTorch/Transformers yok. API hâlâ M0; model modları yalnız inceleme harness'inde.
+  D52 provenance/API bağlantısı ve D53 yerel timeout/shadow kabulü aşağıda.
+  Kanıt: docs/quality/w11-d51-serving.md. D51 değişiklikleri henüz push/uzak CI görmedi.
+- W11 / D52: ortak analyze sonucu ve API dependency üzerinden parser_version /
+  nullable onnx_model_version entegrasyonu; criterion provenance ve normalized_query
+  span kontratı, edit-only resolve uyumu yerel PASS. 14 yeni backend ve 2 frontend
+  testi; gerçek modelle HTTP harness'inde 625/625 M0 intent'i ve model sürümü aynı,
+  2.763 rule provenance ve 1.803 kaynak span doğrulandı. Varsayılan API M0 kalır;
+  başarılı model çalışması yoksa model sürümü null, ML adayı aktif filtre olmaz.
+  Kanıt: docs/quality/w11-d52-provenance.md. D51–D52 henüz push/uzak CI görmedi.
+- W11 / D53: ayrı/prewarmed ONNX worker, sabit 120ms deadline, busy istekleri
+  kuyruklamadan M0 fallback, timeout'ta process kill ve canlı kill switch yerel PASS.
+  Sorgu/span/score içermeyen aggregate log, aynı timeout yanıtında rules/null ve
+  health modu uyumu test edildi. Gerçek modelle 625/625 M0 intent'i korundu;
+  yerel TCP HTTP p95 29,18ms, 8 istemci/64 burst p95 55,31ms; ikisi de <=350ms.
+  Varsayılan rules; shadow opt-in ve mutlak/read-only bundle gerektirir. Hybrid
+  promotion kapalı; bu ölçüm canlı WAN/TLS/Linux yük veya bağımsız kalite kabulü değildir.
+  Kanıt: docs/quality/nlp-shadow.md ve w11-d53-shadow.json. D51–D53 uzak CI görmedi.
+- W11 / D54: sabit etiket/bucket'lı thread-safe aggregate sayaçlar, startup hata
+  gözlemi, 64 observation/60s sonraki ilk observation ve shutdown JSON emit'i PASS.
+  Model/veri kartları, monitoring ve M0 rollback runbook tamam. 14 yeni test;
+  bozuk bundle ile rules başlangıcı worker oluşturmadan çalıştı, serving kaynakları
+  training framework import etmez. INFO loglu yerel HTTP replay 625/625 M0 eşliği,
+  p95 29,57ms; 8 istemci/64 burst p95 51,56ms, sayaç eşliği ve cleanup PASS.
+  Kanıt: docs/quality/w11-d54-observability.md. Canlı deploy/rollback, harici alarm
+  altyapısı ve bağımsız kabul yapılmadı; D51–D54 henüz push/uzak CI görmedi.
+- W11 / D55: tekrarlanabilir gerçek ONNX/TCP harness, 625/625 M0 intent/provider
+  çözümü/uyarı/confidence eşliği, golden kritik eşikleri ve failover testleri yerel PASS.
+  Son backend 315, frontend 113 test PASS; yerel p95 29,58ms, burst 53,71ms.
+  Golden'da 2 yaklaşık bütçe required ve 6 konservatif confidence beklenti farkı
+  açık kaydedildi; etiket değiştirilmedi, exact %100 iddiası yok. W11 kararı RULES_ONLY;
+  model aktif filtre üretmez, shadow opt-in. Kanıt: docs/quality/nlp-prod-readiness.md.
+  Hafta sonu commit/PR/CI takibi bu yerel kabulden ayrıdır; yayın kapısı BLOCKED kalır.
 - W12–W13: fiziksel provider kanıtı ve iki platform widget kabulü açık;
   Android widget kapalı. W14 geçmiş replay/silinen kriter düzeltmesi, 30 gün TTL,
   hata bildirimi ve gerçek SQLite motor testi tamam; fiziksel cihaz kalıcılığı bekler.
@@ -70,7 +107,7 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
 - W15: güvenlik kodu ve staging tanımı var; canlı deploy/rollback doğrulanmadı.
   W16–W18 yük/pilot/mağaza/yayın kabulü tamam değil. Yayın kapısı BLOCKED.
 - Güncel kanıt: docs/quality/nlp-w8-gate.md ve docs/quality/nlp-quality-iteration.md;
-  frontend son kalite koşumu 23 test paketi/111 test PASS; izole ML 53 test PASS.
+  frontend son kalite koşumu 23 test paketi/113 test PASS; izole ML 53 test PASS.
   Yazılım PASS, cihaz kabulü değildir.
 - Kullanıcının genel uygulama denetimi (29–30.11): veri kaybı/config/env/ignore,
   SQLite transaction/yaşam döngüsü, geçmiş replay, fiyat semantiği, platform
@@ -78,9 +115,9 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
   silinebilir heh_test_audit DB'sinde geçti; üç platform export ve Docker PASS.
   Güncel bağımlılık taramaları 0 bilinen bulgu; yeni Transformers ile 625 ham ve
   625 normalize model kararı %100 eşdeğer. Eğitim/gold etiketleri değiştirilmedi.
-  Kanıt: docs/quality/repository-audit-2026-11-29.md. Uzak CI bu düzeltmeler için
-  henüz çalıştırılmadı; fiziksel/bağımsız kabul ve yayın kapısı açık kalır.
-- Devam noktası: W11 / D51 ONNX adapter/registry ve güvenli fallback.
+  Kanıt: docs/quality/repository-audit-2026-11-29.md. PR #26 ve birleşen 9ff2709
+  main commit'i için tüm uzak CI kontrolleri PASS; fiziksel/bağımsız kabul açık kalır.
+- Devam noktası: W12 / D56 provider registry/evidence/expiry incelemesi.
   W8 veri standardı ve bağımsız kabul
   eksikleri açık izlenir; gerçek cihaz testleri kullanıcı kararıyla kodlama sonundadır.
 - Commit/push/merge/deploy/yayın ancak kullanıcının açık talimatıyla yapılır.

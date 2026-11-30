@@ -1,0 +1,45 @@
+{
+  "date": "2026-11-30",
+  "scope": "local real TCP HTTP, Windows amd64 CPU; 625 development records; no TLS/WAN/production load or independent NLP acceptance",
+  "status": "PASS",
+  "model_version": "distil-d49-fp32",
+  "manifest_sha256": "095e1fcf54d36513d7f4298ffaabeffb7927e829f9b703d4ff8874dec76d7b33",
+  "split_manifest_sha256": "3278ea88edd072bae09c5c9a6581b21be63231a52dcd5024b8d375f681cb383d",
+  "internal_deadline_ms": 120,
+  "startup_ms": 1233.21,
+  "sequential": {
+    "requests": 625,
+    "successful_model_comparisons": 625,
+    "unchanged_m0_intents": 625,
+    "p50_ms": 22.6,
+    "p95_ms": 29.18,
+    "max_ms": 176.84
+  },
+  "concurrent": {
+    "requests": 64,
+    "clients": 8,
+    "model_compared": 13,
+    "immediate_busy_fallbacks": 51,
+    "p95_ms": 55.31
+  },
+  "kill_switch_request_ms": 5.56,
+  "torch_loaded_in_api": false,
+  "transformers_loaded_in_api": false,
+  "remote_ci": "NOT_RUN",
+  "physical_device_acceptance": "VERIFY_REQUIRED",
+  "release_gate": "BLOCKED",
+  "worker_process_cleanup": "PASS",
+  "software_checks": {
+    "backend_unit_tests": 301,
+    "d53_tests": 15,
+    "ruff": "PASS",
+    "mypy": "PASS",
+    "contracts": "PASS",
+    "split_integrity": "PASS",
+    "provider_evidence": "PASS",
+    "staging_compose": "PASS",
+    "timeout_http_fallback_regression": "PASS",
+    "pii_free_aggregate_log": "PASS",
+    "live_kill_switch": "PASS"
+  }
+}

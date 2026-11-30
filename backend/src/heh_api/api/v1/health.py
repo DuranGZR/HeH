@@ -7,7 +7,6 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from heh_api import __version__
-from heh_api.core.config import Settings, get_settings
 from heh_api.domain.mapping import MappingSnapshot
 from heh_api.infrastructure.db import DatabaseHealthStatus, get_db_health_status
 
@@ -43,7 +42,6 @@ def get_liveness() -> LivenessResponse:
 )
 def get_readiness(
     request: Request,
-    settings: Annotated[Settings, Depends(get_settings)],
     db_status: Annotated[DatabaseHealthStatus, Depends(get_db_health_status)],
 ) -> ReadinessResponse | JSONResponse:
     """Return core search readiness status independently of PostgreSQL availability."""
@@ -52,7 +50,7 @@ def get_readiness(
     payload = ReadinessResponse(
         status="ok" if snapshot_ready else "degraded",
         version=__version__,
-        nlp_mode=settings.nlp_mode,
+        nlp_mode=request.app.state.nlp_flags.mode,
         mapping_snapshot="ready" if snapshot_ready else "bootstrap",
         db_status=db_status,
     )

@@ -1,5 +1,40 @@
 # HEH Türkçe CQU Seed Veri Kartı (`heh-tr-cqu-seed-v1`)
 
+## Güncel sürüm — 30.11.2026 / W11-D54
+
+Bu kart W7 seed'i ve W8 birleşik geliştirme korpusunu birlikte tanımlar; aşağıdaki
+tarihli notlar tarihçedir. Güncel split **1.3.0**, ontology **1.1.0**, toplam **625**,
+train/dev/test **437/94/94**. Üyelik/kaynak doğrulaması `split_by_group --check`
+ile yapılır; D54 veri veya etiket değiştirmedi.
+
+| Kimlik | SHA256 |
+| --- | --- |
+| Split manifest | `3278ea88edd072bae09c5c9a6581b21be63231a52dcd5024b8d375f681cb383d` |
+| Ayrı üyelik kilidi | `4b433d9c6d36b45d1d1bddbc16bf82289a9e5d2dd45108c57acd2ff462619e80` |
+| Kilitli geliştirme test dilimi | `48fe6e7cd4d0d6242517b3d65222a110699ce47484491511cf6b14e6d1d5e037` |
+
+Provenance dağılımı: 483 `synthetic_curated`, 125 `asr_simulation`, 17
+`handbook_example`. 96 OR, 100 NOT, 33 conflict ve 34 OOD sorgusu bulunur;
+bu dilimler birbirini dışlamaz. ASR dosyasının 90 kaydı ile korpus genelindeki
+125 ASR-simülasyon kaydı farklı sayımlardır. Fiziksel ses verisi değildir.
+
+Altın etiketler parser tahmininden türetilmez; annotation handbook ve kayıt bazlı
+gerekçeli incelemeler esas alınır. 50 attribute ve ardından 8 kategori/26 golden
+özellik beklentisi düzeltmesinin önceki sürümleri korunur. Split üyeliği değişmedi.
+Değişiklikler [attribute incelemesi](../quality/nlp-attribute-label-review.json)
+ve [eğitim öncesi incelemede](../quality/pre-ml-label-review.json) kayıtlıdır.
+
+625 sorgunun tamamı geliştirme/model karşılaştırmasında kullanıldı; bağımsız
+nihai değerlendirme kümesi değildir. Sızıntı kontrolleri aile/skeleton ayrımını
+doğrular; gerçek kullanıcı dağılımı veya tüm semantik benzerliklerin yokluğunu
+kanıtlamaz. Ticaret kapsamına genel `mont` kategorisi de eklenmiştir; model
+başlığı 21 ticaret kategorisi + `__unknown__` içerir. Demografik/aksan dağılımı
+ve gerçek ASR temsil gücü ölçülmedi. Canlı sorgular otomatik dataset'e eklenmez.
+Kaynak hakları sentetik yazım/provenance kaydına dayanır; ayrı açık veri lisansı
+yayınlanmış gibi sunulmaz. Model/kullanıcı verisi dağıtımı bu adımın kapsamı değildir.
+
+---
+
 29.11 W9 hazırlık incelemesi: sekiz açık mont/kaban kategorisi eklendi, golden'da
 26 açık özellik beklentisi rehberle hizalandı. Önceki veri korunur; kayıt bazında
 inceleme `docs/quality/pre-ml-label-review.json` içindedir. Split 1.3.0 ve ayrı
@@ -28,9 +63,11 @@ kabul kümesi değildir. Fiziksel ASR ve provider kapıları açık kalır.
    - `synthetic_curated`: El ile tasarlanmış Türkçe e-ticaret arama kalıpları.
    - `asr_simulation`: W6 sesli arama hata envanterine ([asr-error-inventory.md](asr-error-inventory.md)) dayanan fonetik, konuşma sayısı ve para birimi bozulma senaryoları.
    - `handbook_example`: [handbook.md](../../data/annotations/handbook.md) içindeki standart referans örnekleri.
-2. **Sıfır Kişisel Veri (PII) & Sıfır Kazınmış Kullanıcı Verisi:**
+2. **Sentetik kaynak ve PII taraması:**
    - Hiçbir satır gerçek kullanıcı geçmişinden, web scraping çıktısından veya canlı sohbet logundan kopyalanmamıştır.
    - Validator her çalışmada Türk cep telefonu (`05xx`), TCKN (11 haneli doğrulama adayları), e-posta, IBAN (`TR..`), URL ve adres anahtar sözcüklerini tarar; tek bir eşleşmede **fail-fast** durur.
+   - Bu heuristik tarama her PII türünün bulunacağı garantisi değildir; yeni veri
+     kabulünde insan incelemesi ve provenance gerekir.
 
 ## 2. Kapsam ve Taksonomi
 
@@ -41,7 +78,8 @@ kabul kümesi değildir. Fiziksel ASR ve provider kapıları açık kalır.
 ## 3. Bilinen Kısıtlar ve Riskler
 
 - **Fiziksel Cihaz Mikrofon Kaydı (`VERIFY_REQUIRED`):** W6 sonunda fiziksel iPhone/Android mikrofon koşumu henüz Windows geliştirme ortamı nedeniyle yapılmadığı için `asr_simulation` örnekleri mühendislik envanterine dayanır; gerçek cihaz kayıtları W8 D38 (`data/annotations/asr.jsonl`) turunda eklenecektir.
-- **Bölünme (Split) Notu:** W7 `seed-v1.jsonl` dondurulmuş başlangıç havuzudur; train/dev/test ayrımı W8 D39'da `split_by_group.py` (paraphrase/template ailesi bazlı grup bölünmesi) ile sızıntısız yapılacaktır.
+- **Bölünme (Split) Notu:** W7 `seed-v1.jsonl` başlangıç havuzudur; W8 D39 grup
+  bölünmesi uygulandı, güncel 1.3.0 üyelik kilidi 437/94/94 olarak doğrulanır.
 
 ## 4. Otomatik Doğrulama Komutu
 

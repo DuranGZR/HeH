@@ -1,11 +1,11 @@
 """Zero-DB hot-path application service for 1-RTT M0 search parse and edit-only resolve."""
 
 from datetime import datetime
-from typing import Literal
 
+from heh_api.application.query_understanding import QueryUnderstandingPort
+from heh_api.core.feature_flags import NLPFeatureFlags
 from heh_api.domain.mapping import MappingSnapshot
 from heh_api.domain.verification import MappingVersionConflictError, is_evidence_expired
-from heh_api.infrastructure.nlp.rules.adapter import RuleBasedQueryUnderstandingAdapter
 from heh_api.infrastructure.trendyol.url_builder import TrendyolURLBuilder
 from heh_api.schemas.search import (
     CategoryCapabilitySummary,
@@ -16,7 +16,6 @@ from heh_api.schemas.search import (
     SearchResolveResponse,
 )
 
-_M0_ADAPTER = RuleBasedQueryUnderstandingAdapter()
 _URL_BUILDER = TrendyolURLBuilder()
 _VERIFIED_MAPPING_STATUSES = frozenset({"FILTER_VERIFIED", "WEB_VERIFIED_PENDING_MOBILE"})
 
@@ -25,17 +24,20 @@ def parse_search_query(
     request: SearchParseRequest,
     *,
     snapshot: MappingSnapshot,
-    nlp_mode: Literal["rules", "shadow", "hybrid"],
+    adapter: QueryUnderstandingPort,
+    nlp_flags: NLPFeatureFlags,
     request_id: str,
 ) -> SearchParseResponse:
     """Parse raw Turkish query via deterministic M0 adapter and initial 1-RTT LinkResolution."""
-    logic_result = _M0_ADAPTER.parse(request.text, input_source=request.input_source)
+    analysis = adapter.analyze(request.text, input_source=request.input_source)
+    logic_result = analysis.rules
     resolution = _URL_BUILDER.build_resolution(logic_result.intent, snapshot)
 
     return SearchParseResponse(
         request_id=request_id,
-        parser_version=_M0_ADAPTER.parser_version,
-        nlp_mode=nlp_mode,
+        parser_version=adapter.parser_version,
+        onnx_model_version=analysis.onnx_model_version,
+        nlp_mode=nlp_flags.mode,
         intent=logic_result.intent,
         confidence_state=logic_result.confidence_state,
         warnings=logic_result.warnings,

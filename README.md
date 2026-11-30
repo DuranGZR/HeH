@@ -156,4 +156,45 @@ hariç tutulur; React Native `0.88.1` peer aralığı `^19.3.0` ile uyumludur.
 Diğer SDK paketleri `expo install --check` ile denetlenir. Fiziksel native kabul
 bu yazılım uyumluluk kontrollerinden ayrıdır.
 
+### ONNX serving geliştirmesi (W11 / D51–D55)
+
+API varsayılanı M0'dır. D51 registry yalnız ADR-0007'de seçilen FP32 manifest,
+model ve tokenizer hash'leriyle yüklenir; ağırlıklar imaja/Git'e eklenmez.
+Docker runtime inference bağımlılıklarını içerir; PyTorch/Transformers içermez.
+Yerel serving testleri: `cd backend`, `uv sync --frozen --dev --extra inference`,
+ardından `uv run --extra inference pytest -q`.
+
+`ONNXQueryUnderstandingAdapter.analyze()` yalnız inceleme adayları ve değişmeyen
+M0 grafiği döndürür; `parse()` ortak `QueryUnderstandingPort` sözleşmesini korur.
+Eksik/bozuk artifact veya runtime hatası M0'a döner. Başarısız yükleme aynı
+registry'de tekrar denenmez; yeniden denemek için yeni registry gerekir.
+API parse yolu ortak `analyze()` sonucunu kullanır. `onnx_model_version` yalnız
+başarılı model çalışmasında doludur; M0/fallback için null olur. Mevcut
+`intent.criteria[].provenance` ve normalized_query span'ları korunur; inceleme
+adayları kullanıcı kriterlerine eklenmez. `/resolve` NLP çalıştırmaz ve model
+çalışması iddiası döndürmez. Eski istemciler için yeni model alanı opsiyoneldir.
+Geçmiş replay'i yeni parse sayılmaz; yerel görünümde parser `not-run`, model null
+olarak tutulur. Canlı düzenleme özgün parse kimliğini korur.
+
+Varsayılan `HEH_NLP_MODE=rules` kalır. İnceleme için `HEH_NLP_MODE=shadow` ve
+mutlak `HEH_NLP_MODEL_BUNDLE` yolu birlikte verilebilir. Docker'da bundle ayrıca
+belirtilen container yoluna read-only mount edilmelidir; ağırlıklar indirilmez.
+Worker startup'ta hash doğrulayıp ısınır. Her istekte ONNX en çok 120ms beklenir;
+meşgul worker'a ikinci sorgu kuyruklanmaz. Timeout/hata worker'ı öldürür ve shadow'u
+restart'a kadar kapatır. Canlı kill switch `app.state.nlp_flags.disable()`;
+kalıcı kapatma `HEH_NLP_MODE=rules` ile yeniden başlatmadır. Hibrit rollout kapalıdır.
+Ölçüm ve sınırlar: [D53 shadow kanıtı](docs/quality/nlp-shadow.md).
+[D51](docs/quality/w11-d51-serving.md), [D52](docs/quality/w11-d52-provenance.md).
+
+D54 sabit boyutlu thread-safe shadow sayaçları ve gecikme bucket'ları sağlar;
+64 observation/60 saniye sonrasındaki ilk observation ve shutdown'da JSON snapshot
+yazılır. Yeni metrics endpoint'i veya izleme servisi kurulmaz. Kullanım:
+[monitoring](docs/nlp/monitoring.md), [model kartı](docs/nlp/model-card.md),
+[veri kartı](docs/nlp/dataset-card.md), [M0 rollback](docs/runbooks/nlp-rollback.md).
+
+D55 tekrarlanabilir gerçek ONNX/TCP harness'i:
+`uv run --extra inference python -m scripts.nlp.serving_gate --bundle <mutlak-bundle-yolu> --output <yeni-json-yolu>`
+(`backend/` içinden). [W11 sonucu](docs/quality/nlp-prod-readiness.md): ürün **RULES_ONLY**;
+shadow opsiyoneldir, aktif hybrid/ML rollout onaylanmadı. Yazılım kapısı yayın onayı değildir.
+
 Widget (`expo-widgets`, iOS `group.com.heh.app`) ve sesli arama (`expo-speech-recognition`) izinleri `frontend/app.config.ts` üzerinde tanımlıdır; fiziksel cihaz testleri için `eas.json` `development` profiliyle `expo-dev-client` derlemesi gerekir.
