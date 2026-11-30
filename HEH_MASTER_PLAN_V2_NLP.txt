@@ -110,6 +110,9 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
   unsupported. Bunlar doğruluk/bağımsız NLP kabulü değildir; etiket değişmedi.
   D59 WEB TAMAMLANDI; fiziksel provider/app VERIFY_REQUIRED, yayın BLOCKED.
   Kanıt: docs/quality/w12-provider-gate.md, provider-evidence-v2.md, filter-coverage.md.
+  Son yazılım kontrolü: backend 390, frontend 153 test PASS; üç platform export ve
+  read-only/ağsız Linux Docker HTTP smoke PASS. Hafta sonu push PR #28:
+  https://github.com/DuranGZR/HeH/pull/28 (uzak sonuçlar Checks kaydından izlenir).
 - W13: iki platform widget kabulü açık;
   Android widget kapalı. W14 geçmiş replay/silinen kriter düzeltmesi, 30 gün TTL,
   hata bildirimi ve gerçek SQLite motor testi tamam; fiziksel cihaz kalıcılığı bekler.
