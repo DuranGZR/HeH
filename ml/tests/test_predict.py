@@ -13,7 +13,7 @@ from heh_nlp.predict import infer
 def test_unlabelled_inference_returns_source_mentions_and_raw_probabilities(tmp_path):
     vocab = tmp_path / "vocab.txt"
     vocab.write_text("[PAD]\n[UNK]\n[CLS]\n[SEP]\n[MASK]\nacme\nnova\n##x\n", encoding="utf-8")
-    tokenizer = BertTokenizerFast(vocab_file=str(vocab), do_lower_case=False)
+    tokenizer = BertTokenizerFast(vocab=str(vocab), do_lower_case=False)
 
     class FixedModel:
         def __call__(self, **inputs):

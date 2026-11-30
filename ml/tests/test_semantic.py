@@ -28,7 +28,7 @@ def tiny_encoder(tmp_path):
     vocab.write_text(
         "[PAD]\n[UNK]\n[CLS]\n[SEP]\n[MASK]\nkablosuz\nkablolu\nsu\ngeçirmez\n", encoding="utf-8"
     )
-    tokenizer = BertTokenizerFast(vocab_file=str(vocab), do_lower_case=False)
+    tokenizer = BertTokenizerFast(vocab=str(vocab), do_lower_case=False)
     model = BertModel(
         BertConfig(
             vocab_size=9,

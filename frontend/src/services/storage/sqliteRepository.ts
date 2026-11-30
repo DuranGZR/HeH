@@ -1,5 +1,6 @@
 import type { SearchIntentV2Output } from "@/api";
 
+import { isHistoryIntent } from "./historySnapshot";
 import { migrateSqliteDatabase } from "./migrations";
 import type { SqlExecutor } from "./sqliteDriver";
 import {
@@ -40,18 +41,7 @@ const SETTING_KEYS = {
 function parseIntentSnapshot(rawJson: string): SearchIntentV2Output | null {
   try {
     const parsed: unknown = JSON.parse(rawJson);
-    if (!parsed || typeof parsed !== "object") {
-      return null;
-    }
-    const candidate = parsed as Partial<SearchIntentV2Output>;
-    if (
-      typeof candidate.raw_query !== "string" ||
-      typeof candidate.normalized_query !== "string" ||
-      !Array.isArray(candidate.criteria)
-    ) {
-      return null;
-    }
-    return candidate as SearchIntentV2Output;
+    return isHistoryIntent(parsed) ? parsed : null;
   } catch {
     return null;
   }
@@ -81,6 +71,7 @@ export class SqliteLocalRepository implements LocalStorageRepository {
   private readonly db: SqlExecutor;
   private initialized = false;
   private initPromise: Promise<void> | null = null;
+  private writeQueue: Promise<void> = Promise.resolve();
 
   constructor(db: SqlExecutor) {
     this.db = db;
@@ -121,7 +112,31 @@ export class SqliteLocalRepository implements LocalStorageRepository {
     };
   }
 
-  async updateSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
+  private write<T>(operation: () => Promise<T>): Promise<T> {
+    const pending = this.writeQueue.then(async () => {
+      await this.initialize();
+      await this.db.execAsync("BEGIN IMMEDIATE;");
+      try {
+        const result = await operation();
+        await this.db.execAsync("COMMIT;");
+        return result;
+      } catch (error) {
+        await this.db.execAsync("ROLLBACK;").catch(() => {});
+        throw error;
+      }
+    });
+    this.writeQueue = pending.then(
+      () => {},
+      () => {},
+    );
+    return pending;
+  }
+
+  updateSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
+    return this.write(() => this.persistSettings(patch));
+  }
+
+  private async persistSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
     await this.initialize();
     const current = await this.getSettings();
     const next: AppSettings = {
@@ -182,7 +197,13 @@ export class SqliteLocalRepository implements LocalStorageRepository {
     return row ? rowToHistoryEntry(row) : null;
   }
 
-  async saveHistoryEntry(input: SaveHistoryEntryInput): Promise<SearchHistoryEntry | null> {
+  saveHistoryEntry(input: SaveHistoryEntryInput): Promise<SearchHistoryEntry | null> {
+    return this.write(() => this.persistHistoryEntry(input));
+  }
+
+  private async persistHistoryEntry(
+    input: SaveHistoryEntryInput,
+  ): Promise<SearchHistoryEntry | null> {
     await this.initialize();
     const settings = await this.getSettings();
     if (!settings.historyEnabled) {
@@ -237,12 +258,20 @@ export class SqliteLocalRepository implements LocalStorageRepository {
     return entry;
   }
 
-  async deleteHistoryEntry(id: string): Promise<void> {
+  deleteHistoryEntry(id: string): Promise<void> {
+    return this.write(() => this.deleteEntry(id));
+  }
+
+  private async deleteEntry(id: string): Promise<void> {
     await this.initialize();
     await this.db.runAsync("DELETE FROM search_history WHERE id = ?;", [id]);
   }
 
-  async clearHistory(): Promise<number> {
+  clearHistory(): Promise<number> {
+    return this.write(() => this.deleteAllEntries());
+  }
+
+  private async deleteAllEntries(): Promise<number> {
     await this.initialize();
     const countRow = await this.db.getFirstAsync<{ readonly total: number }>(
       "SELECT COUNT(*) AS total FROM search_history;",
@@ -255,6 +284,7 @@ export class SqliteLocalRepository implements LocalStorageRepository {
   }
 
   async close(): Promise<void> {
+    await this.writeQueue;
     await this.db.closeAsync();
     this.initialized = false;
     this.initPromise = null;

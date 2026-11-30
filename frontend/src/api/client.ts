@@ -92,13 +92,37 @@ export class HehApiClient implements SearchApiTransport {
   constructor(options?: HehApiClientOptions) {
     const envBase =
       typeof process !== "undefined" ? process.env.EXPO_PUBLIC_HEH_API_URL : undefined;
-    const candidate = (options?.baseUrl ?? envBase ?? "").trim() || DEFAULT_API_BASE_URL;
-    if (!/^https?:\/\//i.test(candidate)) {
-      throw new Error("EXPO_PUBLIC_HEH_API_URL must start with http:// or https://");
+    const configured = (options?.baseUrl ?? envBase ?? "").trim();
+    const releaseBuild = typeof __DEV__ !== "undefined" && !__DEV__;
+    if (releaseBuild && !configured)
+      throw new Error("EXPO_PUBLIC_HEH_API_URL is required in release builds");
+    const candidate = configured || DEFAULT_API_BASE_URL;
+    let parsed: URL;
+    try {
+      parsed = new URL(candidate);
+    } catch {
+      throw new Error("EXPO_PUBLIC_HEH_API_URL must be a valid HTTP(S) URL");
     }
+    if (
+      !/^https?:$/.test(parsed.protocol) ||
+      !parsed.hostname ||
+      parsed.username ||
+      parsed.password ||
+      parsed.search ||
+      parsed.hash ||
+      /\s/.test(candidate)
+    ) {
+      throw new Error(
+        "EXPO_PUBLIC_HEH_API_URL must be an HTTP(S) URL without credentials, query or fragment",
+      );
+    }
+    if (releaseBuild && parsed.protocol !== "https:")
+      throw new Error("Release API URL must use HTTPS");
     this.baseUrl = candidate.replace(/\/+$/, "");
     this.fetchImpl = options?.fetchImpl ?? ((url, init) => globalThis.fetch(url, init));
     this.timeoutMs = options?.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+    if (!Number.isFinite(this.timeoutMs) || this.timeoutMs <= 0)
+      throw new Error("timeoutMs must be positive and finite");
   }
 
   public async getHealthReady(signal?: AbortSignal): Promise<ReadinessResponse> {
@@ -253,7 +277,11 @@ export class HehApiClient implements SearchApiTransport {
     const headerRequestId = response.headers.get("x-request-id") ?? fallbackRequestId;
     try {
       const payload = (await response.json()) as Partial<ApiErrorResponse>;
-      if (payload.error) {
+      if (
+        payload?.error &&
+        typeof payload.error.code === "string" &&
+        typeof payload.error.message === "string"
+      ) {
         return new HehApiError({
           status: response.status,
           code: payload.error.code,

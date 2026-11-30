@@ -29,7 +29,7 @@ def tiny_bundle(tmp_path_factory):
     vocab.write_text(
         "[PAD]\n[UNK]\n[CLS]\n[SEP]\n[MASK]\nSony\nsiyah\nkulaklık\n", encoding="utf-8"
     )
-    tokenizer = BertTokenizerFast(vocab_file=str(vocab), do_lower_case=False)
+    tokenizer = BertTokenizerFast(vocab=str(vocab), do_lower_case=False)
     config = DistilBertConfig(
         vocab_size=8, dim=16, hidden_dim=32, n_layers=1, n_heads=2, max_position_embeddings=128
     )

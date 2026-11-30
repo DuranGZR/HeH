@@ -9,6 +9,9 @@ __pycache__
 .env
 .env.*
 !.env.example
+*.db
+*.db-*
+*.sqlite*
 tests
 scripts
 docs

@@ -7,6 +7,7 @@
 .env
 .env.*
 !.env.example
+!.env.*.example
 
 # Node / pnpm / Expo
 node_modules/
@@ -14,8 +15,13 @@ node_modules/
 .expo/
 dist/
 web-build/
+/frontend/ios/
+/frontend/android/
 coverage/
 *.tsbuildinfo
+*.apk
+*.aab
+*.ipa
 
 # Python / uv / caches
 .venv/
@@ -32,10 +38,24 @@ __pycache__/
 *.bin
 *.ckpt
 *.safetensors
+*.pkl
+*.pickle
+*.npy
+*.npz
 /ml/artifacts/
 /ml/.cache/
 # ORT symbolic shape inference can spill external weights beside its working directory.
 /ml/*.data
+/data/raw/
+/data/audio/
+
+# Local databases and SQLite journal files may contain search history.
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
 
 # OS
 .DS_Store

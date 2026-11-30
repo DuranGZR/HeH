@@ -27,7 +27,7 @@ _BACKEND_DIR = Path(__file__).resolve().parents[2]
 def _alembic_config(sqlalchemy_url: str) -> Config:
     cfg = Config(str(_BACKEND_DIR / "alembic.ini"))
     cfg.set_main_option("script_location", str(_BACKEND_DIR / "alembic"))
-    cfg.set_main_option("sqlalchemy.url", sqlalchemy_url)
+    cfg.set_main_option("sqlalchemy.url", sqlalchemy_url.replace("%", "%%"))
     return cfg
 
 

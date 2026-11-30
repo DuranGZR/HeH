@@ -51,14 +51,10 @@ const LocalStoreContext = createContext<LocalStoreContextValue>(FALLBACK_LOCAL_S
 
 async function createPlatformRepository(): Promise<LocalStorageRepository> {
   if (Platform.OS === "web") {
-    const webRepo = new WebLocalRepository();
-    await webRepo.initialize();
-    return webRepo;
+    return new WebLocalRepository();
   }
   const db = await openNativeSqliteExecutor("heh_local.db");
-  const sqliteRepo = new SqliteLocalRepository(db);
-  await sqliteRepo.initialize();
-  return sqliteRepo;
+  return new SqliteLocalRepository(db);
 }
 
 export interface LocalStoreProviderProps extends PropsWithChildren {
@@ -75,6 +71,7 @@ export function LocalStoreProvider({ children, repository }: LocalStoreProviderP
     setModeRef.current = setMode;
   }, [setMode]);
   const repoRef = useRef<LocalStorageRepository | null>(repository ?? null);
+  const pendingRepoRef = useRef<Promise<LocalStorageRepository> | null>(null);
   const fallbackWarningRef = useRef<string | null>(null);
   const [isReady, setIsReady] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_APP_SETTINGS);
@@ -83,50 +80,65 @@ export function LocalStoreProvider({ children, repository }: LocalStoreProviderP
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    repoRef.current = null;
+    fallbackWarningRef.current = null;
+    const pending = (async (): Promise<LocalStorageRepository> => {
+      let repo: LocalStorageRepository | null = null;
       try {
-        const repo = repository ?? (await createPlatformRepository());
+        repo = repository ?? (await createPlatformRepository());
         await repo.initialize();
-        repoRef.current = repo;
         const [loadedSettings, loadedHistory] = await Promise.all([
           repo.getSettings(),
           repo.listHistory(),
         ]);
-        if (cancelled) return;
-        setSettings(loadedSettings);
-        setHistory(loadedHistory);
-        setModeRef.current(loadedSettings.themeMode);
-        setStorageError(null);
+        if (!cancelled) {
+          repoRef.current = repo;
+          setSettings(loadedSettings);
+          setHistory(loadedHistory);
+          setModeRef.current(loadedSettings.themeMode);
+          setStorageError(null);
+        }
+        return repo;
       } catch {
-        if (cancelled) return;
+        if (repo && !repository) await repo.close().catch(() => {});
         // Fallback cleanly to in-memory web/ephemeral store so guest search remains available.
         const fallback = new WebLocalRepository(false);
         await fallback.initialize();
-        repoRef.current = fallback;
-        fallbackWarningRef.current =
-          "Cihaz deposu başlatılamadı; tercihler geçici oturumda tutuluyor.";
-        setStorageError(fallbackWarningRef.current);
+        if (!cancelled) {
+          repoRef.current = fallback;
+          fallbackWarningRef.current =
+            "Cihaz deposu başlatılamadı; tercihler geçici oturumda tutuluyor.";
+          setSettings(DEFAULT_APP_SETTINGS);
+          setHistory([]);
+          setModeRef.current(DEFAULT_APP_SETTINGS.themeMode);
+          setStorageError(fallbackWarningRef.current);
+        }
+        return fallback;
       } finally {
         if (!cancelled) {
           setIsReady(true);
         }
       }
     })();
+    pendingRepoRef.current = pending;
 
     return () => {
       cancelled = true;
+      void pending
+        .then((repo) => {
+          if (repo !== repository) return repo.close();
+        })
+        .catch(() => {});
     };
   }, [repository]);
 
   const ensureRepo = useCallback(async (): Promise<LocalStorageRepository> => {
+    if (pendingRepoRef.current) return pendingRepoRef.current;
     if (repoRef.current) {
       return repoRef.current;
     }
-    const created = repository ?? (await createPlatformRepository());
-    await created.initialize();
-    repoRef.current = created;
-    return created;
-  }, [repository]);
+    throw new Error("Cihaz deposu henüz hazır değil.");
+  }, []);
 
   const updateSettings = useCallback(
     async (patch: Partial<AppSettings>): Promise<AppSettings | null> => {

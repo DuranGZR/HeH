@@ -34,6 +34,9 @@ export async function migrateSqliteDatabase(db: SqlExecutor): Promise<number> {
     "PRAGMA user_version;",
   );
   const currentVersion = Number(versionRow?.user_version ?? 0);
+  if (currentVersion > LATEST_SQLITE_SCHEMA_VERSION) {
+    throw new Error("Local database schema is newer than this app; refusing to modify it.");
+  }
 
   if (currentVersion < 1) {
     await db.execAsync(MIGRATION_V1_SQL);
