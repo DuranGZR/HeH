@@ -6,7 +6,12 @@ from decimal import Decimal
 from typing import Protocol
 from urllib.parse import quote, urlencode
 
-from heh_api.domain.mapping import FacetMappingEntry, MappingSnapshot, ShowcaseCategoryMapping
+from heh_api.domain.mapping import (
+    FacetMappingEntry,
+    MappingSnapshot,
+    ShowcaseCategoryMapping,
+    mapping_is_current,
+)
 from heh_api.domain.search_intent import (
     CriterionField,
     LinkFilterItem,
@@ -22,7 +27,6 @@ from heh_api.domain.verification import (
     ALLOWED_FACET_SEGMENT_PATTERN,
     ALLOWED_TRENDYOL_QUERY_PARAMS,
     RouteStrategyKind,
-    is_evidence_expired,
     validate_provider_url,
 )
 from heh_api.domain.verification import (
@@ -75,6 +79,7 @@ class TrendyolRouteStrategy(Protocol):
         price_value: PriceValue | None,
         include_source_query: bool,
         query_text_override: str | None = None,
+        verified_url: str | None = None,
     ) -> str:
         """Build an allowlisted Trendyol HTTPS URL."""
         ...
@@ -109,7 +114,7 @@ def build_safe_query_string(params: list[tuple[str, str]]) -> str:
 
 
 class VerifiedFacetPathStrategy:
-    """Build proven Trendyol `-x-` SEO paths for single-facet verified showcase queries."""
+    """Build only exact observed SEO combinations from verified category/facet IDs."""
 
     strategy_kind: RouteStrategyKind = "verified_facet_path"
 
@@ -124,38 +129,36 @@ class VerifiedFacetPathStrategy:
         price_value: PriceValue | None,
         include_source_query: bool,
         query_text_override: str | None = None,
+        verified_url: str | None = None,
     ) -> str:
         """Assemble a proven single-brand or single-color `-x-` path URL."""
         if category is None or size_entries or include_source_query or price_value is not None:
             raise UnsafeUrlConstructionError("VerifiedFacetPathStrategy preconditions not met")
 
         cat_slug = _to_ascii_slug(category.category_key)
-        if len(brand_entries) == 1 and not color_entries and category.wg_id is None:
-            brand = brand_entries[0]
-            if not brand.url_value.isdigit() or not category.wc_id.isdigit():
-                raise UnsafeUrlConstructionError("Brand/category IDs must be numeric for -x- route")
-            segment = f"b{brand.url_value}-c{category.wc_id}"
-            prefix = f"{_to_ascii_slug(brand.canonical_key)}-{cat_slug}"
-        elif len(color_entries) == 1 and not brand_entries and category.wg_id is not None:
-            color = color_entries[0]
-            if not (
-                color.url_value.isdigit() and category.wg_id.isdigit() and category.wc_id.isdigit()
-            ):
-                raise UnsafeUrlConstructionError(
-                    "Color/gender/category IDs must be numeric for -x- route"
-                )
-            segment = f"r{color.url_value}-g{category.wg_id}-c{category.wc_id}"
-            prefix = f"{_to_ascii_slug(color.canonical_key)}-{cat_slug}"
-        else:
-            raise UnsafeUrlConstructionError(
-                "Unsupported filter combination for verified_facet_path"
-            )
+        if len(brand_entries) > 1 or len(color_entries) > 1 or not (brand_entries or color_entries):
+            raise UnsafeUrlConstructionError("Unsupported SEO filter combination")
+        codes: list[str] = []
+        names: list[str] = []
+        for entries, code in ((brand_entries, "b"), (color_entries, "r")):
+            for entry in entries:
+                if not entry.url_value.isdigit():
+                    raise UnsafeUrlConstructionError("Facet IDs must be numeric for -x- route")
+                codes.append(f"{code}{entry.url_value}")
+                names.append(_to_ascii_slug(entry.canonical_key))
+        if category.wg_id is not None:
+            codes.append(f"g{category.wg_id}")
+        codes.append(f"c{category.wc_id}")
+        segment = "-".join(codes)
+        prefix = "-".join((*names, cat_slug))
 
         if not ALLOWED_FACET_SEGMENT_PATTERN.match(segment):
             raise UnsafeUrlConstructionError(f"Unsafe -x- facet segment: '{segment}'")
 
         safe_slug = quote(f"{prefix}-x-{segment}", safe="-")
         candidate_url = f"https://www.trendyol.com/{safe_slug}"
+        if candidate_url != verified_url:
+            raise UnsafeUrlConstructionError("Exact SEO combination has no matching observed proof")
         return validate_provider_url(
             candidate_url, self.strategy_kind, enforce_allowlisted_params=True
         )
@@ -177,6 +180,7 @@ class CanonicalSearchQueryStrategy:
         price_value: PriceValue | None,
         include_source_query: bool,
         query_text_override: str | None = None,
+        verified_url: str | None = None,
     ) -> str:
         """Assemble allowlisted `/sr?...` query string preserving source Turkish query text."""
         query_params: list[tuple[str, str]] = []
@@ -317,14 +321,13 @@ class TrendyolURLBuilder:
         query_only: list[LinkFilterItem],
         collector: list[FacetMappingEntry],
         verified_reason: str,
-        expired_reason: str,
     ) -> bool:
         key = normalize_turkish_text(str(criterion.value))
         match = next((item for item in pool if item.canonical_key == key), None)
         if match is None:
             return False
 
-        if is_evidence_expired(match.expires_at, now=now):
+        if not mapping_is_current(match, now=now):
             query_only.append(
                 LinkFilterItem(
                     criterion_id=criterion.id,
@@ -332,7 +335,7 @@ class TrendyolURLBuilder:
                     label=criterion.display_label,
                     operator=criterion.operator,
                     status="UNKNOWN",
-                    reason=expired_reason,
+                    reason="Filtre doğrulaması kapalı veya tarih aralığı dışında; metinle arandı.",
                 )
             )
             return True
@@ -386,8 +389,8 @@ class TrendyolURLBuilder:
         raw_category = (
             snapshot.find_category_by_key(requested_category_key) if active_categories else None
         )
-        category_expired = raw_category is not None and is_evidence_expired(
-            raw_category.expires_at, now=now
+        category_expired = raw_category is not None and not mapping_is_current(
+            raw_category, now=now
         )
         category_verified = (
             raw_category is not None and raw_category.category_status in _VERIFIED_MAPPING_STATUSES
@@ -523,7 +526,7 @@ class TrendyolURLBuilder:
                 if (
                     proof is None
                     or proof.status not in _VERIFIED_MAPPING_STATUSES
-                    or is_evidence_expired(proof.expires_at, now=now)
+                    or not mapping_is_current(proof, now=now)
                 ):
                     query_only.append(
                         LinkFilterItem(
@@ -597,7 +600,7 @@ class TrendyolURLBuilder:
                         if entry.canonical_key == req
                     ]
                     has_expired_brand = any(
-                        is_evidence_expired(entry.expires_at, now=now) for entry in matched_brands
+                        not mapping_is_current(entry, now=now) for entry in matched_brands
                     )
                     all_verified_brand = (
                         len(matched_brands) == len(requested)
@@ -675,9 +678,6 @@ class TrendyolURLBuilder:
                         query_only=query_only,
                         collector=color_entries,
                         verified_reason="Renk kodu wcl parametresiyle doğrulandı.",
-                        expired_reason=(
-                            "Renk parametre doğrulama süresi doldu; metin aramasına alındı."
-                        ),
                     )
                 ):
                     if color_entries and color_entries[-1].verified_at is not None:
@@ -710,7 +710,6 @@ class TrendyolURLBuilder:
                         query_only=query_only,
                         collector=size_entries,
                         verified_reason="Beden parametresi vr kodu ile doğrulandı.",
-                        expired_reason="Beden doğrulama süresi doldu; metinle aranır.",
                     )
                 ):
                     if size_entries and size_entries[-1].verified_at is not None:
@@ -763,15 +762,25 @@ class TrendyolURLBuilder:
             ):
                 query_text_override = "arama"
 
+        verified_route = next(
+            (
+                route
+                for route in snapshot.verified_facet_routes
+                if category is not None
+                and route.category_key == category.category_key
+                and route.brand_keys == tuple(entry.canonical_key for entry in brand_entries)
+                and route.color_keys == tuple(entry.canonical_key for entry in color_entries)
+                and route.status in _VERIFIED_MAPPING_STATUSES
+                and mapping_is_current(route, now=now)
+            ),
+            None,
+        )
         can_use_facet_path = (
             category is not None
             and not include_source_query
             and price_value is None
             and not size_entries
-            and (
-                (len(brand_entries) == 1 and not color_entries and category.wg_id is None)
-                or (len(color_entries) == 1 and not brand_entries and category.wg_id is not None)
-            )
+            and verified_route is not None
         )
 
         strategy = self._facet_strategy if can_use_facet_path else self._canonical_strategy
@@ -784,6 +793,7 @@ class TrendyolURLBuilder:
             price_value=price_value,
             include_source_query=include_source_query,
             query_text_override=query_text_override,
+            verified_url=verified_route.url if can_use_facet_path and verified_route else None,
         )
 
         warning_level = "none"

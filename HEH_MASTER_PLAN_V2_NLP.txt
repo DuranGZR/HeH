@@ -102,14 +102,22 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
   Hafta sonu commit/push PR #27 ile yapıldı: https://github.com/DuranGZR/HeH/pull/27
   Uzak kontroller PR Checks kaydındadır; ilk Linux typecheck platform sabiti
   düzeltildi. Yerel kabul/uzak CI bağımsız NLP veya yayın onayı değildir; yayın BLOCKED.
-- W12–W13: fiziksel provider kanıtı ve iki platform widget kabulü açık;
+- W12 / D56–D60: YAZILIM/WEB TAMAMLANDI (30.11). Beş vitrin kategoride 17 canlı
+  browser senaryosu; hash/date/7 gün expiry/disabled registry, altı exact SEO route,
+  canonical OR ve uzun kuyruk q+prc, backend/istemci ortak 37 URL güvenlik örneği,
+  query encoding property fuzzer ve dürüst kısmi arama uyarıları tamamlandı.
+  625 geliştirme sorgusu / 2.763 kriter: 594 applied_web, 1.751 query_only, 418
+  unsupported. Bunlar doğruluk/bağımsız NLP kabulü değildir; etiket değişmedi.
+  D59 WEB TAMAMLANDI; fiziksel provider/app VERIFY_REQUIRED, yayın BLOCKED.
+  Kanıt: docs/quality/w12-provider-gate.md, provider-evidence-v2.md, filter-coverage.md.
+- W13: iki platform widget kabulü açık;
   Android widget kapalı. W14 geçmiş replay/silinen kriter düzeltmesi, 30 gün TTL,
   hata bildirimi ve gerçek SQLite motor testi tamam; fiziksel cihaz kalıcılığı bekler.
   Kanıt: docs/quality/w14-history-remediation.md.
 - W15: güvenlik kodu ve staging tanımı var; canlı deploy/rollback doğrulanmadı.
   W16–W18 yük/pilot/mağaza/yayın kabulü tamam değil. Yayın kapısı BLOCKED.
 - Güncel kanıt: docs/quality/nlp-w8-gate.md ve docs/quality/nlp-quality-iteration.md;
-  frontend son kalite koşumu 23 test paketi/113 test PASS; izole ML 53 test PASS.
+  frontend W12 son kalite koşumu 24 test paketi/153 test PASS; izole ML 53 test PASS.
   Yazılım PASS, cihaz kabulü değildir.
 - Kullanıcının genel uygulama denetimi (29–30.11): veri kaybı/config/env/ignore,
   SQLite transaction/yaşam döngüsü, geçmiş replay, fiyat semantiği, platform
@@ -119,7 +127,7 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
   625 normalize model kararı %100 eşdeğer. Eğitim/gold etiketleri değiştirilmedi.
   Kanıt: docs/quality/repository-audit-2026-11-29.md. PR #26 ve birleşen 9ff2709
   main commit'i için tüm uzak CI kontrolleri PASS; fiziksel/bağımsız kabul açık kalır.
-- Devam noktası: W12 / D56 provider registry/evidence/expiry incelemesi.
+- Devam noktası: W13 / D61 widget routing contract (bu W12 göreviyle başlatılmadı).
   W8 veri standardı ve bağımsız kabul
   eksikleri açık izlenir; gerçek cihaz testleri kullanıcı kararıyla kodlama sonundadır.
 - Commit/push/merge/deploy/yayın ancak kullanıcının açık talimatıyla yapılır.
@@ -2113,58 +2121,81 @@ D50 — NLP Gate D: model ve runtime seçim kararı
 ------------------------ W11 / GÜN 51–55 ------------------------
 HEDEF: PyTorch-free ONNX serving, shadow mode, rollback ve MLOps
 HAFTA SONU: Gate-NLP-PROD: ONNX hibrit rollout veya kanıtlı M0 rules fallback
+GÜNCEL DURUM (30.11.2026): W11 TAMAMLANDI — yazılım/serving kapsamı ve RULES_ONLY kararı.
+PR #27 main'e birleşti; PR ve main CI PASS. ML aktif filtre geçişi onaylanmadı.
+Fiziksel cihaz/provider ve bağımsız NLP kabulü VERIFY_REQUIRED; yayın BLOCKED.
 
 D51 — ONNXQueryUnderstandingAdapter ve model registry
   İş: QueryUnderstandingPort, rules/onnx/hybrid/shadow, .onnx + tokenizer SHA256 doğrulaması; API container'ında PyTorch yok.
   Dosya/kanıt: infrastructure/nlp/adapters/*; services/model_registry.py.
   Test/kabul: Fake model, missing artifact, corrupt hash fallback ve PyTorch-free import testi PASS.
+  DURUM (30.11.2026): TAMAMLANDI — yazılım kabulü; model/tokenizer hash ve fallback PASS.
+  Kanıt: docs/quality/w11-d51-serving.md; PR #27 ve main CI PASS.
 
 D52 — NLP API v2 provenance ve versiyon entegrasyonu
   İş: 1-RTT /search/parse yanıtında parser_version + onnx_model_version + span provenance ve edit-only /resolve uyumu.
   Dosya/kanıt: api/v1/search.py; schemas/search.py; packages/api-client.
   Test/kabul: Schema compatibility, 422 errors, response provenance.
+  DURUM (30.11.2026): TAMAMLANDI — API/istemci kontratı, 422 ve edit-only resolve PASS.
+  Kanıt: docs/quality/w11-d52-provenance.md; PR #27 ve main CI PASS.
 
 D53 — Shadow mode ve sıkı timeout fallback
   İş: Rules user-facing, ONNX server-side PII'sız karşılaştırma; 120ms internal ONNX timeout -> anında M0 fallback.
   Dosya/kanıt: core/feature_flags.py; docs/quality/nlp-shadow.md.
   Test/kabul: Feature flag kill switch + PII scrub + 1-RTT p95 <= 350ms verified.
+  DURUM (30.11.2026): TAMAMLANDI — timeout/kill switch/PII testleri ve yerel HTTP p95 PASS.
+  Kanıt: docs/quality/nlp-shadow.md; PR #27 ve main CI PASS. Canlı WAN/TLS/yük kabulü değildir.
 
 D54 — ML observability, rollback ve model kartları
   İş: Artifact model card, dataset card, aggregate metrics, rollback runbook, monitoring.
   Dosya/kanıt: docs/nlp/model-card.md; docs/runbooks/nlp-rollback.md.
   Test/kabul: NLP_MODE=rules anında çalışır; no production training.
+  DURUM (30.11.2026): TAMAMLANDI — aggregate yazılımı, kartlar ve rollback runbook; rules testi PASS.
+  Kanıt: docs/quality/w11-d54-observability.md; PR #27 ve main CI PASS.
+  Canlı deploy/rollback ve harici izleme altyapısı kabulü bu yerel tamamlanmaya dahil değildir.
 
 D55 — NLP production gate
   İş: Critical exact/numeric/negation gates, ONNX test harness, security/failover/latency.
   Dosya/kanıt: docs/quality/nlp-prod-readiness.md.
   Test/kabul: PASS or explicit rules-only fallback; no forced ML launch.
+  DURUM (30.11.2026): TAMAMLANDI — kanıtlı RULES_ONLY seçeneğiyle W11 yazılım kapısı PASS.
+  Kanıt: docs/quality/nlp-prod-readiness.md; PR #27, main 9cebed4 ve CI PASS.
+  Golden'daki 8 beklenti farkı raporda açık; ML rollout/yayın onayı yoktur.
 
 
 ------------------------ W12 / GÜN 56–60 ------------------------
 HEDEF: 5–8 vitrin kategoride derin Trendyol doğrulaması ve uzun kuyruk sertleştirme
 HAFTA SONU: Gate-Provider: Verified vs query-only ayrımı %100 doğru, Zero-DB snapshot sert
+DURUM (30.11.2026): YAZILIM/WEB TAMAMLANDI; fiziksel app/mobile VERIFY_REQUIRED.
+Tam Provider Gate ve yayın BLOCKED; cihaz testleri kullanıcı kararıyla kodlama sonunda.
+Güncel kanıt: docs/quality/w12-provider-gate.md ve w12-provider-gate.json.
 
 D56 — Vitrin kategori verified registry ve snapshot loader
+  DURUM: TAMAMLANDI (30.11): beş kategori; hash/date/expiry/disabled doğrulama ve paketli Zero-DB proof.
   İş: 5-8 vitrin kategori ve parametre değerleri, kanıt tarihi/hash, expiry, disabled mappings, Zero-DB in-memory snapshot.
   Dosya/kanıt: mappings/verified/*; verification/registry.py.
   Test/kabul: Evidence hash required; stale status unknown, not verified; DB olmadan yüklenir.
 
 D57 — Çoklu filtre semantiği ve TrendyolRouteStrategy v2
+  DURUM: TAMAMLANDI (30.11): altı exact SEO proof; AND/OR/NOT ve uzun kuyruk anlamı korunur.
   İş: VerifiedFacetPathStrategy (-x- birleşik path) + CanonicalSearchQueryStrategy (/sr), AND/OR çoklu marka, NOT unsupported, uzun kuyruk prc+q.
   Dosya/kanıt: application/build_link.py; tests/contract/test_mapping.py.
   Test/kabul: Provider never changes AST meaning silently; uzun kuyrukta kategori facet ID uydurulmaz.
 
 D58 — External URL builder v2 güvenlik sertleştirmesi
+  DURUM: TAMAMLANDI (30.11): 37 ortak URL sınır örneği, property fuzzer, HTTPS fallback yazılımı PASS.
   İş: Host allowlist, canonical encoding, deterministic repeated parameters, deep link fallback.
   Dosya/kanıt: infrastructure/trendyol/url_builder.py; tests/unit/test_url.py.
   Test/kabul: URL allowlist/host/scheme/-x- injection fuzzer pass.
 
 D59 — Gerçek cihaz/web vitrin kategori matrisi yeniden testi
+  DURUM: WEB TAMAMLANDI (30.11): 17 canlı DOM seçili kontrol senaryosu. APP/MOBILE VERIFY_REQUIRED; fiziksel kabul kodlama sonunda.
   İş: 5-8 vitrin kategoride gerçek browser/app, 15+ kombine senaryo, elle seçili filtre kanıtı.
   Dosya/kanıt: docs/quality/provider-evidence-v2.md.
   Test/kabul: URLs only marked verified with current proof; failing mapping disabled.
 
 D60 — Provider Gate ve ürün iddia denetimi
+  DURUM: YAZILIM/WEB TAMAMLANDI (30.11): kapsam ölçümü, kısmi arama CTA/notu ve ADR-0008. Tam Provider Gate cihaz kabulü bekler.
   İş: Applied vs query-only kapsam ölçümü; uzun kuyruk fallback kopyası ve kullanıcı şeffaflığı onayı.
   Dosya/kanıt: docs/quality/filter-coverage.md; docs/adr/0008-provider-claims.md.
   Test/kabul: No false 'all your filters applied' claim.

@@ -13,7 +13,7 @@ ALLOWED_TRENDYOL_QUERY_PARAMS: Final[frozenset[str]] = frozenset(
     {"q", "wc", "wg", "wb", "wcl", "vr", "prc", "pi", "sst"}
 )
 ALLOWED_FACET_SEGMENT_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"^[bgcr](?:\d+)(?:-[bgcr]\d+)*$"
+    r"^[bgcr][1-9][0-9]{0,9}(?:-[bgcr][1-9][0-9]{0,9})*$"
 )
 MAX_SHOWCASE_CATEGORIES: Final[int] = 8
 MIN_SHOWCASE_CATEGORIES: Final[int] = 5
@@ -50,31 +50,39 @@ def validate_provider_url(
     """Validate that a provider URL is HTTPS, allowlisted, credential-free, and route-valid."""
     if len(raw_url) > 2048:
         raise UnsafeUrlConstructionError("Arama bağlantısı çok uzun; lütfen sorguyu kısalt.")
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw_url) or " " in raw_url:
+    if any(ord(ch) < 32 or ord(ch) == 127 or ch.isspace() for ch in raw_url) or "\\" in raw_url:
         raise UnsafeUrlConstructionError(
             "Provider URL contains forbidden control characters or unescaped spaces"
         )
 
-    parsed = urlparse(raw_url)
+    try:
+        parsed = urlparse(raw_url)
+        port = parsed.port
+    except ValueError:
+        raise UnsafeUrlConstructionError("Provider URL has an invalid authority") from None
     if parsed.scheme.lower() != "https":
         raise UnsafeUrlConstructionError(f"Provider URL must use https scheme: {raw_url}")
     if parsed.username is not None or parsed.password is not None:
         raise UnsafeUrlConstructionError("Provider URL must not contain embedded credentials")
-    if parsed.port is not None:
+    if port is not None:
         raise UnsafeUrlConstructionError("Provider URL must not specify custom ports")
 
-    hostname = (parsed.hostname or "").lower().rstrip(".")
-    if hostname not in ALLOWED_PROVIDER_HOSTS:
+    hostname = (parsed.hostname or "").lower()
+    if hostname not in ALLOWED_PROVIDER_HOSTS or parsed.netloc.lower() != hostname:
         raise UnsafeUrlConstructionError(f"Host '{hostname}' is not in ALLOWED_PROVIDER_HOSTS")
 
-    if parsed.fragment:
+    if "#" in raw_url:
         raise UnsafeUrlConstructionError("Provider URL must not contain fragments")
 
+    if route_strategy is None:
+        route_strategy = "canonical_search_query" if parsed.path == "/sr" else "verified_facet_path"
     if route_strategy == "canonical_search_query" and parsed.path != "/sr":
         raise UnsafeUrlConstructionError(
             f"canonical_search_query URL must use /sr path, got '{parsed.path}'"
         )
     if route_strategy == "verified_facet_path":
+        if parsed.path.count("-x-") != 1:
+            raise UnsafeUrlConstructionError("Facet URL requires exactly one -x- separator")
         facet_match = _FACET_PATH_PATTERN.match(parsed.path)
         if not facet_match:
             raise UnsafeUrlConstructionError(
@@ -84,13 +92,32 @@ def validate_provider_url(
             raise UnsafeUrlConstructionError(
                 f"verified_facet_path contains unverified -x- segment '{facet_match.group(2)}'"
             )
+        fields = [part[0] for part in facet_match.group(2).split("-")]
+        if len(set(fields)) != len(fields) or fields[-1] != "c":
+            raise UnsafeUrlConstructionError("Facet fields must be unique and end with category")
 
     if enforce_allowlisted_params and parsed.query:
-        for param_key, _ in parse_qsl(parsed.query, keep_blank_values=True):
+        seen_params: set[str] = set()
+        for param_key, value in parse_qsl(parsed.query, keep_blank_values=True):
+            if param_key in seen_params:
+                raise UnsafeUrlConstructionError("Duplicate provider query parameter")
+            seen_params.add(param_key)
+            if any(ord(ch) < 32 or ord(ch) == 127 for ch in param_key + value):
+                raise UnsafeUrlConstructionError("Decoded query contains control characters")
             if param_key not in ALLOWED_TRENDYOL_QUERY_PARAMS:
                 raise UnsafeUrlConstructionError(
                     f"Query parameter '{param_key}' is not in ALLOWED_TRENDYOL_QUERY_PARAMS"
                 )
+            patterns = {
+                "wc": r"[1-9][0-9]{0,9}",
+                "wg": r"[1-9][0-9]{0,9}",
+                "wcl": r"[1-9][0-9]{0,9}",
+                "wb": r"[1-9][0-9]{0,9}(?:,[1-9][0-9]{0,9})*",
+                "vr": r"size\|[a-zA-Z0-9_.-]{1,64}",
+                "prc": r"[0-9]{1,10}-(?:[0-9]{1,10}|\*)",
+            }
+            if param_key in patterns and not re.fullmatch(patterns[param_key], value):
+                raise UnsafeUrlConstructionError("Invalid provider query parameter value")
 
     return raw_url
 

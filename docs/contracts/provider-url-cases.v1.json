@@ -1,0 +1,187 @@
+[
+  {
+    "id": "invalid-empty-port",
+    "url": "https://www.trendyol.com:/sr",
+    "valid": false
+  },
+  {
+    "id": "invalid-normalized-path",
+    "url": "https://www.trendyol.com/account/../sr",
+    "valid": false
+  },
+  {
+    "id": "invalid-encoded-normalized-path",
+    "url": "https://www.trendyol.com/account/%2e%2e/sr",
+    "valid": false
+  },
+  {
+    "id": "valid-canonical",
+    "url": "https://www.trendyol.com/sr?wc=118&wg=2&prc=0-3000",
+    "valid": true
+  },
+  {
+    "id": "valid-or",
+    "url": "https://www.trendyol.com/sr?wc=108626&wb=795%2C102285",
+    "valid": true
+  },
+  {
+    "id": "valid-size",
+    "url": "https://www.trendyol.com/sr?wc=109&vr=size%7C42",
+    "valid": true
+  },
+  {
+    "id": "valid-open-upper",
+    "url": "https://www.trendyol.com/sr?wc=118&prc=2000-*",
+    "valid": true
+  },
+  {
+    "id": "valid-combined-facet",
+    "url": "https://www.trendyol.com/mavi-siyah-erkek-mont-x-b43-r14-g2-c118",
+    "valid": true
+  },
+  {
+    "id": "valid-encoded-data",
+    "url": "https://www.trendyol.com/sr?q=%23mont+50%25+indirim",
+    "valid": true
+  },
+  {
+    "id": "valid-literal-percent",
+    "url": "https://www.trendyol.com/sr?q=%250a",
+    "valid": true
+  },
+  {
+    "id": "valid-unicode-space",
+    "url": "https://www.trendyol.com/sr?q=%C2%A0",
+    "valid": true
+  },
+  {
+    "id": "valid-utf8",
+    "url": "https://www.trendyol.com/sr?q=s%C4%B1rt+%C3%A7antas%C4%B1",
+    "valid": true
+  },
+  {
+    "id": "invalid-http",
+    "url": "http://www.trendyol.com/sr?q=mont",
+    "valid": false
+  },
+  {
+    "id": "invalid-host",
+    "url": "https://www.trendyol.com.evil.test/sr",
+    "valid": false
+  },
+  {
+    "id": "invalid-userinfo",
+    "url": "https://evil.test@www.trendyol.com/sr",
+    "valid": false
+  },
+  {
+    "id": "invalid-port",
+    "url": "https://www.trendyol.com:443/sr",
+    "valid": false
+  },
+  {
+    "id": "invalid-host-dot",
+    "url": "https://www.trendyol.com./sr",
+    "valid": false
+  },
+  {
+    "id": "invalid-encoded-host",
+    "url": "https://%77ww.trendyol.com/sr",
+    "valid": false
+  },
+  {
+    "id": "invalid-path",
+    "url": "https://www.trendyol.com/account",
+    "valid": false
+  },
+  {
+    "id": "invalid-slash",
+    "url": "https://www.trendyol.com/sr/",
+    "valid": false
+  },
+  {
+    "id": "invalid-fragment",
+    "url": "https://www.trendyol.com/sr?q=mont#",
+    "valid": false
+  },
+  {
+    "id": "invalid-encoded-control",
+    "url": "https://www.trendyol.com/sr?q=%0aHeader",
+    "valid": false
+  },
+  {
+    "id": "invalid-control-key",
+    "url": "https://www.trendyol.com/sr?%0aq=mont",
+    "valid": false
+  },
+  {
+    "id": "invalid-duplicate-q",
+    "url": "https://www.trendyol.com/sr?q=mont&q=laptop",
+    "valid": false
+  },
+  {
+    "id": "invalid-duplicate-encoded-q",
+    "url": "https://www.trendyol.com/sr?q=mont&%71=laptop",
+    "valid": false
+  },
+  {
+    "id": "invalid-duplicate-brand",
+    "url": "https://www.trendyol.com/sr?wb=44&wb=160",
+    "valid": false
+  },
+  {
+    "id": "invalid-numeric-injection",
+    "url": "https://www.trendyol.com/sr?wc=118%26redirect%3Devil",
+    "valid": false
+  },
+  {
+    "id": "invalid-leading-zero",
+    "url": "https://www.trendyol.com/sr?wg=02",
+    "valid": false
+  },
+  {
+    "id": "invalid-decimal-price",
+    "url": "https://www.trendyol.com/sr?prc=1000-4000.5",
+    "valid": false
+  },
+  {
+    "id": "invalid-unknown-param",
+    "url": "https://www.trendyol.com/sr?redirect=evil",
+    "valid": false
+  },
+  {
+    "id": "invalid-double-x",
+    "url": "https://www.trendyol.com/sony-x-b795-c108626-x-b1",
+    "valid": false
+  },
+  {
+    "id": "invalid-repeated-facet",
+    "url": "https://www.trendyol.com/nike-x-b44-b160-c109",
+    "valid": false
+  },
+  {
+    "id": "invalid-no-category",
+    "url": "https://www.trendyol.com/nike-x-b44",
+    "valid": false
+  },
+  {
+    "id": "invalid-category-order",
+    "url": "https://www.trendyol.com/nike-x-c109-b44",
+    "valid": false
+  },
+  {
+    "id": "invalid-zero-code",
+    "url": "https://www.trendyol.com/nike-x-b0-c109",
+    "valid": false
+  },
+  {
+    "id": "invalid-backslash",
+    "url": "https://www.trendyol.com/sr\\evil?q=mont",
+    "valid": false
+  },
+  {
+    "id": "invalid-unicode-numeric-id",
+    "url": "https://www.trendyol.com/sr?wc=1%D9%A3",
+    "valid": false
+  }
+]

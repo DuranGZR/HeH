@@ -14,6 +14,11 @@ Kullanıcının açık isteğiyle ana akış bu görsele göre yeniden düzenlen
 - Alttan açılan menüde yarı saydam cam sheet (`radius: 32`) ve yalnızca geçmiş, ayarlar ve hakkında yer alır; ayarlar sayfası gruplanmış cam kartlar halinde sunulur ve masaüstünde yüzen kart içine oturur.
 - Yazılı arama sayfanın ortasında “Aradığını **yaz.**” editoryal başlığı, otomatik odaklanmayan boş metin kutusu (boş gönderimde hafif yatay uyarı titremesi) ve ok ikonlu “Ara” düğmesiyle sunulur.
 
+30.11 W12/D60: Sonuçta mevcut provider sınır notu kısa caption olarak CTA öncesinde
+görünür tutulur; mobil kontrol ve Sponsorlu alan sınırlaması gizlenmez. Bu not
+uyarıda zaten görünüyorsa tekrar basılmaz. Yeni teknik parametre/kanıt bilgisi veya
+ikinci özet satırı eklenmez; mevcut kriter kartı ve CTA düzeni korunur.
+
 ## Renk, tipografi ve ikonlar
 
 İki tonlu marka paleti: ana tuval Tahini Cream (`#ECDFC6`), ikincil yüzey ve ana metin/ikon/CTA Thunder Navy (`#1A2238`).

@@ -54,6 +54,7 @@ jobs:
         run: |
           uv run python -m scripts.nlp.split_by_group --check
           uv run python -m scripts.verify_filter_matrix
+          uv run python -m scripts.verify_provider_gate
 
   postgres-readiness:
     name: PostgreSQL Readiness & Compose
