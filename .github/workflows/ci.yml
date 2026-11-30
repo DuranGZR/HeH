@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
@@ -35,6 +37,9 @@ jobs:
 
       - name: Check formatting with Ruff
         run: uv run --extra inference ruff format --check .
+
+      - name: Verify private publication boundary and env examples
+        run: uv run python -m scripts.check_repository
 
       - name: Lint with Ruff
         run: uv run --extra inference ruff check .
@@ -50,11 +55,8 @@ jobs:
       - name: Verify OpenAPI TypeScript contracts parity
         run: uv run python scripts/generate_contracts.py --check
 
-      - name: Verify data splits and versioned provider evidence
-        run: |
-          uv run python -m scripts.nlp.split_by_group --check
-          uv run python -m scripts.verify_filter_matrix
-          uv run python -m scripts.verify_provider_gate
+      - name: Verify packaged provider registry independently of private research files
+        run: uv run python -c "from heh_api.infrastructure.snapshot_loader import load_mapping_snapshot; from heh_api.infrastructure.trendyol.evidence import load_provider_evidence; load_provider_evidence().validate_snapshot(load_mapping_snapshot())"
 
   postgres-readiness:
     name: PostgreSQL Readiness & Compose
@@ -76,6 +78,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Validate local PostgreSQL Compose definition
         run: |
@@ -109,6 +113,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Set up pnpm
         uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288 # v5
@@ -165,6 +171,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - name: Set up isolated ML Python
         uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
         with:
@@ -177,7 +185,7 @@ jobs:
         run: |
           uv run --extra training --extra export ruff format --check .
           uv run --extra training --extra export ruff check .
-      - name: Check corpus, training isolation and token alignment without network
+      - name: Check public ML unit fixtures and training isolation without private corpus
         run: uv run --extra training --extra export pytest -q
 
   ci-gate:

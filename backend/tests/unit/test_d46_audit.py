@@ -8,6 +8,7 @@ from scripts.nlp import d46_hybrid
 from scripts.nlp.split_by_group import load_split_records
 
 
+@pytest.mark.private_data
 def test_export_and_replay_audit_rejects_missing_ids_and_unknown_checkpoint(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -3,6 +3,12 @@ import type { ExpoConfig } from "expo/config";
 const iosBundleId = process.env.HEH_IOS_BUNDLE_ID?.trim() || "com.heh.app";
 const iosAppGroupId = process.env.HEH_IOS_APP_GROUP?.trim() || "group.com.heh.app";
 const iosWidgetBundleId = `${iosBundleId}.widgets`;
+const authPublicKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+if (authPublicKey && !/^sb_publishable_[A-Za-z0-9_-]{16,}$/.test(authPublicKey)) {
+  throw new Error(
+    "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY must be a public publishable key; never a server secret",
+  );
+}
 
 const config: ExpoConfig = {
   name: "heh.",
@@ -33,6 +39,7 @@ const config: ExpoConfig = {
     "expo-router",
     "expo-splash-screen",
     "expo-sqlite",
+    "expo-secure-store",
     [
       "expo-speech-recognition",
       {

@@ -7,6 +7,7 @@ from threading import Lock
 from time import monotonic
 from typing import Any, Literal
 
+from heh_api.domain.search_intent import PARSER_VERSION
 from heh_api.services.model_registry import D50_FP32
 from heh_api.services.shadow_worker import ShadowComparison
 
@@ -70,6 +71,7 @@ class NLPMetrics:
         return {
             "process_id": os.getpid(),
             "candidate_model_version": D50_FP32.version,
+            "parser_version": PARSER_VERSION,
             "manifest_sha256": D50_FP32.manifest_sha256,
             "outcomes": dict(self._outcomes),
             "duration_ms": {

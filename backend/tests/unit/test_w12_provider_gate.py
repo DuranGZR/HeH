@@ -25,7 +25,7 @@ from heh_api.infrastructure.trendyol.evidence import (
 from heh_api.infrastructure.trendyol.url_builder import TrendyolURLBuilder, build_safe_query_string
 
 _URL_CASES = json.loads(
-    (Path(__file__).resolve().parents[3] / "docs/contracts/provider-url-cases.v1.json").read_text(
+    (Path(__file__).resolve().parents[3] / "tests/fixtures/provider-url-cases.v1.json").read_text(
         encoding="utf-8"
     )
 )

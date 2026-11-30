@@ -26,6 +26,7 @@ import {
 } from "@/features/search";
 import { normalizeSearchModeParam } from "@/services/widgets/deepLink";
 import { finishWidgetLaunch } from "@/services/widgets/launchMetrics";
+import { useAccount } from "@/services/account/context";
 import { useLocalStore } from "@/services/storage";
 import { useHehTheme } from "@/theme";
 
@@ -34,21 +35,32 @@ import { useHehTheme } from "@/theme";
  * Voice entry requires explicit foreground consent; text queries show editable CriteriaReview.
  */
 export default function SearchEntryScreen() {
-  const { widgetLaunch } = useLocalSearchParams<{ widgetLaunch?: string | string[] }>();
+  const { widgetLaunch, cloudReplay } = useLocalSearchParams<{
+    widgetLaunch?: string | string[];
+    cloudReplay?: string;
+  }>();
+  const account = useAccount();
   const launch =
     typeof widgetLaunch === "string" && /^[1-9][0-9]{0,9}$/.test(widgetLaunch)
       ? widgetLaunch
       : undefined;
-  return <SearchEntryContent key={launch ?? "app"} widgetLaunch={launch} />;
+  return (
+    <SearchEntryContent
+      key={`${launch ?? "app"}:${cloudReplay ? (account.user?.id ?? "guest") : "local"}`}
+      widgetLaunch={launch}
+    />
+  );
 }
 
 function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
+  const { getReplay } = useAccount();
   const router = useRouter();
   const isFocused = useIsFocused();
   const params = useLocalSearchParams<{
     mode?: string | string[];
     q?: string | string[];
     replayId?: string | string[];
+    cloudReplay?: string;
   }>();
   const mode = normalizeSearchModeParam(params.mode);
   const initialQuery = Array.isArray(params.q) ? (params.q[0] ?? "") : (params.q ?? "");
@@ -102,6 +114,16 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
   const lastSavedFingerprintRef = useRef<string | null>(null);
 
   useEffect(() => {
+    if (params.cloudReplay) {
+      const routeKey = `cloud:${params.cloudReplay}`;
+      if (prevRouteKeyRef.current === routeKey) return;
+      prevRouteKeyRef.current = routeKey;
+      const entry = getReplay(params.cloudReplay);
+      reset();
+      setQueryText(entry?.rawQuery ?? "");
+      if (entry) void replaySavedIntent(entry);
+      return;
+    }
     if (replayId) {
       if (!isReady) return;
       const routeKey = `replay:${replayId}`;
@@ -148,6 +170,8 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
     }
   }, [
     clearError,
+    getReplay,
+    params.cloudReplay,
     getHistoryById,
     initialQuery,
     isReady,
@@ -160,6 +184,7 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
 
   useEffect(() => {
     if (
+      params.cloudReplay ||
       !isReady ||
       !settings.historyEnabled ||
       phase !== "reviewing" ||
@@ -186,6 +211,7 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
     });
   }, [
     activeSessionId,
+    params.cloudReplay,
     intent,
     isReady,
     lastRequestId,

@@ -8,7 +8,7 @@ import {
   useState,
   type PropsWithChildren,
 } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 
 import { useHehTheme } from "@/theme";
 
@@ -33,6 +33,7 @@ export interface LocalStoreContextValue {
   readonly getHistoryById: (id: string) => Promise<SearchHistoryEntry | null>;
   readonly deleteHistoryItem: (id: string) => Promise<boolean>;
   readonly clearAllHistory: () => Promise<number | null>;
+  readonly exportHistory: () => Promise<string | null>;
 }
 
 const FALLBACK_LOCAL_STORE: LocalStoreContextValue = {
@@ -45,6 +46,7 @@ const FALLBACK_LOCAL_STORE: LocalStoreContextValue = {
   getHistoryById: async () => null,
   deleteHistoryItem: async () => false,
   clearAllHistory: async () => 0,
+  exportHistory: async () => JSON.stringify({ schema_version: "1.0", history: [] }),
 };
 
 const LocalStoreContext = createContext<LocalStoreContextValue>(FALLBACK_LOCAL_STORE);
@@ -219,6 +221,41 @@ export function LocalStoreProvider({ children, repository }: LocalStoreProviderP
     }
   }, [ensureRepo]);
 
+  const exportHistory = useCallback(async () => {
+    try {
+      const repo = await ensureRepo();
+      const entries = await repo.listHistory();
+      setHistory(entries);
+      return JSON.stringify(
+        { schema_version: "1.0", exported_at: new Date().toISOString(), history: entries },
+        null,
+        2,
+      );
+    } catch {
+      setStorageError("Geçmiş dışa aktarılamadı.");
+      return null;
+    }
+  }, [ensureRepo]);
+
+  useEffect(() => {
+    let active = true;
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active")
+        void ensureRepo()
+          .then((repo) => repo.listHistory())
+          .then((entries) => {
+            if (active) setHistory(entries);
+          })
+          .catch(() => {
+            if (active) setStorageError("Geçmiş yenilenemedi.");
+          });
+    });
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, [ensureRepo]);
+
   const value = useMemo<LocalStoreContextValue>(
     () => ({
       isReady,
@@ -230,9 +267,11 @@ export function LocalStoreProvider({ children, repository }: LocalStoreProviderP
       getHistoryById,
       deleteHistoryItem,
       clearAllHistory,
+      exportHistory,
     }),
     [
       clearAllHistory,
+      exportHistory,
       deleteHistoryItem,
       getHistoryById,
       history,

@@ -27,7 +27,14 @@ class UserRow(Base):
     """Account identity linked solely to external OIDC/OTP subject claim."""
 
     __tablename__ = "users"
-    __table_args__ = (UniqueConstraint("auth_provider_sub", name="uq_users_auth_provider_sub"),)
+    __table_args__ = (
+        UniqueConstraint("auth_provider_sub", name="uq_users_auth_provider_sub"),
+        Index(
+            "ix_users_pending_deletion",
+            "updated_at",
+            postgresql_where=text("deletion_requested_at IS NOT NULL"),
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     auth_provider_sub: Mapped[str] = mapped_column(Text, nullable=False)
@@ -48,14 +55,17 @@ class SavedSearchRow(Base):
 
     __tablename__ = "saved_searches"
     __table_args__ = (
+        UniqueConstraint("user_id", "client_id", name="uq_saved_searches_owner_client"),
         CheckConstraint(
             "char_length(query_text) >= 1 AND char_length(query_text) <= 500",
             name="ck_saved_searches_query_length",
         ),
         Index("ix_saved_searches_user_created", "user_id", text("created_at DESC")),
+        Index("ix_saved_searches_retention", "created_at"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    client_id: Mapped[str | None] = mapped_column(Text, nullable=True)
     user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
@@ -63,6 +73,9 @@ class SavedSearchRow(Base):
     canonical_criteria: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     schema_version: Mapped[str] = mapped_column(Text, nullable=False)
     parser_version: Mapped[str] = mapped_column(Text, nullable=False)
+    mapping_version: Mapped[str] = mapped_column(
+        Text, nullable=False, server_default=text("'unknown'")
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now()"), nullable=False
     )
@@ -205,3 +218,12 @@ class RedirectEventRow(Base):
     outcome: Mapped[str] = mapped_column(Text, nullable=False)
     mapping_version: Mapped[str] = mapped_column(Text, nullable=False)
     category_bucket: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class RevokedIdentityRow(Base):
+    """One-way subject tag retained until pre-deletion JWTs are no longer valid."""
+
+    __tablename__ = "revoked_identities"
+    __table_args__ = (Index("ix_revoked_identities_expiry", "expires_at"),)
+    subject_sha256: Mapped[str] = mapped_column(Text, primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

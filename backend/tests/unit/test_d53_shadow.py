@@ -11,6 +11,7 @@ from threading import Event
 from time import monotonic
 from typing import Any
 
+import psutil
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
@@ -82,11 +83,14 @@ def test_timeout_kills_process_and_never_requeues_or_restarts(
     worker = worker_factory("time.sleep(10)")
     process = worker._process
     assert process is not None
+    descendants = psutil.Process(process.pid).children(recursive=True)
     started = monotonic()
     with pytest.raises(ShadowFailure, match="timeout"):
         worker.compare("private query", "text")
     assert monotonic() - started < 0.35
     assert process.wait(timeout=2) is not None
+    _, alive = psutil.wait_procs(descendants, timeout=2)
+    assert not alive
     assert not worker.start()
     with pytest.raises(ShadowFailure, match="unavailable"):
         worker.compare("second query", "text")

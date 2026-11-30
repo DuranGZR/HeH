@@ -84,6 +84,7 @@ def test_unpaired_hem_does_not_erase_a_conflict_or_apply_an_unclear_filter() -> 
     assert {c.value for c in paired.intent.criteria if c.field == "brand"} == {("sony",), ("jbl",)}
 
 
+@pytest.mark.private_data
 def test_positive_class_metrics_catch_a_detector_that_always_says_no(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -111,6 +112,7 @@ def test_positive_class_metrics_catch_a_detector_that_always_says_no(
     assert metrics.ood_acc > metrics.ood_recall
 
 
+@pytest.mark.private_data
 def test_attribute_label_review_preserves_queries_and_has_a_complete_ledger() -> None:
     root = Path(__file__).resolve().parents[3]
     ledger = json.loads(
@@ -140,6 +142,7 @@ def test_attribute_label_review_preserves_queries_and_has_a_complete_ledger() ->
     assert changed_ids == set(reviewed)
 
 
+@pytest.mark.private_data
 def test_pre_ml_label_review_preserves_queries_and_critical_labels() -> None:
     root = Path(__file__).resolve().parents[3]
     ledger = json.loads(
@@ -175,6 +178,7 @@ def test_pre_ml_label_review_preserves_queries_and_critical_labels() -> None:
         }
 
 
+@pytest.mark.private_data
 def test_split_membership_lock_rejects_duplicate_ids(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

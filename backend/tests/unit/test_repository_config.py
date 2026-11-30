@@ -28,9 +28,7 @@ def test_rejects_non_origin_cors_values(origin: str) -> None:
         Settings(_env_file=None, cors_allowed_origins=[origin])
 
 
-@pytest.mark.parametrize(
-    "flag", ["enable_ml_reranker", "enable_account_sync", "enable_redirect_telemetry"]
-)
+@pytest.mark.parametrize("flag", ["enable_ml_reranker", "enable_redirect_telemetry"])
 def test_rejects_flags_for_unimplemented_features(flag: str) -> None:
     with pytest.raises(ValidationError, match="not implemented"):
         Settings.model_validate(
@@ -47,6 +45,15 @@ def test_git_rules_keep_examples_and_exclude_private_runtime_files() -> None:
         "frontend/heh_local.db-wal",
         "frontend/build.ipa",
         "ml/artifacts/model.onnx",
+        "infrastructure/backups/staging.dump",
+        "private-database.backup",
+        "docs/review.md",
+        "data/annotations/rows.jsonl",
+        "evidence/private.png",
+        "AGENTS.md",
+        "frontend/AGENTS.md",
+        "HEH_MASTER_PLAN_V2_NLP.txt",
+        "frontend/credentials.json",
     ]
     public = [
         "backend/.env.example",

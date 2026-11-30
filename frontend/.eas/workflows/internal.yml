@@ -1,0 +1,16 @@
+name: Internal release candidate
+on:
+  workflow_dispatch:
+jobs:
+  android:
+    name: Android internal APK
+    type: build
+    params:
+      platform: android
+      profile: rc
+  ios:
+    name: iOS ad hoc candidate
+    type: build
+    params:
+      platform: ios
+      profile: rc

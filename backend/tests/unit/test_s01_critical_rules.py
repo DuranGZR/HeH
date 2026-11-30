@@ -214,6 +214,7 @@ def test_negation_or_scope_asr_and_accessory_guards() -> None:
     )
 
 
+@pytest.mark.private_data
 def test_s01_held_out_acceptance_slice_passes_all_thresholds() -> None:
     """Enforce S01 acceptance slice: 0 overlap, 0 FP must-price/NOT leaks, and target accuracies."""
     from scripts.nlp.evaluate_s01_acceptance import evaluate_s01_acceptance

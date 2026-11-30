@@ -30,6 +30,7 @@ def test_server_uses_validated_settings_and_one_forwarded_header_policy(
                 "log_level": "warning",
                 "server_header": False,
                 "proxy_headers": False,
+                "access_log": False,
             },
         )
     ]

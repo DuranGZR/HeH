@@ -327,6 +327,7 @@ def test_annotation_validator_rejects_bad_spans_overlaps_pii_and_duplicates(tmp_
     assert "duplicate normalized query" in res_dup.errors[0]
 
 
+@pytest.mark.private_data
 def test_committed_w7_seed_dataset_and_manifest_match_frozen_gate() -> None:
     """Validate frozen 250-sample seed corpus and manifest parity for Gate-NLP-A."""
     seed_path = _REPO_ROOT / "data" / "annotations" / "seed-v1.jsonl"

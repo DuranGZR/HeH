@@ -35,6 +35,9 @@ def test_full_comparison_validates_artifacts_and_never_promotes(tmp_path, monkey
     ]
     splits = {s: rows for s in ("train", "dev", "test")}
     monkeypatch.setattr(compare, "load_splits", lambda: ({}, splits))
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(compare, "MANIFEST", manifest)
     manifest_hash = hashlib.sha256(
         compare.MANIFEST.read_bytes().replace(b"\r\n", b"\n")
     ).hexdigest()

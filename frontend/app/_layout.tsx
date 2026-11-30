@@ -5,6 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { getSharedQueryClient } from "@/api";
 import { LocalStoreProvider } from "@/services/storage";
+import { AccountProvider } from "@/services/account/AccountProvider";
 import { HehThemeProvider, useHehTheme } from "@/theme";
 
 function ThemedRootStack() {
@@ -32,7 +33,9 @@ export default function RootLayout() {
       <QueryClientProvider client={getSharedQueryClient()}>
         <HehThemeProvider>
           <LocalStoreProvider>
-            <ThemedRootStack />
+            <AccountProvider>
+              <ThemedRootStack />
+            </AccountProvider>
           </LocalStoreProvider>
         </HehThemeProvider>
       </QueryClientProvider>

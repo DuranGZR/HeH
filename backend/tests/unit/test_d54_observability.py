@@ -91,6 +91,7 @@ def test_aggregate_emission_is_bounded_and_contains_only_safe_values(
     assert set(payload) == {
         "process_id",
         "candidate_model_version",
+        "parser_version",
         "manifest_sha256",
         "outcomes",
         "duration_ms",

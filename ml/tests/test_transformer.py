@@ -51,6 +51,9 @@ def test_full_training_selects_on_dev_and_reloads_local_checkpoint(tmp_path, mon
     ]
     splits = {"train": rows * 2 + rows[:1], "dev": rows, "test": rows}
     monkeypatch.setattr(train, "load_splits", lambda: ({"source_files": []}, splits))
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(train, "MANIFEST", manifest)
     config = tmp_path / "tiny.toml"
     config.write_text(
         'model="dbmdz/bert-base-turkish-cased"\nseed=42\nepochs=2\nbatch_size=2\naccumulation=2\nlearning_rate=0.001\nweight_decay=0.01\nmax_length=32\n',

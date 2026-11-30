@@ -8,7 +8,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from heh_api import __version__
 from heh_api.api.v1 import api_v1_router
+from heh_api.application.accounts import create_account_services
 from heh_api.core.config import Settings, get_settings
+from heh_api.core.error_reporting import create_error_reporter
 from heh_api.core.exceptions import register_exception_handlers
 from heh_api.core.feature_flags import NLPFeatureFlags
 from heh_api.core.logging import configure_logging
@@ -30,6 +32,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings = settings or get_settings()
     configure_logging(resolved_settings.log_level)
     metrics = NLPMetrics()
+    accounts = create_account_services(resolved_settings)
+    reporter = create_error_reporter(resolved_settings)
 
     worker = (
         ShadowProcess(resolved_settings.nlp_model_bundle)
@@ -47,11 +51,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             flags.disable()
             metrics.record("startup_unavailable")
             metrics.flush(force=True)
+
         try:
             yield
         finally:
             flags.disable()
             metrics.flush(force=True)
+            if accounts is not None:
+                accounts.close()
+            if reporter is not None:
+                reporter.close(timeout=0.5)
 
     application = FastAPI(
         title="HEH API",
@@ -61,6 +70,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     application.state.mapping_snapshot = load_mapping_snapshot()
+    application.state.account_services = accounts
+    application.state.error_reporter = reporter
+    application.state.enable_hsts = resolved_settings.env in {"staging", "production"}
     application.state.nlp_flags = flags
     application.state.nlp_metrics = metrics
     application.state.query_understanding_adapter = (
@@ -90,8 +102,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             CORSMiddleware,
             allow_origins=cors_origins,
             allow_credentials=False,
-            allow_methods=["GET", "POST", "OPTIONS"],
-            allow_headers=["Content-Type", "X-Request-ID"],
+            allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+            allow_headers=["Content-Type", "X-Request-ID", "Authorization"],
             expose_headers=["X-Request-ID"],
         )
 

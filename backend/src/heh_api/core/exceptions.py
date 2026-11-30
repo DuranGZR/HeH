@@ -12,7 +12,7 @@ from heh_api.core.logging import (
     reset_request_id,
     set_request_id,
 )
-from heh_api.core.middleware import resolve_safe_request_id
+from heh_api.core.middleware import resolve_safe_request_id, security_headers
 from heh_api.domain.verification import MappingVersionConflictError, UnsafeUrlConstructionError
 from heh_api.schemas.errors import ApiErrorDetail, build_error_payload
 
@@ -56,6 +56,7 @@ def _error_json_response(
     code: str,
     message: str,
     details: tuple[ApiErrorDetail, ...] = (),
+    extra_headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     request_id = _extract_request_id(request)
     return JSONResponse(
@@ -66,7 +67,11 @@ def _error_json_response(
             message=message,
             details=details,
         ),
-        headers={"X-Request-ID": request_id},
+        headers={
+            **security_headers(enable_hsts=request.app.state.enable_hsts),
+            **(extra_headers or {}),
+            "X-Request-ID": request_id,
+        },
     )
 
 
@@ -140,6 +145,11 @@ def register_exception_handlers(application: FastAPI) -> None:
             request=request,
             status_code=exc.status_code,
             code=f"HTTP_{exc.status_code}",
+            extra_headers={
+                name: value
+                for name, value in (exc.headers or {}).items()
+                if name.lower() in {"www-authenticate", "retry-after"}
+            },
             message=_clamp_safe_text(
                 str(exc.detail or ""),
                 max_len=320,
@@ -155,6 +165,15 @@ def register_exception_handlers(application: FastAPI) -> None:
         request_id = _extract_request_id(request)
         token = set_request_id(request_id)
         try:
+            reporter = request.app.state.error_reporter
+            if reporter is not None:
+                reporter.capture_event(
+                    {
+                        "exception": {"values": [{"type": type(exc).__name__}]},
+                        "tags": {"nlp_mode": request.app.state.nlp_flags.mode},
+                        "extra": {"request_id": request_id},
+                    }
+                )
             _LOGGER.error(
                 "unhandled_exception",
                 extra={"event": "unhandled_exception", "error_type": type(exc).__name__},

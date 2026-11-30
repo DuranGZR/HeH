@@ -9,6 +9,8 @@ from queue import Empty, Full, Queue
 from threading import Lock, Thread
 from time import monotonic
 
+import psutil
+
 from heh_api.domain.search_intent import InputSourceKind
 from heh_api.services.model_registry import D50_FP32
 from heh_api.services.shadow_worker import ShadowComparison
@@ -104,6 +106,11 @@ class ShadowProcess:
         self._closed = True
         process = self._process
         if process is not None and process.poll() is None:
+            # Windows venv launchers can own the actual Python worker as a child.
+            with suppress(psutil.NoSuchProcess, psutil.AccessDenied):
+                for child in reversed(psutil.Process(process.pid).children(recursive=True)):
+                    with suppress(psutil.NoSuchProcess):
+                        child.kill()
             with suppress(OSError):
                 process.kill()
         self._offer(None)

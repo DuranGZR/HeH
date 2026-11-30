@@ -14,6 +14,7 @@ def main() -> None:
         log_level=settings.log_level.lower(),
         server_header=False,
         proxy_headers=False,
+        access_log=False,  # RequestContextMiddleware emits route templates without client URLs.
     )
 
 

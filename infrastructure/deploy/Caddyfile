@@ -1,0 +1,12 @@
+# Run on the TLS host in front of the existing loopback-only API port.
+# Access logging stays disabled: URLs can contain personal search criteria.
+{$HEH_STAGING_DOMAIN} {
+	request_body {
+		max_size 64KB
+	}
+	header -Server
+	reverse_proxy 127.0.0.1:{$HEH_API_PORT:8000} {
+		header_up X-Forwarded-For {remote_host}
+		header_up -X-Real-IP
+	}
+}
