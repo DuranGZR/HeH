@@ -137,6 +137,16 @@ jobs:
       - name: Run unit tests
         run: pnpm test:ci
 
+      - name: Verify widget plugin repeatability and iOS isolated layouts
+        run: |
+          pnpm test:widgets
+          node scripts/verify-ios-widget-registry.cjs
+
+      - name: Verify generated Android widgets with actual SDK tools
+        run: |
+          pnpm exec expo prebuild --platform android --no-install
+          node scripts/verify-native-widgets.cjs
+
       - name: Verify Expo configuration and platform bundles
         env:
           EXPO_PUBLIC_HEH_API_URL: https://api.example.invalid

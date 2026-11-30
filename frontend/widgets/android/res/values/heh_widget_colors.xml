@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="heh_widget_background">#ECDFC6</color>
+    <color name="heh_widget_foreground">#1A2238</color>
+    <color name="heh_widget_action">#1A2238</color>
+    <color name="heh_widget_action_text">#ECDFC6</color>
+</resources>

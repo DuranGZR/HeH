@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:gravity="center_vertical" android:padding="12dp" android:background="@drawable/heh_widget_background">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/heh_widget_brand" android:textColor="@color/heh_widget_foreground"
+        android:textSize="22sp" android:textStyle="bold" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="8dp">
+        <TextView android:id="@+id/heh_voice" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" android:minHeight="48dp" android:gravity="center" android:padding="8dp"
+            android:background="@drawable/heh_widget_action" android:textColor="@color/heh_widget_action_text"
+            android:textSize="14sp" android:text="@string/heh_widget_voice" android:clickable="true" android:focusable="true" />
+        <TextView android:id="@+id/heh_text" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" android:minHeight="48dp" android:layout_marginStart="8dp"
+            android:gravity="center" android:padding="8dp" android:background="@drawable/heh_widget_action"
+            android:textColor="@color/heh_widget_action_text" android:textSize="14sp"
+            android:text="@string/heh_widget_text" android:clickable="true" android:focusable="true" />
+    </LinearLayout>
+</LinearLayout>

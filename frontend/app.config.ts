@@ -60,19 +60,15 @@ const config: ExpoConfig = {
             description: "Ana ekrandan sesli veya yazılı ürün aramasını tek dokunuşla başlat.",
             ios: {
               supportedFamilies: ["systemSmall", "systemMedium"],
+              initialLayout: "./widgets/HehQuickSearchWidget.tsx",
               contentMarginsDisabled: true,
             },
-            android: {
-              minWidth: 110,
-              minHeight: 110,
-              targetCellWidth: 2,
-              targetCellHeight: 2,
-              resizeMode: "both",
-            },
+            android: null,
           },
         ],
       },
     ],
+    "./plugins/withHehAndroidWidgets.cjs",
   ],
   extra: {
     eas: {

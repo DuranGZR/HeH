@@ -36,6 +36,7 @@ const mockReplace = jest.fn();
 let mockRouteParams: Record<string, string> = { mode: "text" };
 
 jest.mock("expo-router", () => ({
+  useIsFocused: () => true,
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
   useLocalSearchParams: () => mockRouteParams,
 }));

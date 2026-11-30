@@ -27,6 +27,7 @@ import { HehThemeProvider } from "../src/theme";
 const mockPush = jest.fn();
 
 jest.mock("expo-router", () => ({
+  useIsFocused: () => true,
   useRouter: () => ({
     push: mockPush,
     replace: jest.fn(),

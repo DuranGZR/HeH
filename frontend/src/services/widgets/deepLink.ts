@@ -15,12 +15,13 @@ export type WidgetRouteTarget =
 
 /** Build a safe allowlisted widget deep-link URI for launching HEH search. */
 export function buildWidgetSearchUri(mode: SearchInputMode): string {
+  if (mode !== "voice" && mode !== "text") throw new Error("Invalid widget search mode");
   return `${WIDGET_SCHEME}://search?mode=${mode}`;
 }
 
 /** Normalize an Expo Router `mode` query param safely without throwing. */
 export function normalizeSearchModeParam(rawMode: string | string[] | undefined): SearchInputMode {
-  const candidate = Array.isArray(rawMode) ? rawMode[0] : rawMode;
+  const candidate = Array.isArray(rawMode) ? undefined : rawMode;
   return candidate === "voice" ? "voice" : "text";
 }
 
@@ -29,13 +30,20 @@ export function normalizeSearchModeParam(rawMode: string | string[] | undefined)
  * Rejects non-`heh` schemes, arbitrary routes, and unknown modes without throwing.
  */
 export function parseWidgetDeepLink(rawUrl: string | null | undefined): WidgetRouteTarget {
-  if (!rawUrl || !rawUrl.trim()) {
+  if (!rawUrl) {
     return { destination: "home", reason: "empty" };
+  }
+  if (
+    rawUrl.length > 256 ||
+    /[\s\\#]/.test(rawUrl) ||
+    Array.from(rawUrl).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)
+  ) {
+    return { destination: "home", reason: "invalid_scheme" };
   }
 
   let parsed: URL;
   try {
-    parsed = new URL(rawUrl.trim());
+    parsed = new URL(rawUrl);
   } catch {
     return { destination: "home", reason: "invalid_scheme" };
   }
@@ -57,6 +65,11 @@ export function parseWidgetDeepLink(rawUrl: string | null | undefined): WidgetRo
 
   if (!isSearchRoute) {
     return { destination: "home", reason: "unknown_route" };
+  }
+
+  // Only published widget URIs enter here; q/replayId and duplicate keys are never external commands.
+  if (!/^heh:(?:\/\/search|\/\/\/search)\?mode=(voice|text)$/.test(rawUrl)) {
+    return { destination: "home", reason: "invalid_mode" };
   }
 
   const rawMode = parsed.searchParams.get("mode");
