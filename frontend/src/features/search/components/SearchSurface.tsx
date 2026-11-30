@@ -493,7 +493,11 @@ export function SearchSurface({
               : null,
           ]}
         >
-          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <View
+            pointerEvents="none"
+            testID="surface-ambient-background"
+            style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}
+          >
             <Svg
               width="100%"
               height="100%"

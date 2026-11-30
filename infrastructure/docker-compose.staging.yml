@@ -1,11 +1,15 @@
-# Staging / hardened API + PostgreSQL stack overlay.
+# Staging / hardened API + PostgreSQL stack overlay (Docker Compose 2.24+).
 # Validate:
 #   docker compose -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.staging.yml config -q
 # Run (requires staging .env file or exported variables — never commit .env):
 #   docker compose --env-file infrastructure/.env.staging -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.staging.yml up -d --build
 
+name: heh-staging
+
 services:
   postgres:
+    container_name: heh-postgres-staging
+    ports: !reset []
     environment:
       POSTGRES_DB: ${HEH_POSTGRES_DB:-heh_staging}
       POSTGRES_USER: ${HEH_POSTGRES_USER:-heh}

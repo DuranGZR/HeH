@@ -354,7 +354,7 @@ def test_container_and_staging_files_enforce_non_root_and_env_hygiene() -> None:
 
     assert "USER heh" in dockerfile
     assert "HEALTHCHECK" in dockerfile
-    assert "--no-server-header" in dockerfile
+    assert 'CMD ["python", "-m", "heh_api"]' in dockerfile
     assert ".env" in dockerignore
     assert "read_only: true" in staging_compose
     assert "no-new-privileges:true" in staging_compose

@@ -60,7 +60,7 @@ def tokenizer(tmp_path):
         newline="\n",
     )
     return BertTokenizerFast(
-        vocab_file=str(vocab), do_lower_case=False, strip_accents=False, model_max_length=512
+        vocab=str(vocab), do_lower_case=False, strip_accents=False, model_max_length=512
     )
 
 

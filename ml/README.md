@@ -2,6 +2,13 @@
 
 Bu ortam API'den ayrıdır. Python 3.12 ve `uv.lock` ile kurulur:
 
+29.11 genel denetimiyle güncel ortam Transformers `5.24.1`, ONNX `1.22.0` ve
+pytest `9.2.0` kullanır. W9/W10 eğitim ve D49 ölçüm raporları kendi kayıtlı eski
+paket sürümlerinin tarihsel kanıtıdır; yeniden yazılmadı. Aynı gerçek checkpoint
+yeni Transformers ile 625 ham + 625 normalize sorguda span/kategori/OOD kararlarını
+%100 korudu: [parity kanıtı](../docs/quality/repository-audit-model-parity.json).
+Bu, yeni ortamda tam GPU eğitim tekrarı veya bağımsız ürün kabulü değildir.
+
 ```powershell
 cd ml
 uv sync --frozen --extra training --extra export --dev --python 3.12

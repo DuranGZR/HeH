@@ -1,0 +1,53 @@
+{
+  "reference": "Transformers 4.57.6 D49 torch",
+  "candidate": "Transformers 5.24.1",
+  "checkpoint_sha256": "92e366d8a71853e5587d1323da0509e994f549adb7fdb6933c60a0b1567b1b69",
+  "parity": {
+    "raw": {
+      "n": 625,
+      "agreement": {
+        "spans": 1.0,
+        "category": 1.0,
+        "ood": 1.0
+      },
+      "word_label_agreement": 1.0,
+      "span_counts": {
+        "tp": 1999,
+        "fp": 0,
+        "fn": 0
+      },
+      "max_absolute_logit_error": {
+        "slots": 0.0,
+        "category": 0.0,
+        "ood": 0.0
+      },
+      "changed_span_ids": [],
+      "parity_pass": true
+    },
+    "normalized": {
+      "n": 625,
+      "agreement": {
+        "spans": 1.0,
+        "category": 1.0,
+        "ood": 1.0
+      },
+      "word_label_agreement": 1.0,
+      "span_counts": {
+        "tp": 1995,
+        "fp": 0,
+        "fn": 0
+      },
+      "max_absolute_logit_error": {
+        "slots": 0.0,
+        "category": 0.0,
+        "ood": 0.0
+      },
+      "changed_span_ids": [],
+      "parity_pass": true
+    }
+  },
+  "reports_sha256": {
+    "artifacts\\d49-torch.json": "7cab4f504f9313b6c7e85fa85aab817192d44b05cc9200a50f09b6d11bad5ee9",
+    "artifacts\\audit-transformers5-torch.json": "58102a3ff122f02b6d2a120f8f9d0230bc10d6302d071b055c3568ba60a91c28"
+  }
+}

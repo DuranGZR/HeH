@@ -324,10 +324,7 @@ export default function SearchEntryScreen() {
         onClose={() => setMenuOpen(false)}
         onReplayHistoryItem={(entry) => {
           setMenuOpen(false);
-          setEditingQuery(false);
-          setQueryText(entry.rawQuery);
-          prevRouteKeyRef.current = `replay:${entry.id}`;
-          void replaySavedIntent(entry);
+          router.replace({ pathname: "/search", params: { mode: "text", replayId: entry.id } });
         }}
       />
     </SearchSurface>

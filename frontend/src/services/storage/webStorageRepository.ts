@@ -1,3 +1,4 @@
+import { isHistoryIntent } from "./historySnapshot";
 import {
   DEFAULT_APP_SETTINGS,
   HISTORY_RETENTION_MS,
@@ -50,8 +51,11 @@ function readWebStorage(): SerializedWebStore {
             typeof item.id === "string" &&
             typeof item.rawQuery === "string" &&
             typeof item.mappingVersion === "string" &&
-            Boolean(item.intent) &&
-            typeof item.createdAt === "number",
+            isHistoryIntent(item.intent) &&
+            typeof item.summaryText === "string" &&
+            (item.inputSource === "text" || item.inputSource === "voice") &&
+            Number.isFinite(item.appliedCount) &&
+            Number.isFinite(item.createdAt),
         )
       : [];
     return {
@@ -82,22 +86,13 @@ export class WebLocalRepository implements LocalStorageRepository {
   constructor(private readonly persistent = true) {}
 
   async initialize(): Promise<void> {
-    if (!this.cache) {
-      const stored = this.persistent
-        ? readWebStorage()
-        : { settings: DEFAULT_APP_SETTINGS, history: [] };
-      const history = stored.history.filter(
-        (entry) => entry.createdAt > Date.now() - HISTORY_RETENTION_MS,
-      );
-      const next = { settings: stored.settings, history };
-      if (this.persistent && history.length !== stored.history.length) writeWebStorage(next);
-      this.cache = next;
-    }
+    this.ensureState();
   }
 
-  private async ensureState(): Promise<SerializedWebStore> {
-    await this.initialize();
-    const state = this.cache ?? { settings: DEFAULT_APP_SETTINGS, history: [] };
+  private ensureState(): SerializedWebStore {
+    const state =
+      this.cache ??
+      (this.persistent ? readWebStorage() : { settings: DEFAULT_APP_SETTINGS, history: [] });
     const history = state.history.filter(
       (entry) => entry.createdAt > Date.now() - HISTORY_RETENTION_MS,
     );
@@ -107,16 +102,17 @@ export class WebLocalRepository implements LocalStorageRepository {
       this.cache = next;
       return next;
     }
+    this.cache = state;
     return state;
   }
 
   async getSettings(): Promise<AppSettings> {
-    const state = await this.ensureState();
+    const state = this.ensureState();
     return state.settings;
   }
 
   async updateSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
-    const state = await this.ensureState();
+    const state = this.ensureState();
     const nextSettings: AppSettings = {
       themeMode:
         patch.themeMode !== undefined
@@ -143,17 +139,17 @@ export class WebLocalRepository implements LocalStorageRepository {
   }
 
   async listHistory(): Promise<readonly SearchHistoryEntry[]> {
-    const state = await this.ensureState();
+    const state = this.ensureState();
     return state.history;
   }
 
   async getHistoryEntry(id: string): Promise<SearchHistoryEntry | null> {
-    const state = await this.ensureState();
+    const state = this.ensureState();
     return state.history.find((item) => item.id === id) ?? null;
   }
 
   async saveHistoryEntry(input: SaveHistoryEntryInput): Promise<SearchHistoryEntry | null> {
-    const state = await this.ensureState();
+    const state = this.ensureState();
     if (!state.settings.historyEnabled) {
       return null;
     }
@@ -183,7 +179,7 @@ export class WebLocalRepository implements LocalStorageRepository {
   }
 
   async deleteHistoryEntry(id: string): Promise<void> {
-    const state = await this.ensureState();
+    const state = this.ensureState();
     const next = {
       settings: state.settings,
       history: state.history.filter((item) => item.id !== id),
@@ -193,7 +189,7 @@ export class WebLocalRepository implements LocalStorageRepository {
   }
 
   async clearHistory(): Promise<number> {
-    const state = await this.ensureState();
+    const state = this.ensureState();
     const removed = state.history.length;
     const next = { settings: state.settings, history: [] };
     if (this.persistent) writeWebStorage(next);

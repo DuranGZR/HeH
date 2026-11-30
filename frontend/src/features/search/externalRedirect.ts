@@ -105,10 +105,8 @@ export async function launchSafeProviderRedirect(
       typeof window !== "undefined" &&
       typeof window.open === "function"
     ) {
-      const openedWin = window.open(url, "_blank", "noopener,noreferrer");
-      if (!openedWin) {
-        throw new Error("Popup blocked");
-      }
+      // noopener intentionally returns null even when the tab opened; never open it twice.
+      window.open(url, "_blank", "noopener,noreferrer");
       return;
     }
     await Linking.openURL(url);
@@ -119,7 +117,7 @@ export async function launchSafeProviderRedirect(
   const openFallback = deps?.openFallbackUrl ?? openDefaultUrl;
 
   try {
-    const supported = await canOpen(rawUrl);
+    const supported = Platform.OS === "web" && !deps?.canOpenUrl ? true : await canOpen(rawUrl);
     if (supported) {
       await openPrimary(rawUrl);
       return {

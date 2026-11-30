@@ -21,10 +21,10 @@ jobs:
         working-directory: backend
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Set up uv and Python
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
         with:
           python-version: "3.12"
           enable-cache: true
@@ -60,25 +60,27 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_DB: heh
+          POSTGRES_DB: heh_test_ci
           POSTGRES_USER: heh
           POSTGRES_PASSWORD: heh_ci_ephemeral_pg_password
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U heh -d heh"
+          --health-cmd "pg_isready -U heh -d heh_test_ci"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Validate local PostgreSQL Compose definition
-        run: docker compose -f infrastructure/docker-compose.yml config -q
+        run: |
+          docker compose -f infrastructure/docker-compose.yml config -q
+          docker compose --env-file infrastructure/.env.staging.example -f infrastructure/docker-compose.yml -f infrastructure/docker-compose.staging.yml config -q
 
       - name: Set up uv and Python
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
         with:
           python-version: "3.12"
           enable-cache: true
@@ -91,7 +93,8 @@ jobs:
       - name: Verify live PostgreSQL migrations & /health/ready integration
         working-directory: backend
         env:
-          HEH_DATABASE_URL: postgresql://heh:heh_ci_ephemeral_pg_password@127.0.0.1:5432/heh
+          HEH_DATABASE_URL: postgresql://heh:heh_ci_ephemeral_pg_password@127.0.0.1:5432/heh_test_ci
+          HEH_TEST_DATABASE_URL: postgresql://heh:heh_ci_ephemeral_pg_password@127.0.0.1:5432/heh_test_ci
         run: uv run alembic upgrade head && uv run pytest -m integration -q
 
   frontend-quality:
@@ -102,15 +105,15 @@ jobs:
         working-directory: frontend
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        uses: pnpm/action-setup@a8198c4bff370c8506180b035930dea56dbd5288 # v5
         with:
           version: "12.10.1"
 
       - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: "frontend/.node-version"
           cache: "pnpm"
@@ -131,6 +134,15 @@ jobs:
       - name: Run unit tests
         run: pnpm test:ci
 
+      - name: Verify Expo configuration and platform bundles
+        env:
+          EXPO_PUBLIC_HEH_API_URL: https://api.example.invalid
+          EXPO_PUBLIC_HEH_USE_MOCK: "0"
+          EXPO_PUBLIC_HEH_USE_MOCK_SPEECH: "0"
+        run: |
+          pnpm exec expo config --type introspect --json > /tmp/heh-expo-config.json
+          pnpm exec expo export --platform all --output-dir dist/ci
+
   ml-quality:
     name: Offline ML Quality
     runs-on: ubuntu-latest
@@ -139,9 +151,9 @@ jobs:
         working-directory: ml
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Set up isolated ML Python
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
         with:
           python-version: "3.12"
           enable-cache: true

@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-29",
+  "base_commit": "87bab025d34bbe902242c2db41aeb289fc0fa30b",
+  "software": {
+    "backend_unit": 251,
+    "postgres_integration": 4,
+    "ml": 53,
+    "frontend": 111,
+    "frontend_suites": 23
+  },
+  "dependency_audits": {
+    "backend": {
+      "reported_vulnerabilities": 0,
+      "report_sha256": "d91f1a2b29ada02df2d7b63f5eced1250471d2a79e65bf4b70fdb5d02376e307"
+    },
+    "ml": {
+      "reported_vulnerabilities": 0,
+      "report_sha256": "930d9389cc85bea7064b334795673512394fa9851b8b4cdbe4de463a29f71b39"
+    },
+    "frontend": {
+      "reported_vulnerabilities": 0,
+      "report_sha256": "c54c0572cf8a09462ca22ed92ce730742ae784f414643adb0b15e6bcb9b9f8c1"
+    }
+  },
+  "model_parity_report": "repository-audit-model-parity.json",
+  "browser": {
+    "backend": "real local container; synthetic HTTPS host intercepted by Playwright",
+    "replay_edited_price": [
+      "1500",
+      "2500"
+    ],
+    "parse_calls_after_replay": 1,
+    "external_launch_attempts": 1,
+    "external_network_to_provider": false,
+    "viewport_widths_without_horizontal_overflow": [
+      360,
+      390,
+      1280
+    ],
+    "maximum_background_scale_tested": 1.055
+  },
+  "docker": {
+    "uid": 10001,
+    "port_from_env": 8765,
+    "db_status": "degraded",
+    "parse_http_status": 200,
+    "torch_and_transformers_absent": true,
+    "private_env_absent": true
+  },
+  "labels_or_split_membership_changed": false,
+  "remote_ci_for_current_changes": "NOT_RUN",
+  "physical_device_acceptance": "VERIFY_REQUIRED",
+  "release_gate": "BLOCKED",
+  "completed_on": "2026-11-30",
+  "staging": {
+    "project": "heh-staging",
+    "volume": "heh-staging_heh_postgres_data",
+    "database_host_port_published": false,
+    "old_volumes_modified": false
+  },
+  "cleanup": {
+    "task_browser_process_trees": "CLOSED",
+    "task_containers": "REMOVED"
+  }
+}

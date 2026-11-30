@@ -6,9 +6,9 @@ requires-python = ">=3.12,<3.14"
 dependencies = ["scikit-learn>=1.7,<2"]
 
 [project.optional-dependencies]
-tokenizer = ["transformers==4.57.6"]
-training = ["transformers==4.57.6", "torch==2.8.0", "psutil>=7,<8", "pyyaml>=6,<7"]
-export = ["onnx==1.19.1", "onnxruntime==1.23.2", "onnxconverter-common==1.16.0"]
+tokenizer = ["transformers==5.24.1"]
+training = ["transformers==5.24.1", "torch==2.8.0", "psutil>=7,<8", "pyyaml>=6,<7"]
+export = ["onnx==1.22.0", "onnxruntime==1.23.2", "onnxconverter-common==1.16.0"]
 
 [[tool.uv.index]]
 name = "pytorch-cuda"
@@ -27,7 +27,7 @@ torch = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8,<9", "ruff>=0.9,<1"]
+dev = ["pytest>=9.0.3,<10", "ruff>=0.9,<1"]
 
 [tool.uv]
 package = false

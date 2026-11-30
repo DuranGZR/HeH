@@ -104,6 +104,25 @@ class Settings(BaseSettings):
         origins = [origin.rstrip("/") for origin in parsed if origin.rstrip("/")]
         if any(origin == "*" for origin in origins):
             raise ValueError("Wildcard '*' is not allowed in cors_allowed_origins")
+        for origin in origins:
+            try:
+                parsed_origin = urlparse(origin)
+                if (
+                    parsed_origin.scheme not in {"http", "https"}
+                    or not parsed_origin.hostname
+                    or parsed_origin.username
+                    or parsed_origin.password
+                    or parsed_origin.path
+                    or parsed_origin.query
+                    or parsed_origin.fragment
+                    or any(c.isspace() for c in origin)
+                ):
+                    raise ValueError("Invalid origin")
+                _ = parsed_origin.port
+            except ValueError as exc:
+                raise ValueError(
+                    "CORS entries must be HTTP(S) origins without paths or credentials"
+                ) from exc
         return origins
 
     @field_validator("trusted_proxies", mode="before")
@@ -181,6 +200,8 @@ class Settings(BaseSettings):
                         f"secret_key must be at least {_MIN_PROD_SECRET_LENGTH} characters "
                         "when account sync is enabled in staging/production"
                     )
+        if self.enable_ml_reranker or self.enable_account_sync or self.enable_redirect_telemetry:
+            raise ValueError("ML reranker, account sync and redirect telemetry are not implemented")
         return self
 
 

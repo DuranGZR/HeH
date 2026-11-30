@@ -192,6 +192,7 @@ export function parseTurkishPriceDraft(raw: string): string | null {
   }
   let normalized = cleaned;
   if (cleaned.includes(",")) {
+    if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+),\d{1,2}$/.test(cleaned)) return null;
     normalized = cleaned.replace(/\./g, "").replace(",", ".");
   } else if (/^\d{1,3}(?:\.\d{3})+$/.test(cleaned)) {
     normalized = cleaned.replace(/\./g, "");
@@ -224,6 +225,19 @@ export function updatePriceCriterionInIntent(
     return null;
   }
 
+  if (isPriceValueOutput(target.value)) {
+    const amountKey = (value: string | number | null | undefined): string =>
+      String(value ?? "0")
+        .replace(/(\.\d*?)0+$/, "$1")
+        .replace(/\.$/, "");
+    if (
+      amountKey(target.value.min_amount) === amountKey(minAmount) &&
+      (target.value.max_amount == null ? null : amountKey(target.value.max_amount)) ===
+        (maxAmount === null ? null : amountKey(maxAmount))
+    )
+      return intent;
+  }
+
   const operator: SearchCriterionNodeOutput["operator"] =
     minAmount !== null && maxAmount !== null ? "between" : minAmount !== null ? "gte" : "lte";
 
@@ -240,8 +254,8 @@ export function updatePriceCriterionInIntent(
     minAmount !== null && maxAmount !== null
       ? `${formatLabelNumber(minAmount)}-${formatLabelNumber(maxAmount)} TL`
       : minAmount !== null
-        ? `${formatLabelNumber(minAmount)} TL üzeri`
-        : `${formatLabelNumber(maxAmount ?? "0")} TL altı`;
+        ? `En az ${formatLabelNumber(minAmount)} TL`
+        : `En fazla ${formatLabelNumber(maxAmount ?? "0")} TL`;
 
   const updatedNode: SearchCriterionNodeOutput = {
     ...target,

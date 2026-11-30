@@ -1,1 +1,5 @@
 src/api/generated.ts
+dist/
+web-build/
+coverage/
+.expo/

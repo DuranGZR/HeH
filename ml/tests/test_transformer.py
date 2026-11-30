@@ -18,7 +18,7 @@ def test_full_training_selects_on_dev_and_reloads_local_checkpoint(tmp_path, mon
 
     vocab = tmp_path / "vocab.txt"
     vocab.write_text("[PAD]\n[UNK]\n[CLS]\n[SEP]\n[MASK]\nSony\nJBL\n", encoding="utf-8")
-    tokenizer = BertTokenizerFast(vocab_file=str(vocab), do_lower_case=False)
+    tokenizer = BertTokenizerFast(vocab=str(vocab), do_lower_case=False)
     monkeypatch.setattr(train.AutoTokenizer, "from_pretrained", lambda *a, **kw: tokenizer)
     monkeypatch.setattr(
         train.AutoModel,

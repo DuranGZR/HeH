@@ -206,6 +206,9 @@ export function resolveDefaultSpeechProvider(options?: {
   const envMockFlag =
     typeof process !== "undefined" ? process.env.EXPO_PUBLIC_HEH_USE_MOCK_SPEECH : undefined;
   const shouldUseMock = options?.useMock ?? envMockFlag === "1";
+  if (shouldUseMock && typeof __DEV__ !== "undefined" && !__DEV__) {
+    throw new Error("Mock speech is restricted to development builds");
+  }
   if (shouldUseMock) {
     return new MockSpeechProvider(options?.mockOptions);
   }

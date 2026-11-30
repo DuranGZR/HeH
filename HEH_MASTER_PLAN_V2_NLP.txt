@@ -18,7 +18,7 @@ Eski önerilen klasör adları mevcut frontend/ ve backend/ yapısını yeniden 
 emri değildir. Güncel sözleşme ve uygulanmış semantik düzeltmeler ADR-0015'te korunur.
 
 GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
-- W4 / D16–D20: M0 kuralları mevcut; parser 1.1.1. Son backend koşumu 232 test PASS.
+- W4 / D16–D20: M0 kuralları mevcut; parser 1.1.1. Son backend koşumu 251 test PASS.
 - W5–W6 / D21–D30: yazı/ses yazılımı mevcut. Gerçek iOS/Android metin, mikrofon,
   izin, kesinti ve dış uygulama dönüşü kabulü VERIFY_REQUIRED.
 - W7–W8 / D31–D40: ontology/validator, 625 geliştirme sorgusu, 437/94/94 grup split'i
@@ -70,8 +70,16 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
 - W15: güvenlik kodu ve staging tanımı var; canlı deploy/rollback doğrulanmadı.
   W16–W18 yük/pilot/mağaza/yayın kabulü tamam değil. Yayın kapısı BLOCKED.
 - Güncel kanıt: docs/quality/nlp-w8-gate.md ve docs/quality/nlp-quality-iteration.md;
-  frontend son kalite koşumu 21 paket/97 test PASS; izole ML 53 test PASS.
+  frontend son kalite koşumu 23 test paketi/111 test PASS; izole ML 53 test PASS.
   Yazılım PASS, cihaz kabulü değildir.
+- Kullanıcının genel uygulama denetimi (29–30.11): veri kaybı/config/env/ignore,
+  SQLite transaction/yaşam döngüsü, geçmiş replay, fiyat semantiği, platform
+  paketleme ve güvenlik bağımlılıkları düzeltildi. 4 PostgreSQL testi yalnız
+  silinebilir heh_test_audit DB'sinde geçti; üç platform export ve Docker PASS.
+  Güncel bağımlılık taramaları 0 bilinen bulgu; yeni Transformers ile 625 ham ve
+  625 normalize model kararı %100 eşdeğer. Eğitim/gold etiketleri değiştirilmedi.
+  Kanıt: docs/quality/repository-audit-2026-11-29.md. Uzak CI bu düzeltmeler için
+  henüz çalıştırılmadı; fiziksel/bağımsız kabul ve yayın kapısı açık kalır.
 - Devam noktası: W11 / D51 ONNX adapter/registry ve güvenli fallback.
   W8 veri standardı ve bağımsız kabul
   eksikleri açık izlenir; gerçek cihaz testleri kullanıcı kararıyla kodlama sonundadır.

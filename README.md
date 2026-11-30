@@ -27,7 +27,11 @@ Eski plandaki tarihli tamamlanma işaretleri güncel kabul kanıtı değildir; g
 
 [Güncel benchmark](docs/quality/nlp-w8-gate.md) · [Düzeltme ve doğrulama kaydı](docs/quality/semantic-safety-audit.md)
 
-W9 başladı: [izole ML ortamı](ml/README.md) ve [ilk gerçek M1 eğitim deneyi](docs/quality/w9-m1-experiment.md)
+[29.11 genel uygulama denetimi](docs/quality/repository-audit-2026-11-29.md),
+env/ignore/CI, veri güvenliği, arama-geçmiş akışı, bağımlılık ve gerçek paketleme
+düzeltmelerini; test sonuçlarını ve kalan cihaz/yayın kabulünü ayrı raporlar.
+
+W9 tamamlandı: [izole ML ortamı](ml/README.md) ve [ilk gerçek M1 eğitim deneyi](docs/quality/w9-m1-experiment.md)
 mevcut. [D43 token/etiket hizalama](docs/quality/w9-d43-alignment.md) iki gerçek
 tokenizer ile 625'er kayıtta geçti. M1 henüz API'ye açılmadı;
 [D44–D45 GPU eğitimi ve karşılaştırması](docs/quality/nlp-w9-gate.md) tamamlandı.
@@ -51,6 +55,11 @@ koruyan replay, 30 gün saklama süresi ve depolama hata bildirimi eklendi.
 - `frontend/`: React Native (`0.88`) + Expo SDK `58` + strict TypeScript mobil istemci (`expo-widgets`, `expo-speech-recognition`)
 - `backend/`: Python (`>=3.12`) + `uv` + FastAPI + Pydantic v2 API, M0 Türkçe deterministik CQU motoru (`infrastructure/nlp/rules`) ve PostgreSQL/Alembic katmanı
 - `infrastructure/`: Yerel geliştirme için PostgreSQL 17 Docker Compose (`docker-compose.yml`)
+- `ml/`: API'den izole eğitim/export/ölçüm kodu; ağırlıklar ve deney çıktıları Git dışıdır.
+- `data/`: Versiyonlu geliştirme anotasyonları, üyelik manifestleri ve ML kavram kataloğu;
+  ham kullanıcı/ses verisi `data/raw/` ve `data/audio/` altında Git dışında kalır.
+- `docs/` ve `evidence/`: ADR, kalite raporu ve sürümlü provider kanıtları;
+  özel kayıtlar yalnız `docs/private/` ve `evidence/private/` altında tutulur.
 - `.github/`: Zorunlu CI (`ci.yml`) ve PR/Issue şablonları
 
 ## Modül Sınırları
@@ -61,20 +70,39 @@ koruyan replay, 30 gün saklama süresi ve depolama hata bildirimi eklendi.
 
 ## Hızlı Kurulum ve Kalite Kapıları
 
-Ön koşullar: Node.js `22.x`, `pnpm 12.x`, `uv`, Python `3.12+` (opsiyonel yerel DB için Docker Desktop).
+Ön koşullar: `.node-version` ile sabitlenen Node.js `22.20.0`, `pnpm 12.x`, `uv`, Python `3.12+` (opsiyonel yerel DB için Docker Desktop).
 
 ### Ortam Değişkenleri
 
 - Backend: `cp backend/.env.example backend/.env` (sırlar ve `.env` asla commit edilmez).
 - Frontend: `cp frontend/.env.example frontend/.env` (`EXPO_PUBLIC_HEH_API_URL` mobil cihazın veya emülatörün erişeceği API adresini belirler).
+- Staging: `cp infrastructure/.env.staging.example infrastructure/.env.staging`;
+  yalnız örnekler Git'e girer. DSN içindeki kullanıcı/parola URL-encode edilmelidir.
+- Staging overlay, Docker Compose 2.24+ ile ayrı `heh-staging` projesi/volume'u
+  kullanır; yerel DB'ye bağlanmaz ve PostgreSQL host portu yayınlamaz. Eski volume
+  silinmez/taşınmaz; yeni staging DB kendi migration'ını gerektirir.
+- Release build açık bir HTTPS API adresi ister; mock arama ve mock ses release'de reddedilir.
 
 ### Yerel PostgreSQL 17 & Migration (Opsiyonel)
 
-```bash
-HEH_POSTGRES_PORT=5433 docker compose -f infrastructure/docker-compose.yml up -d --wait
+```powershell
+$env:HEH_POSTGRES_PORT = "5433"
+docker compose -f infrastructure/docker-compose.yml up -d --wait
 cd backend
-HEH_DATABASE_URL=postgresql+psycopg://heh:heh_local_dev@127.0.0.1:5433/heh uv run alembic upgrade head
-HEH_DATABASE_URL=postgresql+psycopg://heh:heh_local_dev@127.0.0.1:5433/heh uv run pytest -m integration -q
+$env:HEH_DATABASE_URL = "postgresql+psycopg://heh:heh_local_dev@127.0.0.1:5433/heh"
+uv run alembic upgrade head
+```
+
+Migration entegrasyon testi tabloları sıfırlar. Normal `heh`/staging DB'sinde
+çalıştırılmaz; `HEH_TEST_DATABASE_URL` açıkça verilmiş `heh_test_*` DB zorunludur.
+Örnek (PowerShell, depo kökünden; yalnız bu test için yeni DB):
+
+```powershell
+docker compose -f infrastructure/docker-compose.yml exec postgres createdb -U heh heh_test_local
+cd backend
+$env:HEH_TEST_DATABASE_URL = "postgresql+psycopg://heh:heh_local_dev@127.0.0.1:5433/heh_test_local"
+uv run pytest -m integration -q
+Remove-Item Env:HEH_TEST_DATABASE_URL
 ```
 
 ### Backend (`backend/`)
@@ -88,8 +116,13 @@ uv run mypy src tests scripts
 uv run pytest -q
 uv run python scripts/eval_m0_golden.py
 uv run python scripts/generate_contracts.py --check
-uv run uvicorn heh_api.main:app --reload
+uv run python -m heh_api
 ```
+
+Bu giriş `HEH_API_HOST`, `HEH_API_PORT` ve log seviyesini uygular; forwarded-IP
+yetkisi yalnız `HEH_TRUSTED_PROXIES` ayarındadır. Hot reload için
+`uv run uvicorn heh_api.main:app --reload --no-proxy-headers` kullanılabilir;
+bu alternatifte host/port Uvicorn CLI argümanlarıyla verilir.
 
 ### API Örneği (`1-RTT POST /api/v1/search/parse`)
 
@@ -110,6 +143,17 @@ pnpm lint
 pnpm typecheck
 pnpm test:ci
 npx expo config --type introspect
+pnpm exec expo export --platform all --output-dir dist/check
 ```
+
+`ios/` ve `android/` Expo config plugin'lerinden üretilen CNG çıktılarıdır;
+asıl kaynaklar `app.config.ts` ve `widgets/` altında kalır. Build/cache/yerel
+DB/model çıktıları Git dışında tutulur. Web sürücüsü native SQLite/WASM yüklemez.
+
+React/React DOM/RSC `19.3.1` güvenlik yamasıyla sabittir. Expo'nun `19.3.0`
+önerisine otomatik dönüşü önlemek için yalnız React ve React DOM sürüm kontrolü
+hariç tutulur; React Native `0.88.1` peer aralığı `^19.3.0` ile uyumludur.
+Diğer SDK paketleri `expo install --check` ile denetlenir. Fiziksel native kabul
+bu yazılım uyumluluk kontrollerinden ayrıdır.
 
 Widget (`expo-widgets`, iOS `group.com.heh.app`) ve sesli arama (`expo-speech-recognition`) izinleri `frontend/app.config.ts` üzerinde tanımlıdır; fiziksel cihaz testleri için `eas.json` `development` profiliyle `expo-dev-client` derlemesi gerekir.

@@ -1,15 +1,7 @@
 import { Platform } from "react-native";
 
-export type SqlParam = string | number | null;
-
-/** Minimal async SQLite interface shared by `expo-sqlite` native runtime and Node/unit test drivers. */
-export interface SqlExecutor {
-  execAsync(sql: string): Promise<void>;
-  runAsync(sql: string, params?: readonly SqlParam[]): Promise<void>;
-  getFirstAsync<T>(sql: string, params?: readonly SqlParam[]): Promise<T | null>;
-  getAllAsync<T>(sql: string, params?: readonly SqlParam[]): Promise<readonly T[]>;
-  closeAsync(): Promise<void>;
-}
+import type { SqlExecutor, SqlParam } from "./sqliteTypes";
+export type { SqlExecutor, SqlParam } from "./sqliteTypes";
 
 /**
  * Open the native `expo-sqlite` database (`heh_local.db`) with WAL journaling enabled.
@@ -22,7 +14,12 @@ export async function openNativeSqliteExecutor(dbName = "heh_local.db"): Promise
   // Load expo-sqlite lazily so web/jest renders without WASM worker headers do not fail at import time.
   const sqliteModule = await import("expo-sqlite");
   const db = await sqliteModule.openDatabaseAsync(dbName);
-  await db.execAsync("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  try {
+    await db.execAsync("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  } catch (error) {
+    await db.closeAsync().catch(() => {});
+    throw error;
+  }
 
   return {
     execAsync: (sql) => db.execAsync(sql),

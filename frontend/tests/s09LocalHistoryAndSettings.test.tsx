@@ -200,6 +200,80 @@ function buildSampleIntent(rawQuery: string): SearchIntentV2Output {
 }
 
 describe("S09 local SQLite storage, settings persistence, opt-out, and live replay", () => {
+  it("keeps both settings when preference changes arrive together", async () => {
+    const repos = [
+      new WebLocalRepository(false),
+      new SqliteLocalRepository(createFakeSqliteExecutor(createBackingDb())),
+    ];
+    for (const repo of repos) {
+      await Promise.all([
+        repo.updateSettings({ themeMode: "dark" }),
+        repo.updateSettings({ historyEnabled: false }),
+      ]);
+      expect(await repo.getSettings()).toMatchObject({ themeMode: "dark", historyEnabled: false });
+      await repo.close();
+    }
+  });
+
+  it("waits for the existing repository initialization before changing settings", async () => {
+    const repo = new WebLocalRepository(false);
+    let releaseInitialization!: () => void;
+    const ready = new Promise<void>((resolve) => {
+      releaseInitialization = resolve;
+    });
+    const initialize = jest.spyOn(repo, "initialize").mockImplementation(() => ready);
+    let store!: ReturnType<typeof useLocalStore>;
+    function StoreHarness() {
+      store = useLocalStore();
+      return null;
+    }
+    await render(
+      <HehThemeProvider initialReduceMotion>
+        <LocalStoreProvider repository={repo}>
+          <StoreHarness />
+        </LocalStoreProvider>
+      </HehThemeProvider>,
+    );
+    let saved: Promise<unknown>;
+    await act(async () => {
+      saved = store.updateSettings({ themeMode: "dark" });
+    });
+    expect(store.isReady).toBe(false);
+    expect(initialize).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      releaseInitialization();
+      await saved;
+    });
+    expect(store.settings.themeMode).toBe("dark");
+    expect(store.isReady).toBe(true);
+  });
+
+  it("finishes an in-flight save before clearing history", async () => {
+    const repo = new SqliteLocalRepository(createFakeSqliteExecutor(createBackingDb()));
+    const save = repo.saveHistoryEntry({
+      id: "queued",
+      rawQuery: "mont",
+      inputSource: "text",
+      intent: buildSampleIntent("mont"),
+      summaryText: "",
+      appliedCount: 0,
+      mappingVersion: "v1",
+    });
+    const clear = repo.clearHistory();
+    await Promise.all([save, clear]);
+    expect(await repo.listHistory()).toEqual([]);
+    await repo.close();
+  });
+
+  it("does not modify a database created by a newer app version", async () => {
+    const backing = createBackingDb();
+    backing.userVersion = LATEST_SQLITE_SCHEMA_VERSION + 1;
+    const repo = new SqliteLocalRepository(createFakeSqliteExecutor(backing));
+    await expect(repo.initialize()).rejects.toThrow(/newer/);
+    expect(backing.executedSql).toEqual([]);
+    expect(backing.userVersion).toBe(LATEST_SQLITE_SCHEMA_VERSION + 1);
+    await repo.close();
+  });
   beforeEach(() => {
     jest.spyOn(Date, "now").mockReturnValue(1_700_000_100_000);
   });
@@ -246,7 +320,7 @@ describe("S09 local SQLite storage, settings persistence, opt-out, and live repl
     const repo2 = new SqliteLocalRepository(exec2);
     await repo2.initialize();
 
-    expect(backing.executedSql).toHaveLength(1); // Migration did not re-run over schema v1
+    expect(backing.executedSql.filter((sql) => sql.includes("CREATE TABLE"))).toHaveLength(1);
     const reopenedSettings = await repo2.getSettings();
     expect(reopenedSettings).toEqual({
       themeMode: "dark",
@@ -472,6 +546,17 @@ describe("S09 local SQLite storage, settings persistence, opt-out, and live repl
     try {
       await repo.initialize();
       await repo.updateSettings({ historyRetentionLimit: 20 });
+      const beforeFailure = await repo.getSettings();
+      const write = executor.runAsync;
+      const failedWrite = jest
+        .spyOn(executor, "runAsync")
+        .mockImplementationOnce(write)
+        .mockRejectedValueOnce(new Error("simulated disk failure"));
+      await expect(
+        repo.updateSettings({ themeMode: "dark", historyEnabled: false }),
+      ).rejects.toThrow(/disk/);
+      failedWrite.mockRestore();
+      expect(await repo.getSettings()).toEqual(beforeFailure);
       for (let i = 0; i < 21; i++) {
         await repo.saveHistoryEntry({
           id: `real-${i}`,

@@ -68,6 +68,9 @@ export function resolveDefaultSearchTransport(options?: {
   const envMockFlag =
     typeof process !== "undefined" ? process.env.EXPO_PUBLIC_HEH_USE_MOCK : undefined;
   const shouldUseMock = options?.useMock ?? envMockFlag === "1";
+  if (shouldUseMock && typeof __DEV__ !== "undefined" && !__DEV__) {
+    throw new Error("Mock search is restricted to development builds");
+  }
   if (shouldUseMock) {
     return new MockSearchTransport();
   }
@@ -354,7 +357,7 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
     hasParseStateRef.current = parseState !== null;
   }, [parseState]);
 
-  const resolveMutation = useMutation<
+  const { mutateAsync: resolveAsync } = useMutation<
     SearchResolveResponse,
     unknown,
     { readonly payload: SearchResolveRequest; readonly signal: AbortSignal }
@@ -477,7 +480,7 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
       setActiveSessionId(entry.id);
 
       try {
-        const resolved = await resolveMutation.mutateAsync({
+        const resolved = await resolveAsync({
           payload: {
             intent: toInputIntent(entry.intent),
             // Omit the old mapping version so the saved edits resolve against the live snapshot.
@@ -514,7 +517,7 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
         setPhase("error");
       }
     },
-    [queryClient, resolveMutation],
+    [queryClient, resolveAsync],
   );
 
   const executeResolveEdit = useCallback(
@@ -559,7 +562,7 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
       setLastRequestId(clientRequestId);
 
       try {
-        const resolved = await resolveMutation.mutateAsync({
+        const resolved = await resolveAsync({
           payload: {
             intent: toInputIntent(nextIntent),
             mapping_version: baseState.resolution.mapping_version,
@@ -596,7 +599,7 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
         setPhase("reviewing");
       }
     },
-    [resolveMutation],
+    [resolveAsync],
   );
 
   const removeCriterion = useCallback(
