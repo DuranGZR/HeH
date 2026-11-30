@@ -10,6 +10,7 @@ from scripts.nlp.d46_hybrid import _ROOT
 from scripts.nlp.split_by_group import load_split_records
 
 
+@pytest.mark.private_data
 @pytest.mark.parametrize("mode", ["rules", "hybrid"])
 def test_benchmark_preserves_rules_without_loading_ml(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, mode: str
@@ -52,6 +53,7 @@ def test_benchmark_preserves_rules_without_loading_ml(
         module.benchmark(mode, tmp_path, "fp32", policy_path, output)
 
 
+@pytest.mark.private_data
 def test_benchmark_rejects_pytorch_calibration(tmp_path: Path) -> None:
     policy = json.loads((_ROOT / "docs/nlp/confidence-policy.v1.json").read_text(encoding="utf-8"))
     policy["calibration_enabled"] = True

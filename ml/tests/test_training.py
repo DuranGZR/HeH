@@ -10,6 +10,7 @@ from heh_nlp.data import load_splits, target
 from heh_nlp.train_linear import train
 
 
+@pytest.mark.private_data
 def test_current_corpus_has_disjoint_grouped_splits() -> None:
     _, splits = load_splits()
     assert {k: len(v) for k, v in splits.items()} == {"train": 437, "dev": 94, "test": 94}

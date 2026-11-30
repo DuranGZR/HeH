@@ -2,6 +2,7 @@
 
 import ipaddress
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any, Literal, Self
@@ -12,7 +13,6 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 type IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
 _POSTGRES_DSN_PREFIXES = ("postgresql://", "postgresql+psycopg://")
-_MIN_PROD_SECRET_LENGTH = 32
 
 
 def _parse_string_sequence(raw_value: Any, *, field_name: str) -> list[str]:
@@ -78,6 +78,7 @@ class Settings(BaseSettings):
     nlp_mode: Literal["rules", "shadow", "hybrid"] = "rules"
     nlp_model_bundle: Path | None = None
     secret_key: SecretStr | None = None
+    sentry_dsn: SecretStr | None = None
     database_url: SecretStr | None = Field(
         default=None,
         validation_alias=AliasChoices("HEH_DATABASE_URL", "DATABASE_URL"),
@@ -94,8 +95,15 @@ class Settings(BaseSettings):
     # Feature flags (progressive capability gating)
     enable_ml_reranker: bool = False
     enable_account_sync: bool = False
+    supabase_url: str | None = None
+    supabase_service_role_key: SecretStr | None = None
     enable_redirect_telemetry: bool = False
     cors_allowed_origins: Annotated[list[str] | None, NoDecode] = None
+
+    @field_validator("supabase_url", "supabase_service_role_key", "sentry_dsn", mode="before")
+    @classmethod
+    def _optional_account_config(cls, value: Any) -> Any:
+        return value.strip() or None if isinstance(value, str) else value
 
     @field_validator("cors_allowed_origins", mode="before")
     @classmethod
@@ -190,6 +198,20 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_environment_posture(self) -> Self:
+        if self.sentry_dsn is not None:
+            parsed = urlparse(self.sentry_dsn.get_secret_value())
+            if (
+                parsed.scheme != "https"
+                or not parsed.hostname
+                or not parsed.username
+                or not parsed.path.strip("/")
+                or parsed.password
+                or parsed.query
+                or parsed.fragment
+            ):
+                raise ValueError(
+                    "sentry_dsn must be a valid HTTPS DSN without password/query/fragment"
+                )
         if self.nlp_mode == "shadow" and (
             self.nlp_model_bundle is None or not self.nlp_model_bundle.is_absolute()
         ):
@@ -200,19 +222,24 @@ class Settings(BaseSettings):
                     raise ValueError(
                         "Staging and production cors_allowed_origins must use 'https://' origins"
                     )
-            if self.enable_account_sync:
-                raw_secret = (
-                    self.secret_key.get_secret_value().strip()
-                    if self.secret_key is not None
-                    else ""
-                )
-                if len(raw_secret) < _MIN_PROD_SECRET_LENGTH:
-                    raise ValueError(
-                        f"secret_key must be at least {_MIN_PROD_SECRET_LENGTH} characters "
-                        "when account sync is enabled in staging/production"
-                    )
-        if self.enable_ml_reranker or self.enable_account_sync or self.enable_redirect_telemetry:
-            raise ValueError("ML reranker, account sync and redirect telemetry are not implemented")
+        if self.supabase_url is not None and not re.fullmatch(
+            r"https://[a-z0-9-]+\.supabase\.co", self.supabase_url
+        ):
+            raise ValueError("supabase_url must be a canonical HTTPS Supabase project URL")
+        if self.enable_account_sync and (
+            not self.database_url or not self.supabase_url or not self.supabase_service_role_key
+        ):
+            raise ValueError(
+                "Account sync requires database_url, supabase_url and server admin key"
+            )
+        if (
+            self.enable_account_sync
+            and self.supabase_service_role_key is not None
+            and len(self.supabase_service_role_key.get_secret_value().strip()) < 32
+        ):
+            raise ValueError("Server admin key is too short")
+        if self.enable_ml_reranker or self.enable_redirect_telemetry:
+            raise ValueError("ML reranker and redirect telemetry are not implemented")
         return self
 
 

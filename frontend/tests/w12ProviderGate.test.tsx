@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react-native";
 import React from "react";
 
-import cases from "../../docs/contracts/provider-url-cases.v1.json";
+import cases from "../../tests/fixtures/provider-url-cases.v1.json";
 import { CriteriaReviewPanel } from "../src/features/search/components/CriteriaReviewPanel";
 import { MockSearchTransport } from "../src/features/search/demoFixtures";
 import {

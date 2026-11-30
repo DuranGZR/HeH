@@ -75,6 +75,9 @@ def test_full_calibration_never_fits_or_selects_on_test(tmp_path, monkeypatch):
                 }
             )
     monkeypatch.setattr(calibrate, "load_splits", lambda: ({}, records))
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(calibrate, "MANIFEST", manifest)
     source = {
         "manifest_sha256": hashlib.sha256(
             calibrate.MANIFEST.read_bytes().replace(b"\r\n", b"\n")

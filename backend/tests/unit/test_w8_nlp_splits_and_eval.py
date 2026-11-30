@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from scripts.nlp.evaluate import format_w8_markdown_report, run_w8_benchmark
 from scripts.nlp.split_by_group import (
     DEFAULT_CORPUS_PATHS,
@@ -61,6 +62,7 @@ def _make_record(
     )
 
 
+@pytest.mark.private_data
 def test_committed_w8_corpus_files_and_combined_manifest_pass_validation() -> None:
     """Validate D36/D37/D38 JSONL files individually and globally without PII or dupes."""
     d36_report = validate_annotation_file(_REPO_ROOT / "data" / "seed" / "natural-v2.jsonl")
@@ -129,6 +131,7 @@ def test_group_split_skeleton_and_leakage_detector_enforce_zero_leak() -> None:
     assert golden_res["golden_seed_leak_in_dev_or_test"] == 1
 
 
+@pytest.mark.private_data
 def test_committed_splits_manifest_reproducible_and_leak_free() -> None:
     """Confirm splits-v1.json matches deterministic group split build and test hash lock."""
     committed, by_split = load_split_records(DEFAULT_SPLITS_PATH)
@@ -153,6 +156,7 @@ def test_committed_splits_manifest_reproducible_and_leak_free() -> None:
         assert slice_dist["long_tail"] >= 30
 
 
+@pytest.mark.private_data
 def test_w8_frozen_m0_benchmark_and_gate_report_invariants() -> None:
     """Verify frozen M0 baseline evaluation invariants and committed GATE-NLP-B report."""
     manifest, split_reports, slice_reports = run_w8_benchmark(benchmark_http=False)

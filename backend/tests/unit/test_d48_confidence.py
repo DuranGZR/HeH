@@ -139,6 +139,7 @@ def test_calibration_math_is_finite_at_zero_one_and_rejects_nan() -> None:
         calibrated_probability(float("nan"), 1, 0)
 
 
+@pytest.mark.private_data
 def test_prepare_and_replay_preserve_rules_and_refuse_stale_policy(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

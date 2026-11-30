@@ -176,10 +176,37 @@ export class HehApiClient implements SearchApiTransport {
     });
   }
 
+  public getAccountStatus(): Promise<{ available: boolean }> {
+    return this.requestJson("/api/v1/account/status", { method: "GET" });
+  }
+
+  public accountRequest<T>(
+    path: string,
+    token: string,
+    method: "GET" | "POST" | "PATCH" | "DELETE" = "GET",
+    body?: unknown,
+    signal?: AbortSignal,
+  ): Promise<T> {
+    if (
+      !/^\/api\/v1\/(?:account(?:\/(?:preferences|export|deletion))?|history(?:\/[0-9a-f-]{36})?)$/.test(
+        path,
+      ) ||
+      !/^[A-Za-z0-9_.-]{1,8192}$/.test(token)
+    )
+      throw new Error("Invalid account request");
+    return this.requestJson(path, {
+      method,
+      token,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
+    });
+  }
+
   private async requestJson<TResponse>(
     path: string,
     init: {
-      method: "GET" | "POST";
+      method: "GET" | "POST" | "PATCH" | "DELETE";
+      token?: string;
       body?: string;
       signal?: AbortSignal;
       requestId?: string;
@@ -228,9 +255,11 @@ export class HehApiClient implements SearchApiTransport {
           Accept: "application/json",
           "X-Request-ID": requestId,
           ...(init.body !== undefined ? { "Content-Type": "application/json" } : {}),
+          ...(init.token ? { Authorization: `Bearer ${init.token}` } : {}),
         },
         body: init.body,
         signal: requestController.signal,
+        ...(init.token ? { cache: "no-store" as const, redirect: "error" as const } : {}),
       });
 
       if (!response.ok) {
@@ -250,6 +279,7 @@ export class HehApiClient implements SearchApiTransport {
         }
         throw await this.buildApiError(response, requestId);
       }
+      if (response.status === 204 && init.method === "DELETE") return undefined as TResponse;
       try {
         return (await response.json()) as TResponse;
       } catch {

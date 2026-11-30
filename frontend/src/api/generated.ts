@@ -187,3 +187,50 @@ export interface ProviderCapabilitiesResponse {
   readonly long_tail_policy?: "prc_plus_q";
   readonly showcase_categories: readonly CategoryCapabilitySummary[];
 }
+
+export interface AccountExport {
+  readonly schema_version?: "1.0";
+  readonly account: AccountProfile;
+  readonly history: readonly CloudSearch[];
+}
+
+export interface AccountProfile {
+  readonly id: string;
+  readonly history_sync_enabled: boolean;
+  readonly theme_preference: "system" | "light" | "dark";
+  readonly deletion_pending: boolean;
+}
+
+export interface CloudSearch {
+  readonly id: string;
+  readonly client_id: string;
+  readonly intent: SearchIntentV2Output;
+  readonly mapping_version: string;
+  readonly parser_version: string;
+  readonly created_at: string;
+}
+
+export interface CloudSearchInput {
+  readonly client_id: string;
+  readonly intent: SearchIntentV2Input;
+  readonly mapping_version: string;
+  readonly parser_version?: string;
+  readonly created_at: string;
+}
+
+export interface DeleteAccountInput {
+  readonly confirm: true;
+}
+
+export interface DeletionReceipt {
+  readonly status: "pending" | "completed";
+}
+
+export interface HistoryResponse {
+  readonly items: readonly CloudSearch[];
+}
+
+export interface PreferencesUpdate {
+  readonly history_sync_enabled: boolean;
+  readonly theme_preference?: "system" | "light" | "dark";
+}

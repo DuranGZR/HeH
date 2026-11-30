@@ -183,6 +183,19 @@ class SlidingWindowRateLimiter:
             del self._buckets[oldest_key]
 
 
+def security_headers(*, enable_hsts: bool) -> dict[str, str]:
+    headers = {
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "microphone=(), camera=(), geolocation=()",
+        "cache-control": "no-store",
+    }
+    if enable_hsts:
+        headers["strict-transport-security"] = "max-age=31536000; includeSubDomains"
+    return headers
+
+
 class SecurityHeadersMiddleware:
     """Attach baseline hardening response headers to all HTTP responses."""
 
@@ -199,20 +212,9 @@ class SecurityHeadersMiddleware:
             if message["type"] == "http.response.start":
                 raw_headers: list[tuple[bytes, bytes]] = list(message.get("headers", []))
                 present = {key.lower() for key, _ in raw_headers}
-                defaults: list[tuple[bytes, bytes]] = [
-                    (b"x-content-type-options", b"nosniff"),
-                    (b"x-frame-options", b"DENY"),
-                    (b"referrer-policy", b"no-referrer"),
-                    (b"permissions-policy", b"microphone=(), camera=(), geolocation=()"),
-                    (b"cache-control", b"no-store"),
-                ]
-                if self._enable_hsts:
-                    defaults.append(
-                        (b"strict-transport-security", b"max-age=31536000; includeSubDomains")
-                    )
-                for header_name, header_val in defaults:
-                    if header_name not in present:
-                        raw_headers.append((header_name, header_val))
+                for name, value in security_headers(enable_hsts=self._enable_hsts).items():
+                    if name.encode("ascii") not in present:
+                        raw_headers.append((name.encode("ascii"), value.encode("ascii")))
                 message["headers"] = raw_headers
             await send(message)
 
@@ -391,7 +393,6 @@ class RequestContextMiddleware:
         started_at = time.perf_counter()
         status_code = 500
         method = str(scope.get("method", "GET"))
-        path = str(scope.get("path", "/"))
 
         async def send_with_request_id(message: Message) -> None:
             nonlocal status_code
@@ -407,6 +408,8 @@ class RequestContextMiddleware:
             await self.app(scope, receive, send_with_request_id)
         finally:
             duration_ms = round((time.perf_counter() - started_at) * 1000, 2)
+            route = getattr(scope.get("route"), "path", None)
+            path = route if isinstance(route, str) else "[unmatched]"
             _LOGGER.info(
                 "http_request_completed",
                 extra={

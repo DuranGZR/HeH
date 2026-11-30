@@ -41,6 +41,7 @@ def tiny_encoder(tmp_path):
     return model, tokenizer
 
 
+@pytest.mark.private_data
 def test_catalog_preserves_source_concepts_without_provider_authority(tmp_path):
     document, rows = load_catalog()
     assert len(rows) == 31 and document["provider_filters"] is False
@@ -116,6 +117,7 @@ def test_dev_cutoff_disables_instead_of_accepting_unsafe_or_tiny_support():
     assert not select_cutoff(rows[:2], ranks[:2], safe[:2], list("abcde"))["enabled"]
 
 
+@pytest.mark.private_data
 def test_full_semantic_experiment_is_frozen_reproducible_and_not_provider_mapping(
     tmp_path, tiny_encoder, monkeypatch
 ):

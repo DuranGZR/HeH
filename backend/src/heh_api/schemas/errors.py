@@ -34,6 +34,20 @@ class ApiErrorResponse(BaseModel):
     error: ApiErrorBody
 
 
+ACCOUNT_ERROR_RESPONSES: dict[int | str, dict[str, Any]] = {
+    status: {"model": ApiErrorResponse, "description": description}
+    for status, description in (
+        (401, "Unauthorized"),
+        (403, "Forbidden"),
+        (404, "Not Found"),
+        (409, "Conflict"),
+        (410, "Gone"),
+        (422, "Unprocessable Content"),
+        (503, "Service Unavailable"),
+    )
+}
+
+
 def build_error_payload(
     *,
     request_id: str,

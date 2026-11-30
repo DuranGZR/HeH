@@ -59,6 +59,9 @@ describe("D07 Home, Text Composer & Overflow Prototype", () => {
     expect(screen.getByTestId("more-item-privacy")).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId("more-item-privacy"));
+    expect(
+      screen.getByText(/Hesap ve bulut senkronizasyonu henüz kullanıma açık değildir/),
+    ).toBeTruthy();
     expect(screen.getByTestId("more-menu-notice")).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId("menu-page-back"));

@@ -1,0 +1,17 @@
+[extend]
+useDefault = true
+
+# These exact evidence fields are SHA256 checksums, never credential values.
+[[allowlists]]
+description = "Reviewed tokenizer/source SHA256 fields in offline experiment evidence"
+condition = "AND"
+paths = ['''(?:^|[/\\])docs[/\\]quality[/\\](w10-d47-semantic|w10-d49-export|w9-d43-alignment|w9-berturk|w9-distilberturk)\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"(?:tokenizer\.json|tokenizer_config\.json|special_tokens_map\.json|prepare_tokens\.py|tokenizer_sha256)": "[a-f0-9]{64}",?\s*$''']
+
+[[allowlists]]
+description = "Source-file SHA256 map in the W14 verification report"
+condition = "AND"
+paths = ['''(?:^|[/\\])docs[/\\]quality[/\\]w14-verification\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"(?:backend/src/heh_api/core/auth\.py|backend/tests/unit/test_w14_auth\.py|docs/contracts/openapi\.v1\.json|frontend/src/services/account/(?:authCallback|authClient)\.ts|frontend/tests/w14AuthStorage\.test\.ts)": "[a-f0-9]{64}",?\s*$''']

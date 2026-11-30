@@ -1,7 +1,14 @@
-# Keep engineering plans and reproducible evidence versionable; private captures stay local.
+# Local engineering plans, agent instructions, research data and evidence.
+AGENTS.md
+/HEH_MASTER_PLAN*.txt
+/docs/
+/data/
+/evidence/
 /uygulama-görselleri.png
-/docs/private/
-/evidence/private/
+/infrastructure/backups/
+*.dump
+*.backup
+/security-evidence/
 
 # Environment & secrets
 .env
@@ -22,6 +29,12 @@ coverage/
 *.apk
 *.aab
 *.ipa
+credentials.json
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
 
 # Python / uv / caches
 .venv/

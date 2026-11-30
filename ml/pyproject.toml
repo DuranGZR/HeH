@@ -42,3 +42,5 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "-m 'not private_data' --strict-markers"
+markers = ["private_data: requires local-only corpus or experiment manifests"]

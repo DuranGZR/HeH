@@ -330,7 +330,7 @@ def test_production_and_staging_security_headers_docs_and_config_guards(
     assert valid_staging.resolved_cors_origins() == ["https://staging.heh.example"]
     assert valid_staging.is_rate_limit_enabled() is True
 
-    with pytest.raises(ValidationError, match="secret_key"):
+    with pytest.raises(ValidationError, match="Account sync requires"):
         Settings(env="production", enable_account_sync=True, secret_key=SecretStr("short"))
 
     # Comma-separated env parsing works via NoDecode without JSON quoting

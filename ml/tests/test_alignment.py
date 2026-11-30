@@ -229,6 +229,9 @@ def test_preparation_is_reproducible_and_failed_examples_produce_no_dataset(
         json.dumps({"models": [{"id": "local/test", "revision": "a" * 40}]}), encoding="utf-8"
     )
     monkeypatch.setattr(prepare_tokens, "REGISTRY", registry)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(prepare_tokens, "MANIFEST", manifest)
     calls = []
 
     def load(*args, **kwargs):

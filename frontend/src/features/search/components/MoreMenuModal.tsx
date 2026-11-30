@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRouter } from "expo-router";
 import {
   Animated,
   Easing,
@@ -71,6 +72,7 @@ function MoreMenuContent({
   readonly onClose: () => void;
   readonly onReplayHistoryItem?: (entry: SearchHistoryEntry) => void;
 }) {
+  const router = useRouter();
   const { palette, shadows, mode, setMode, isDark, reducedMotion, layout } = useHehTheme();
   const { settings, history, storageError, updateSettings, deleteHistoryItem, clearAllHistory } =
     useLocalStore();
@@ -397,6 +399,15 @@ function MoreMenuContent({
                     "Ayarlar",
                     () => navigate("settings"),
                     "more-item-settings",
+                  )}
+                  {menuSheetRow(
+                    "settings",
+                    "Hesap ve Veriler",
+                    () => {
+                      onClose();
+                      router.push("/account");
+                    },
+                    "more-item-account",
                   )}
                   {menuSheetRow(
                     "info",
@@ -937,8 +948,13 @@ function MoreMenuContent({
                         <Text style={[styles.description, { color: palette.textSecondary }]}>
                           heh. misafir kullanımlı bağımsız bir Türkçe arama asistanıdır. Trendyol’un
                           resmî ürünü değildir. Sesli arama yalnız sen dokunduğunda başlar; ham ses
-                          sunucuya gönderilmez. Arama geçmişi yalnız bu cihazda saklanır,
-                          Ayarlar’dan kapatılabilir veya silinebilir ve eski kayıtlar açılırken
+                          heh. API'sine gönderilmez; cihazın konuşma hizmeti kendi sağlayıcısını
+                          kullanabilir. Cihaz geçmişi Ayarlar’dan kapatılabilir veya silinebilir.
+                          Hesap ve bulut senkronizasyonu henüz kullanıma açık değildir. Arama metni
+                          kriterleri çözmek için heh. API'sine gönderilir; eğitim verisine otomatik
+                          eklenmez. Trendyol'a geçişi onayladığında bağlantıdaki arama bilgileri
+                          Trendyol ile paylaşılır. Cihaz geçmişi en fazla 30 gün tutulur; dışa
+                          aktardığın kopyalar seçtiğin uygulamada kalabilir. Eski kayıtlar açılırken
                           güncel filtre doğrulamasıyla yeniden çözülür.
                         </Text>
                       </View>

@@ -5,6 +5,7 @@ import {
   type UseQueryResult,
 } from "@tanstack/react-query";
 import { QueryClientContext } from "@tanstack/react-query";
+import { AppState } from "react-native";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -379,6 +380,24 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
       inFlightParseRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "active") return;
+      abortRef.current?.abort();
+      requestSeqRef.current++;
+      inFlightParseRef.current = null;
+      void queryClient.cancelQueries({ queryKey: hehQueryKeys.searchParseRoot() });
+      setPhase((previous) =>
+        previous === "parsing" || previous === "resolving"
+          ? hasParseStateRef.current
+            ? "reviewing"
+            : "idle"
+          : previous,
+      );
+    });
+    return () => listener.remove();
+  }, [queryClient]);
 
   const runParse = useCallback(
     async (text: string, inputSource: "text" | "voice" = "text") => {
