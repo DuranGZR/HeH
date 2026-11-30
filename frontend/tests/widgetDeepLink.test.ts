@@ -43,7 +43,7 @@ describe("widget deep-link contract", () => {
 
   it("normalizes router mode query parameters safely", () => {
     expect(normalizeSearchModeParam("voice")).toBe("voice");
-    expect(normalizeSearchModeParam(["voice", "text"])).toBe("voice");
+    expect(normalizeSearchModeParam(["voice", "text"])).toBe("text");
     expect(normalizeSearchModeParam("text")).toBe("text");
     expect(normalizeSearchModeParam(undefined)).toBe("text");
     expect(normalizeSearchModeParam("unexpected")).toBe("text");

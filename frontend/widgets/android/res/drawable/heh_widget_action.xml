@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#407F8DAA">
+    <item><shape android:shape="rectangle">
+        <solid android:color="@color/heh_widget_action" /><corners android:radius="12dp" />
+    </shape></item>
+</ripple>

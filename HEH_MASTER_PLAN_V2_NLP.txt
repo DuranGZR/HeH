@@ -113,14 +113,24 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
   Son yazılım kontrolü: backend 390, frontend 153 test PASS; üç platform export ve
   read-only/ağsız Linux Docker HTTP smoke PASS. Hafta sonu push PR #28:
   https://github.com/DuranGZR/HeH/pull/28 (uzak sonuçlar Checks kaydından izlenir).
-- W13: iki platform widget kabulü açık;
-  Android widget kapalı. W14 geçmiş replay/silinen kriter düzeltmesi, 30 gün TTL,
+- W13 / D61–D65: YAZILIM TAMAMLANDI (30.11); Gate-Widget BLOCKED.
+  Native-intent allowlist, cold/warm/tekrar giriş anahtarı, eski HTTP/mikrofon
+  iptali ve route blur güvenliği tamam. iOS small/medium iki Link ve ilk görünüm
+  registry; Android iki yerel RemoteViews provider/explicit activity PendingIntent
+  kodlandı. Yeni Gradle/widget bağımlılığı eklenmedi; raw kullanıcı verisi tutulmaz.
+  Gerçek Android 36 SDK ile resource link ve üç Java dosyası derlendi; iOS izole
+  layout compiler, CNG idempotence ve üç platform export PASS. Frontend 199 test.
+  Fiziksel launcher/VoiceOver/TalkBack, Xcode/tam app build-kurulum ve gerçek OS
+  cold-start/crash kabulü VERIFY_REQUIRED; telefon testleri kodlama sonunda.
+  E2E URI akışları ve sınırlı JS launch ölçümü hazır. Uzak CI NOT_RUN; commit/push yok.
+  Kanıt: docs/quality/w13-gate.md, widget-matrix.md, w13-verification.json.
+- W14 geçmiş replay/silinen kriter düzeltmesi, 30 gün TTL,
   hata bildirimi ve gerçek SQLite motor testi tamam; fiziksel cihaz kalıcılığı bekler.
   Kanıt: docs/quality/w14-history-remediation.md.
 - W15: güvenlik kodu ve staging tanımı var; canlı deploy/rollback doğrulanmadı.
   W16–W18 yük/pilot/mağaza/yayın kabulü tamam değil. Yayın kapısı BLOCKED.
 - Güncel kanıt: docs/quality/nlp-w8-gate.md ve docs/quality/nlp-quality-iteration.md;
-  frontend W12 son kalite koşumu 24 test paketi/153 test PASS; izole ML 53 test PASS.
+  frontend W13 son kalite koşumu 27 test paketi/199 test PASS; izole ML 53 test PASS.
   Yazılım PASS, cihaz kabulü değildir.
 - Kullanıcının genel uygulama denetimi (29–30.11): veri kaybı/config/env/ignore,
   SQLite transaction/yaşam döngüsü, geçmiş replay, fiyat semantiği, platform
@@ -130,7 +140,7 @@ GÜNCEL İLERLEME NOTU — YENİ BİR AŞAMA PLANI DEĞİLDİR
   625 normalize model kararı %100 eşdeğer. Eğitim/gold etiketleri değiştirilmedi.
   Kanıt: docs/quality/repository-audit-2026-11-29.md. PR #26 ve birleşen 9ff2709
   main commit'i için tüm uzak CI kontrolleri PASS; fiziksel/bağımsız kabul açık kalır.
-- Devam noktası: W13 / D61 widget routing contract (bu W12 göreviyle başlatılmadı).
+- Devam noktası: W14 / D66–D70 kapsam/kabul incelemesi; bu W13 göreviyle başlatılmadı.
   W8 veri standardı ve bağımsız kabul
   eksikleri açık izlenir; gerçek cihaz testleri kullanıcı kararıyla kodlama sonundadır.
 - Commit/push/merge/deploy/yayın ancak kullanıcının açık talimatıyla yapılır.
@@ -2207,28 +2217,36 @@ D60 — Provider Gate ve ürün iddia denetimi
 ------------------------ W13 / GÜN 61–65 ------------------------
 HEDEF: Widget/deep-link iki platform gerçek cihaz
 HAFTA SONU: Gate: Voice/text widget tap uçtan uca
+DURUM (30.11.2026): W13 YAZILIM TAMAMLANDI; Gate-Widget BLOCKED.
+Gerçek iki platform cihaz signoff VERIFY_REQUIRED; kullanıcı kararıyla kodlama sonunda.
+Kanıt: docs/quality/w13-gate.md ve widget-matrix.md; günlerin durumu aşağıda.
 
 D61 — Widget routing contract
+  DURUM: YAZILIM TAMAMLANDI (30.11): native-intent allowlist, cold/warm/tekrar giriş ve HTTP izolasyon testleri PASS; OS teslimatı cihazda doğrulanacak.
   İş: Voice/text URI intents, deferred/deeplink when cold app, safe parameter validation.
   Dosya/kanıt: apps/mobile/src/services/widgets/*; docs/contracts/widget-links.md.
   Test/kabul: Cold/warm startup routes correct with unit/integration tests.
 
 D62 — iOS widget small+medium
+  DURUM: YAZILIM TAMAMLANDI (30.11): iki boyutta iki Link, gerçek izole layout compiler ve tema/font/etiket testi PASS. Xcode/iPhone VERIFY_REQUIRED.
   İş: Expo widgets or SwiftUI fallback; heh. branding and two quick actions.
   Dosya/kanıt: apps/mobile/widgets/ios/*; docs/quality/ios-widget.md.
   Test/kabul: Real iOS add/tap, widget doesn’t record audio itself.
 
 D63 — Android widget small+medium
+  DURUM: YAZILIM TAMAMLANDI (30.11): yerel RemoteViews CNG fallback, iki provider, SDK resource/Java derleme PASS. Tam APK/launcher/restart VERIFY_REQUIRED.
   İş: Expo widgets/Glance fallback; install/update/click targets.
   Dosya/kanıt: apps/mobile/widgets/android/*; docs/quality/android-widget.md.
   Test/kabul: Real Android add/tap/background restart.
 
 D64 — Widget lifecycle & accessibility
+  DURUM: YAZILIM TAMAMLANDI (30.11): blur/tekrar girişte mikrofon iptali, izin reddi/yazı fallback ve erişilebilir kaynaklar PASS. Cihaz matrisi VERIFY_REQUIRED.
   İş: VoiceOver/TalkBack, fonts, dark/light, app upgrade, denied permission.
   Dosya/kanıt: docs/quality/widget-matrix.md.
   Test/kabul: No dead taps; distinct mode routes, device evidence.
 
 D65 — Widget gate and cold start metrics
+  DURUM: YAZILIM TAMAMLANDI / GATE BLOCKED (30.11): E2E URI akışları, sınırlı JS launch ölçümü, CI/rapor hazır. Fiziksel tap, OS latency/crash kabulü VERIFY_REQUIRED.
   İş: Home widget -> voice/text -> review; launch performance, crash reports.
   Dosya/kanıt: apps/mobile/e2e/widget*.yaml; docs/quality/w13-gate.md.
   Test/kabul: Both device signoff or explicit blocked/fallback.

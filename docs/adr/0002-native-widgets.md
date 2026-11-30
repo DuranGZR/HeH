@@ -15,22 +15,37 @@ HEH'in P0 kullanıcı öyküsü (`US-09`), cihaz ana ekranındaki kompakt ve ort
    - Kaynak incelemesinde (`node_modules/expo-widgets`) **iOS** tarafının `@expo/ui/swift-ui` üzerinden `widgetURL` (`WidgetURLModifier`) ve çoklu `Link` bileşenini (`destination="heh://search?mode=..."`) yerel olarak desteklediği, `com.apple.security.application-groups` (`group.com.heh.app`) ve `ExpoWidgetsTarget` extension hedefini config plugin ile otomatik ürettiği doğrulandı.
    - **Kritik Android Bulgusu**: `expo-widgets@58.0.29` içinde `enableAndroid: true` varsayılan olarak kapalıdır ve Android `Glance` etkileşimleri (`WidgetInteractionAction.kt`) şu an `actionSendBroadcast` (`WIDGET_INTERACTION_ACTION`) yayınlamaktadır; uygulama kapalıyken (`cold start`) doğrudan `ACTION_VIEW` deep-link başlatan bir `actionStartActivity` API'si pakette yer almamaktadır.
 
-## Karar ve Gerekçe
+## Karar ve Gerekçe — W13 / 30.11.2026
 
-- **Güncel Strateji (25.11.2026; plan referansı 29.11 güncellendi)**: `frontend/app.config.ts` üzerinde `expo-widgets` (`~58.0.29`) iOS (`systemSmall`, `systemMedium`) için tanımlıdır; Android `enableAndroid: false` durumundadır. Android uygulaması yeniden etkinleştirilen W13 / D61–D65 kabulünü bekler; widget tüm mantığı izole tutularak `frontend/widgets/HehQuickSearchWidget.tsx` içine yerleştirildi ve tüm deep-link yönlendirmeleri `frontend/src/services/widgets/deepLink.ts` üzerinden izinli `heh://search?mode=voice|text` sözleşmesine bağlandı.
-- **Android Fallback Kuralı (`W13` Kapısı)**: `W13 / D63` gerçek Android cihaz testinde soğuk başlatmada (`cold start` + Android 12+ trampoline kısıtları) `expo-widgets` broadcast yaklaşımı derin bağlantıyı güvenilir açamazsa, mevcut `deepLink.ts` ve `app/search.tsx` sözleşmesi bozulmadan Android için ince bir yerel Expo Config Plugin + Kotlin `GlanceAppWidget` (`actionStartActivity(Intent.ACTION_VIEW, Uri.parse("heh://search?mode=..."))`) adaptörüne geçilecektir.
+- iOS için kurulu `expo-widgets@58.0.30` ve tek `HehQuickSearch` kimliği korunur.
+  Küçük/orta widget'ın ikisinde de ses/yazı Link hedefleri vardır. `ios.initialLayout`
+  kaynak dosyayı native ilk görünüm registry'sine bağlar. Semantik font, tema,
+  erişilebilir etiket ve minimum 44pt hedef tanımlıdır.
+- Android etkileşim kaynağında hâlâ `actionSendBroadcast` vardır. Broadcast yoluna
+  cold-start garantisi verilmez; mevcut `enableAndroid:false` yalnız bu Expo yolunu
+  kapatır. Android özelliği ayrı yerel CNG plugin ile uygulanmıştır.
+- Plandaki yerel fallback, iki statik kısayol için yerleşik RemoteViews/AppWidgetProvider
+  ile gerçekleştirilir. Glance bağımlılığı eklemek bu kapsamda fayda sağlamaz.
+  Doğrudan explicit activity PendingIntent, immutable ve voice/text için ayrı URI
+  kullanır; arka plan JS/servis/mikrofon/ağ ve periyodik update yoktur. İki boyutta
+  iki eylem, 48dp hedefler ve day/night kaynakları vardır.
+- `+native-intent` aynı doğrulamayı initial ve sonraki olaylarda uygular; process
+  içi giriş anahtarı tekrar dokunmada eski arama/mikrofon/HTTP oturumunu yeniler.
+  Search route blur olduğunda da mikrofon iptal edilir. Tam cihaz kabulü açık kalır.
 
 ## Olumlu ve Olumsuz Sonuçlar
 
-- **Olumlu**: Tek TypeScript/Expo UI katmanında hızlı iOS WidgetKit desteği, temiz deep-link izolasyonu, erken tespit edilen Android soğuk-başlatma riski ve hazır fallback planı.
+- **Olumlu**: Tek TypeScript/Expo UI katmanında hızlı iOS WidgetKit desteği, temiz deep-link izolasyonu, Android doğrudan activity kısayolu ve bağımlılıksız native adaptör.
 - **Olumsuz**: Windows geliştirme ortamında iOS/Android dev build donanım testi henüz koşulamadığı için fiziksel cihaz doğrulaması `VERIFY_REQUIRED` durumundadır.
 
 ## Ölçülecek Risk / Kanıt ve Geri Alma
 
 - **Kanıt**: `npx expo config --type introspect` eklenti çözünürlüğü, `widgetDeepLink.test.ts` birim testleri, W13 gerçek iOS/Android soğuk/sıcak açılış matrisi.
-- **Geri alma**: `app.config.ts` içindeki `expo-widgets` yapılandırması `enableAndroid: false` yapılıp Android için özel Glance config plugin'e izole biçimde geçilebilir.
+- **Geri alma**: Android yerel plugin çıkarılırsa widget özelliği geri alınır; fiziksel kabul açılmaz. iOS için mevcut widget kimliği/URI sözleşmesi korunur.
 
 ## İlgili Belgeler
 
 - [HEH_MASTER_PLAN_V2_NLP.txt](../../HEH_MASTER_PLAN_V2_NLP.txt) (W1 / D04, W13 / D61–D65)
 - [d04-native-feasibility.md](../quality/d04-native-feasibility.md)
+
+- [W13 yazılım/cihaz kapısı](../quality/w13-gate.md) · [widget kontratı](../contracts/widget-links.md)

@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -25,6 +25,7 @@ import {
   useSearchFlow,
 } from "@/features/search";
 import { normalizeSearchModeParam } from "@/services/widgets/deepLink";
+import { finishWidgetLaunch } from "@/services/widgets/launchMetrics";
 import { useLocalStore } from "@/services/storage";
 import { useHehTheme } from "@/theme";
 
@@ -33,7 +34,17 @@ import { useHehTheme } from "@/theme";
  * Voice entry requires explicit foreground consent; text queries show editable CriteriaReview.
  */
 export default function SearchEntryScreen() {
+  const { widgetLaunch } = useLocalSearchParams<{ widgetLaunch?: string | string[] }>();
+  const launch =
+    typeof widgetLaunch === "string" && /^[1-9][0-9]{0,9}$/.test(widgetLaunch)
+      ? widgetLaunch
+      : undefined;
+  return <SearchEntryContent key={launch ?? "app"} widgetLaunch={launch} />;
+}
+
+function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
   const router = useRouter();
+  const isFocused = useIsFocused();
   const params = useLocalSearchParams<{
     mode?: string | string[];
     q?: string | string[];
@@ -44,6 +55,10 @@ export default function SearchEntryScreen() {
   const replayId = Array.isArray(params.replayId)
     ? (params.replayId[0] ?? "")
     : (params.replayId ?? "");
+
+  useEffect(() => {
+    if (widgetLaunch) finishWidgetLaunch(widgetLaunch);
+  }, [widgetLaunch]);
 
   const [prevInitialQuery, setPrevInitialQuery] = useState<string>(initialQuery);
   const [queryText, setQueryText] = useState<string>(initialQuery);
@@ -237,6 +252,7 @@ export default function SearchEntryScreen() {
               ]}
             >
               <VoiceEntry
+                isActive={isFocused}
                 isParsing={phase === "parsing"}
                 onSwitchToText={(prefill) => {
                   lastVoiceTranscriptRef.current = prefill ?? null;

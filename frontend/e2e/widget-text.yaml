@@ -1,0 +1,29 @@
+appId: com.heh.app
+name: "W13 widget URI — cold and repeated text entry (launcher tap is a separate device check)"
+tags: [w13, widget-links]
+---
+- launchApp:
+    permissions:
+      all: deny
+- stopApp
+- openLink: "heh://search?mode=text"
+- assertVisible:
+    id: "text-search-input"
+- assertNotVisible:
+    id: "voice-mic-toggle"
+- tapOn:
+    id: "text-search-input"
+- inputText: "Sony bluetooth kulaklık"
+- tapOn:
+    id: "text-search-submit"
+- assertVisible:
+    id: "criteria-review-panel"
+- openLink: "heh://search?mode=text"
+- assertVisible:
+    id: "text-search-input"
+- assertNotVisible:
+    id: "criteria-review-panel"
+- assertNotVisible: "Sony bluetooth kulaklık"
+- openLink: "heh://search?mode=text&replayId=external-record"
+- assertVisible:
+    id: "home-voice-button"

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useSpeechSession, type SpeechProvider } from "@/services/speech";
@@ -8,6 +8,7 @@ import { Listening } from "./Listening";
 import { MicrophoneOrbit, SpringPressable, WEB_GLASS_BLUR } from "./SearchSurface";
 
 export interface VoiceEntryProps {
+  readonly isActive?: boolean;
   readonly speechProvider?: SpeechProvider;
   readonly isParsing?: boolean;
   readonly parseErrorMessage?: string | null;
@@ -24,6 +25,7 @@ export interface VoiceEntryProps {
  * supports offline/weak-network retry without re-recording, and offers one-tap text fallback.
  */
 export function VoiceEntry({
+  isActive = true,
   speechProvider,
   isParsing = false,
   parseErrorMessage = null,
@@ -42,6 +44,10 @@ export function VoiceEntry({
     openSettingsImpl,
     onFinalTranscript: onTranscriptReady,
   });
+  const cancelListening = speech.cancelListening;
+  useEffect(() => {
+    if (!isActive) cancelListening();
+  }, [cancelListening, isActive]);
 
   const [prevFinal, setPrevFinal] = useState(speech.state.finalTranscript);
   const [editedTranscript, setEditedTranscript] = useState(speech.state.finalTranscript);
@@ -54,7 +60,7 @@ export function VoiceEntry({
     parseErrorMessage ??
     speech.state.errorMessage ??
     (!speech.isAvailable ? "Bu cihazda sesli arama kullanılamıyor." : null);
-  const micButtonDisabled = isParsing || !speech.isAvailable;
+  const micButtonDisabled = !isActive || isParsing || !speech.isAvailable;
   const retryCandidate = editedTranscript.trim() || speech.state.finalTranscript.trim();
   const canRetryFailedParse = Boolean(parseErrorMessage && retryCandidate && !isParsing);
   const isListeningPhase =
@@ -70,11 +76,13 @@ export function VoiceEntry({
   };
 
   const handleStartVoice = (): void => {
+    if (!isActive) return;
     onVoiceActivityStart?.();
     void speech.startListening();
   };
 
   const handleRetryVoice = (): void => {
+    if (!isActive) return;
     onVoiceActivityStart?.();
     speech.resetSession();
     setEditedTranscript("");

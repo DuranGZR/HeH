@@ -22,7 +22,7 @@ Eski plandaki tarihli tamamlanma işaretleri güncel kabul kanıtı değildir; g
 - Ayrı marka AND koşulları provider'ın OR parametresine çevrilmez; karma kategori belirsizliği açıklanır.
 - API span konumları `normalized_query` içindeki Unicode codepoint konumlarıdır.
 - Mapping kanıtları 7 günlük süreye ve SHA-256 kontrolüne bağlıdır; checksum dijital imza değildir.
-- Android widget şu anda kapalıdır. Native doğrulama olmadan iki platform desteği tamamlandı denmez.
+- Android widget yerel CNG/RemoteViews adaptörüyle kodlandı; iOS/Android fiziksel kabulü açık. Kaynak derlemesi cihaz signoff yerine geçmez.
 - W8 korpusu geliştirme verisidir; eski ve yeni sayılar bağımsız genel doğruluk kanıtı değildir.
 
 [Güncel benchmark](docs/quality/nlp-w8-gate.md) · [Düzeltme ve doğrulama kaydı](docs/quality/semantic-safety-audit.md)
@@ -212,3 +212,15 @@ diğer birleşimler canonical `/sr`, uzun kuyruk desteklenen fiyat + q yoluna d�
 canlı gözlemler otomatik yenilenmez. 17 tarayıcı senaryosu mobil uygulama kabulü değildir.
 [Web kanıtı](docs/quality/provider-evidence-v2.md), [kapsam](docs/quality/filter-coverage.md),
 [iddia politikası](docs/adr/0008-provider-claims.md), [W12 kapısı](docs/quality/w12-provider-gate.md).
+
+### Widget akışı (W13)
+
+Küçük/orta iOS ve Android widget'ında Sesli Ara / Yazarak Ara hedefleri vardır.
+Native giriş allowlist'ten geçer; tekrar dokunma eski taslak, mikrofon ve bekleyen
+isteği iptal ederek boş aramayı açar. Mikrofon ayrıca kullanıcı dokunuşu gerektirir.
+`pnpm check` widget mod zincirinin idempotence testini içerir. iOS ilk görünüm
+compiler kontrolü `node scripts/verify-ios-widget-registry.cjs`; Android prebuild
+sonrası gerçek SDK kontrolü `node scripts/verify-native-widgets.cjs` ile çalışır.
+
+[Kontrat](docs/contracts/widget-links.md), [W13 kabulü ve açık cihaz testleri](docs/quality/w13-gate.md).
+Expo Go yeterli değildir; extension/provider içeren development build gerekir.
