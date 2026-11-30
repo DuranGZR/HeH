@@ -40,6 +40,7 @@ görünümü doğrulanmadı. Bağımsız NLP/ASR kabulü ve canlı deploy/rollba
 haftalardan açık kalır. Kullanıcının telefon ertelemesi yayın onayı değildir.
 Bu hafta yeni eğitim yapılmadı; model/etiket kararı W11'deki RULES_ONLY olarak kalır.
 
-Hafta sonu PR/CI bağlantısı aşağıda tutulur; uzak check sonucu GitHub kaydından
-okunur. Bir sonraki plan adımı **W13 / D61 widget routing contract**; W12
+[Hafta sonu PR #28 ve CI kontrolleri](https://github.com/DuranGZR/HeH/pull/28/checks).
+Uzak check sonucu GitHub kaydından okunur. Bir sonraki plan adımı
+**W13 / D61 widget routing contract**; W12
 görevinin parçası olarak başlatılmadı. Canlı deploy/yayın yapılmadı.
