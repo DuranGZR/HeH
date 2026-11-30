@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-inference = ["onnxruntime==1.23.2", "tokenizers>=0.22,<0.23", "numpy>=2,<3"]
+inference = ["onnxruntime==1.23.2", "tokenizers>=0.22,<0.24", "numpy>=2,<3"]
 
 [dependency-groups]
 dev = [
