@@ -12,7 +12,7 @@ const ALLOWED_TRENDYOL_QUERY_PARAMS = new Set([
   "pi",
   "sst",
 ]);
-const VERIFIED_FACET_PATH_REGEX = /^\/[a-z0-9-]+-x-[bgcr]\d+(?:-[bgcr]\d+)*$/;
+const VERIFIED_FACET_PATH_REGEX = /^\/[a-z0-9-]+-x-[bgcr][1-9]\d{0,9}(?:-[bgcr][1-9]\d{0,9})*$/;
 const ENCODED_CONTROL_CHAR_REGEX = /%(?:0[0-9a-f]|1[0-9a-f]|7f)/i;
 const MAX_EXTERNAL_URL_LENGTH = 2048;
 
@@ -37,6 +37,9 @@ export function validateExternalProviderUrl(rawUrl: string): boolean {
   if (!rawUrl || rawUrl.length > MAX_EXTERNAL_URL_LENGTH || hasForbiddenControlOrSpace(rawUrl)) {
     return false;
   }
+  if (!/^https:\/\/www\.trendyol\.com\//i.test(rawUrl) || /[\\#]/.test(rawUrl)) {
+    return false;
+  }
   try {
     const parsed = new URL(rawUrl);
     if (
@@ -51,16 +54,38 @@ export function validateExternalProviderUrl(rawUrl: string): boolean {
     }
 
     const pathname = parsed.pathname;
+    const rawPathname = rawUrl.slice(rawUrl.indexOf("/", 8)).split("?")[0];
+    if (pathname !== rawPathname) return false;
     const isCanonicalSearch = pathname === "/sr";
-    const isVerifiedFacetPath = VERIFIED_FACET_PATH_REGEX.test(pathname);
+    const facetParts = pathname.split("-x-");
+    const fields = (facetParts[1] ?? "").split("-").map((part) => part[0]);
+    const isVerifiedFacetPath =
+      facetParts.length === 2 &&
+      VERIFIED_FACET_PATH_REGEX.test(pathname) &&
+      new Set(fields).size === fields.length &&
+      fields[fields.length - 1] === "c";
     if (!isCanonicalSearch && !isVerifiedFacetPath) {
       return false;
     }
 
-    for (const key of parsed.searchParams.keys()) {
-      if (!ALLOWED_TRENDYOL_QUERY_PARAMS.has(key)) {
+    const seenKeys = new Set<string>();
+    const valuePatterns: Readonly<Record<string, RegExp>> = {
+      wc: /^[1-9]\d{0,9}$/,
+      wg: /^[1-9]\d{0,9}$/,
+      wcl: /^[1-9]\d{0,9}$/,
+      wb: /^[1-9]\d{0,9}(?:,[1-9]\d{0,9})*$/,
+      vr: /^size\|[a-zA-Z0-9_.-]{1,64}$/,
+      prc: /^\d{1,10}-(?:\d{1,10}|\*)$/,
+    };
+    for (const [key, value] of parsed.searchParams.entries()) {
+      if (!ALLOWED_TRENDYOL_QUERY_PARAMS.has(key) || seenKeys.has(key)) {
         return false;
       }
+      seenKeys.add(key);
+      if (Array.from(value).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) {
+        return false;
+      }
+      if (valuePatterns[key] && !valuePatterns[key].test(value)) return false;
     }
 
     return true;

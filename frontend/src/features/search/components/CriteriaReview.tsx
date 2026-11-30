@@ -1010,6 +1010,18 @@ export function CriteriaReview({
         ) : null}
       </View>
 
+      {resolution.verification_notice.trim() &&
+      (hasNotOrUnsupportedGroup || !warnings.includes(resolution.verification_notice)) ? (
+        <Text
+          testID="provider-verification-notice"
+          accessibilityLiveRegion="polite"
+          maxFontSizeMultiplier={typography.caption.maxFontSizeMultiplier}
+          style={[typography.caption, { color: palette.textSecondary }]}
+        >
+          {resolution.verification_notice}
+        </Text>
+      ) : null}
+
       <RedirectCTA
         ctaLabel={ctaLabel}
         disabled={ctaDisabled}

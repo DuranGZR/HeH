@@ -4,8 +4,8 @@ from datetime import datetime
 
 from heh_api.application.query_understanding import QueryUnderstandingPort
 from heh_api.core.feature_flags import NLPFeatureFlags
-from heh_api.domain.mapping import MappingSnapshot
-from heh_api.domain.verification import MappingVersionConflictError, is_evidence_expired
+from heh_api.domain.mapping import MappingSnapshot, mapping_is_current
+from heh_api.domain.verification import MappingVersionConflictError
 from heh_api.infrastructure.trendyol.url_builder import TrendyolURLBuilder
 from heh_api.schemas.search import (
     CategoryCapabilitySummary,
@@ -87,26 +87,23 @@ def list_provider_capabilities(
     """Return active showcase capabilities from the immutable boot snapshot."""
     summaries = []
     for cat in snapshot.categories:
-        cat_expired = is_evidence_expired(cat.expires_at, now=now)
+        cat_expired = not mapping_is_current(cat, now=now)
         cat_verified = cat.category_status in _VERIFIED_MAPPING_STATUSES
         cat_active = not cat_expired and cat_verified
         active_brands = [
             b
             for b in cat.brands
-            if b.status in _VERIFIED_MAPPING_STATUSES
-            and not is_evidence_expired(b.expires_at, now=now)
+            if b.status in _VERIFIED_MAPPING_STATUSES and mapping_is_current(b, now=now)
         ]
         active_colors = [
             c
             for c in cat.colors
-            if c.status in _VERIFIED_MAPPING_STATUSES
-            and not is_evidence_expired(c.expires_at, now=now)
+            if c.status in _VERIFIED_MAPPING_STATUSES and mapping_is_current(c, now=now)
         ]
         active_sizes = [
             s
             for s in cat.sizes
-            if s.status in _VERIFIED_MAPPING_STATUSES
-            and not is_evidence_expired(s.expires_at, now=now)
+            if s.status in _VERIFIED_MAPPING_STATUSES and mapping_is_current(s, now=now)
         ]
         summaries.append(
             CategoryCapabilitySummary(

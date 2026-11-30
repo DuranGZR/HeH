@@ -23,6 +23,7 @@ def _sample_category(idx: int) -> ShowcaseCategoryMapping:
         wc_id=str(100 + idx),
         category_status="WEB_VERIFIED_PENDING_MOBILE",
         evidence_ref="evidence/W1/d03-url-observations.json",
+        evidence_sha256="a" * 64,
         verified_platforms=("web",),
         verified_at=datetime(2026, 11, 24, tzinfo=UTC),
     )

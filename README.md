@@ -198,3 +198,17 @@ D55 tekrarlanabilir gerçek ONNX/TCP harness'i:
 shadow opsiyoneldir, aktif hybrid/ML rollout onaylanmadı. Yazılım kapısı yayın onayı değildir.
 
 Widget (`expo-widgets`, iOS `group.com.heh.app`) ve sesli arama (`expo-speech-recognition`) izinleri `frontend/app.config.ts` üzerinde tanımlıdır; fiziksel cihaz testleri için `eas.json` `development` profiliyle `expo-dev-client` derlemesi gerekir.
+
+### Provider kanıtı ve URL güvenliği (W12)
+
+Snapshot `2026.11.30.1` beş vitrin kategori için SHA256 ile bağlı paketlenmiş canlı
+web gözlemlerini kullanır. DB veya startup network çağrısı yoktur. Kapalı, gelecekte
+başlayan veya expiry geçmiş mapping uygulanmaz; kaynak hash/ID/platform uyuşmazlığı
+startup'ta reddedilir. Yeni route yalnız tam gözlenmiş birleşimse SEO `-x-` kullanır;
+diğer birleşimler canonical `/sr`, uzun kuyruk desteklenen fiyat + q yoluna döner.
+
+`cd backend`, `uv run python -m scripts.verify_provider_gate` kaynak/paket eşliği ve
+625 geliştirme sorgusunun kapsamını kontrol eder. CI bunu offline çalıştırır;
+canlı gözlemler otomatik yenilenmez. 17 tarayıcı senaryosu mobil uygulama kabulü değildir.
+[Web kanıtı](docs/quality/provider-evidence-v2.md), [kapsam](docs/quality/filter-coverage.md),
+[iddia politikası](docs/adr/0008-provider-claims.md), [W12 kapısı](docs/quality/w12-provider-gate.md).

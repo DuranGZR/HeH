@@ -174,7 +174,11 @@ export function buildSafeRedirectDeps(options?: UseSearchFlowOptions): SafeRedir
 }
 
 export function selectPrimaryCtaLabel(resolution: LinkResolution): string {
-  if (resolution.warning_level === "critical" || (resolution.unsupported ?? []).length > 0) {
+  if (
+    resolution.warning_level !== "none" ||
+    (resolution.unsupported ?? []).length > 0 ||
+    (resolution.query_only ?? []).length > 0
+  ) {
     return "Kısmi aramayı aç";
   }
   return "Trendyol'da göster";
