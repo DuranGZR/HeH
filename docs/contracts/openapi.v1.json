@@ -1183,6 +1183,20 @@
             "title": "Nlp Mode",
             "type": "string"
           },
+          "onnx_model_version": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Executed ONNX candidate model; null for rules or failed inference. Does not imply ML filter authority. Criterion provenance and spans remain in intent.",
+            "title": "Onnx Model Version"
+          },
           "parser_version": {
             "maxLength": 32,
             "minLength": 1,

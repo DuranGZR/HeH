@@ -45,6 +45,13 @@ class SearchParseResponse(BaseModel):
 
     request_id: str = Field(min_length=1, max_length=64)
     parser_version: str = Field(min_length=1, max_length=32)
+    onnx_model_version: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=64,
+        description="Executed ONNX candidate model; null for rules or failed inference. "
+        "Does not imply ML filter authority. Criterion provenance and spans remain in intent.",
+    )
     nlp_mode: Literal["rules", "shadow", "hybrid"]
     intent: SearchIntentV2
     confidence_state: ConfidenceState

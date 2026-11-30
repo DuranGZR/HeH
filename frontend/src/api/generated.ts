@@ -150,6 +150,7 @@ export interface SearchParseRequest {
 export interface SearchParseResponse {
   readonly request_id: string;
   readonly parser_version: string;
+  readonly onnx_model_version?: string | null;
   readonly nlp_mode: "rules" | "shadow" | "hybrid";
   readonly intent: SearchIntentV2Output;
   readonly confidence_state: "high" | "review_required" | "abstain";

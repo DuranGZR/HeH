@@ -3,6 +3,7 @@
 import ipaddress
 import json
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlparse
 
@@ -75,6 +76,7 @@ class Settings(BaseSettings):
     api_port: int = Field(default=8000, ge=1, le=65535)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     nlp_mode: Literal["rules", "shadow", "hybrid"] = "rules"
+    nlp_model_bundle: Path | None = None
     secret_key: SecretStr | None = None
     database_url: SecretStr | None = Field(
         default=None,
@@ -170,11 +172,16 @@ class Settings(BaseSettings):
     @field_validator("nlp_mode")
     @classmethod
     def _reject_unimplemented_nlp_modes(cls, value: str) -> str:
-        if value != "rules":
+        if value == "hybrid":
             raise ValueError(
-                "Only rules mode is implemented; shadow/hybrid require approved adapters"
+                "Only rules and shadow modes are approved; hybrid promotion is blocked"
             )
         return value
+
+    @field_validator("nlp_model_bundle", mode="before")
+    @classmethod
+    def _blank_model_bundle_is_unset(cls, value: Any) -> Any:
+        return None if value == "" else value
 
     @field_validator("database_url", mode="before")
     @classmethod
@@ -183,6 +190,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_environment_posture(self) -> Self:
+        if self.nlp_mode == "shadow" and (
+            self.nlp_model_bundle is None or not self.nlp_model_bundle.is_absolute()
+        ):
+            raise ValueError("Shadow requires an absolute nlp_model_bundle path")
         if self.env in {"staging", "production"}:
             for origin in self.cors_allowed_origins or []:
                 if not origin.lower().startswith("https://"):

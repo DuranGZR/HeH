@@ -1,5 +1,6 @@
 """D20 M0 deterministic RuleBasedQueryUnderstandingAdapter composing D16-D19."""
 
+from heh_api.application.query_understanding import QueryUnderstandingResult
 from heh_api.domain.search_intent import PARSER_VERSION, InputSourceKind
 from heh_api.infrastructure.nlp.rules.entities import (
     AliasDictionaryV1,
@@ -17,6 +18,11 @@ class RuleBasedQueryUnderstandingAdapter:
 
     def __init__(self, *, dictionary: AliasDictionaryV1 | None = None) -> None:
         self._dictionary = dictionary
+
+    def analyze(
+        self, raw_query: str, *, input_source: InputSourceKind = "text"
+    ) -> QueryUnderstandingResult:
+        return QueryUnderstandingResult(self.parse(raw_query, input_source=input_source))
 
     def parse(
         self,

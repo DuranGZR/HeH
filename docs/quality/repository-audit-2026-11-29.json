@@ -61,5 +61,14 @@
   "cleanup": {
     "task_browser_process_trees": "CLOSED",
     "task_containers": "REMOVED"
+  },
+  "remote_ci_follow_up": {
+    "date": "2026-11-30",
+    "pr": 26,
+    "merge_commit": "9ff27090b72144610401c112c7ca503297909f54",
+    "pr_run": 46349950190,
+    "main_run": 46350271521,
+    "all_required_checks": "PASS",
+    "scope": "audit commit only; excludes subsequent D51 working tree"
   }
 }

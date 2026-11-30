@@ -1,15 +1,15 @@
 """Zero-DB search parse, edit-only resolve, and capability endpoints."""
 
-from typing import Annotated
+from typing import Annotated, cast
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
+from heh_api.application.query_understanding import QueryUnderstandingPort
 from heh_api.application.search_service import (
     list_provider_capabilities,
     parse_search_query,
     resolve_search_intent,
 )
-from heh_api.core.config import Settings, get_settings
 from heh_api.core.logging import get_request_id
 from heh_api.domain.mapping import MappingSnapshot
 from heh_api.infrastructure.snapshot_loader import get_mapping_snapshot
@@ -25,6 +25,10 @@ from heh_api.schemas.search import (
 router = APIRouter(prefix="/search", tags=["search"])
 
 
+def get_query_understanding_adapter(request: Request) -> QueryUnderstandingPort:
+    return cast(QueryUnderstandingPort, request.app.state.query_understanding_adapter)
+
+
 @router.post(
     "/parse",
     response_model=SearchParseResponse,
@@ -38,14 +42,16 @@ router = APIRouter(prefix="/search", tags=["search"])
 )
 def post_search_parse(
     payload: SearchParseRequest,
-    settings: Annotated[Settings, Depends(get_settings)],
+    request: Request,
     snapshot: Annotated[MappingSnapshot, Depends(get_mapping_snapshot)],
+    adapter: Annotated[QueryUnderstandingPort, Depends(get_query_understanding_adapter)],
 ) -> SearchParseResponse:
     """Parse natural Turkish query into SearchIntentV2 AST + initial LinkResolution (1-RTT)."""
     return parse_search_query(
         payload,
         snapshot=snapshot,
-        nlp_mode=settings.nlp_mode,
+        adapter=adapter,
+        nlp_flags=request.app.state.nlp_flags,
         request_id=get_request_id(),
     )
 

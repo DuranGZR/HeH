@@ -444,6 +444,7 @@ export class MockSearchTransport implements SearchApiTransport {
     return {
       request_id: payload.client_request_id ?? "demo-parse-1rtt",
       parser_version: "1.0.0",
+      onnx_model_version: null,
       nlp_mode: "rules",
       intent,
       confidence_state: "review_required",

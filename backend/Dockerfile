@@ -12,12 +12,12 @@ ENV UV_COMPILE_BYTECODE=1 \
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN uv sync --frozen --no-dev --extra inference --no-install-project
 
 COPY src ./src
 COPY alembic.ini ./
 COPY alembic ./alembic
-RUN uv sync --frozen --no-dev --no-editable
+RUN uv sync --frozen --no-dev --extra inference --no-editable
 
 
 FROM python:3.12-slim-bookworm AS runtime

@@ -2,6 +2,13 @@
 
 Başlangıç: 29.11.2026. Son kontrol ve tamamlanma: 30.11.2026.
 
+30.11 uzak CI takip notu: aşağıdaki ilk yerel denetimin ardından kullanıcı
+onayıyla [PR #26](https://github.com/DuranGZR/HeH/pull/26) birleşti (`9ff2709`).
+PR [46349950190](https://github.com/DuranGZR/HeH/actions/runs/46349950190) ve main
+[46350271521](https://github.com/DuranGZR/HeH/actions/runs/46350271521) koşumlarında
+Backend, PostgreSQL, Frontend, Offline ML ve CI Gate PASS. Bu sonuçlar sonraki
+D51 çalışma ağacı değişikliklerinin uzak CI kabulü değildir.
+
 HEH, Türkçe sorguyu düzenlenebilir kriterlere ve güvenli provider bağlantısına
 çeviren mobil/web istemci, Zero-DB API ve ayrı çevrimdışı ML ortamından oluşur.
 Bu denetimde varsayılan tek Uvicorn süreci, misafir arama yolu ve cihaz başına

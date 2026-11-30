@@ -495,7 +495,8 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
 
         setParseState({
           request_id: resolved.request_id,
-          parser_version: resolved.intent.ontology_version ?? "1.1.0",
+          parser_version: "not-run",
+          onnx_model_version: null,
           nlp_mode: "rules",
           intent: resolved.intent,
           confidence_state: "review_required",

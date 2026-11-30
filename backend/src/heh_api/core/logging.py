@@ -44,6 +44,11 @@ _SAFE_EXTRA_KEYS = frozenset(
         "error_type",
         "mapping_version",
         "nlp_mode",
+        "shadow_outcome",
+        "shadow_metrics",
+        "candidate_count",
+        "review_count",
+        "covered_count",
         "env",
     }
 )
