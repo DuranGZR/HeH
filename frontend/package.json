@@ -57,7 +57,7 @@
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
-    "@babel/core": "^7.26.0",
+    "@babel/core": "^8.1.4",
     "@eslint/js": "^9.25.0",
     "@react-native/jest-preset": "0.88.1",
     "@testing-library/react-native": "^14.1.0",
