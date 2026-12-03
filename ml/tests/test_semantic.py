@@ -1,5 +1,6 @@
 """Semantic experiments use local random encoders; concept matches never become constraints."""
 
+import hashlib
 import json
 
 import numpy as np
@@ -8,7 +9,7 @@ import torch
 import yaml
 from transformers import BertConfig, BertModel, BertTokenizerFast
 
-from heh_nlp import eval_semantic
+from heh_nlp import eval_semantic, semantic
 from heh_nlp.semantic import (
     encode_texts,
     lexical_match,
@@ -69,6 +70,45 @@ def test_masked_mean_excludes_padding_and_rejects_nonfinite_or_zero():
         masked_mean(hidden, torch.zeros(1, 3))
     with pytest.raises(ValueError, match="Nonfinite"):
         masked_mean(torch.full_like(hidden, float("nan")), torch.ones(1, 3))
+
+
+def test_frozen_catalog_uses_only_a_hash_verified_source_snapshot(tmp_path, monkeypatch):
+    monkeypatch.setattr(semantic, "ROOT", tmp_path)
+    aliases = {"attributes": [{"canonical_key": "usb", "display_label": "USB", "aliases": ["usb"]}]}
+    original = yaml.safe_dump(aliases).encode()
+    expected_hash = hashlib.sha256(original).hexdigest()
+    (tmp_path / "aliases.yaml").write_text("attributes: []\n", encoding="utf-8")
+    snapshots = tmp_path / "data/ontology/source-snapshots"
+    snapshots.mkdir(parents=True)
+    snapshot = snapshots / f"{expected_hash}.yaml"
+    snapshot.write_bytes(original)
+    catalog = tmp_path / "catalog.yaml"
+    catalog.write_text(
+        yaml.safe_dump(
+            {
+                "version": "1.0.0",
+                "provider_filters": False,
+                "source": "aliases.yaml",
+                "source_sha256": expected_hash,
+                "attributes": [
+                    {
+                        "key": "usb",
+                        "label": "USB",
+                        "aliases": ["usb"],
+                        "field": "attribute",
+                        "description": "USB concept.",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    document, rows = load_catalog(catalog)
+    assert len(rows) == 1
+    assert document["resolved_source"] == snapshot.relative_to(tmp_path).as_posix()
+    snapshot.write_bytes(b"unreviewed change")
+    with pytest.raises(ValueError, match="Source aliases changed"):
+        load_catalog(catalog)
 
 
 def test_real_local_embeddings_are_unit_norm_and_padding_invariant(tiny_encoder):

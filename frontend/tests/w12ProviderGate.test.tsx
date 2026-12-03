@@ -34,7 +34,7 @@ it("clearly labels query-only and unknown criteria as partial searches", async (
   ).toBe(true);
 });
 
-it("renders the existing mobile/sponsored caveat visibly before handoff", async () => {
+it("keeps verification metadata in the contract with a neutral minimal handoff", async () => {
   const parsed = await new MockSearchTransport().parseSearch({ text: "3000 altı erkek mont" });
   const resolution = {
     ...parsed.resolution,
@@ -55,9 +55,9 @@ it("renders the existing mobile/sponsored caveat visibly before handoff", async 
       />
     </HehThemeProvider>,
   );
-  expect(screen.getByTestId("provider-verification-notice").props.children).toBe(
-    resolution.verification_notice,
-  );
+  expect(screen.queryByTestId("provider-verification-notice")).toBeNull();
+  expect(resolution.verification_notice).toContain("mobil uygulama doğrulaması beklenir");
+  expect(screen.getByText("Trendyol’da Göster")).toBeTruthy();
   expect(screen.queryByText(/Tüm filtreler uygulandı/)).toBeNull();
 });
 

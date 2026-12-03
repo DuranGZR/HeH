@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="heh_widget_background">#1A2238</color>
-    <color name="heh_widget_foreground">#ECDFC6</color>
-    <color name="heh_widget_action">#ECDFC6</color>
-    <color name="heh_widget_action_text">#1A2238</color>
+    <color name="heh_widget_background">#000000</color>
+    <color name="heh_widget_foreground">#FFFFFF</color>
+    <color name="heh_widget_action">#FFFFFF</color>
+    <color name="heh_widget_action_text">#000000</color>
 </resources>

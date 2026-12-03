@@ -98,3 +98,15 @@ export function getResponsiveLayoutMetrics(width: number, height: number): Respo
     maxContentWidth: MAX_READABLE_WIDTH,
   };
 }
+
+/** Stable mobile control geometry; type follows OS text scaling, not viewport width. */
+export const SEARCH_METRICS = {
+  actionHeight: 56,
+  criterionHeight: 48,
+  rowHeight: 60,
+  modeWidth: 216,
+  modeHeight: 52,
+  microphoneSize: 132,
+  orbitSize: 288,
+  compactOrbitSize: 200,
+} as const;

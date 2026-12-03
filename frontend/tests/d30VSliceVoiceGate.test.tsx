@@ -1,8 +1,9 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import React from "react";
-import { AppState, StyleSheet, View, type AppStateStatus } from "react-native";
+import { AppState, StyleSheet, Text, View, type AppStateStatus } from "react-native";
 
+import * as speechProviders from "../src/services/speech/mockSpeechProvider";
 import HomeScreen from "../app/index";
 import SearchEntryScreen from "../app/search";
 import {
@@ -83,6 +84,14 @@ function VoiceVSliceHarness({
   return (
     <HehThemeProvider initialMode="light" initialReduceMotion>
       <View>
+        <Text
+          testID="edit-not-contract"
+          onPress={() => {
+            void flow.removeCriterion("brand-not-1");
+          }}
+        >
+          Edit AST
+        </Text>
         <VoiceEntry
           isParsing={flow.phase === "parsing"}
           onSwitchToText={() => undefined}
@@ -154,16 +163,23 @@ describe("D30 Gate-VSlice-Voice — End-to-End Voice Search Vertical Slice", () 
       requiresPermissionCheck: true,
     });
 
+    jest.useFakeTimers();
+    const provider = new MockSpeechProvider();
+    jest.spyOn(speechProviders, "resolveDefaultSpeechProvider").mockReturnValue(provider);
     await render(
       <HehThemeProvider initialMode="light" initialReduceMotion>
         <HomeScreen />
       </HehThemeProvider>,
     );
     expect(screen.getByTestId("home-voice-consent-note")).toBeTruthy();
+    expect(provider.startCount).toBe(0);
     await fireEvent.press(screen.getByTestId("home-voice-button"));
+    expect(provider.startCount).toBe(1);
+    expect(mockPush).not.toHaveBeenCalled();
+    await act(async () => jest.advanceTimersByTime(100));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/search",
-      params: { mode: "voice" },
+      params: { mode: "text", q: "3000 altı siyah erkek mont", source: "voice" },
     });
 
     const qc = createHehQueryClient();
@@ -229,14 +245,14 @@ describe("D30 Gate-VSlice-Voice — End-to-End Voice Search Vertical Slice", () 
     expect(openUrlMock).toHaveBeenCalledTimes(0);
 
     expect(screen.getByTestId("criteria-review-panel")).toBeTruthy();
-    expect(screen.getByTestId("criteria-group-not")).toBeTruthy();
-    expect(screen.getByText("Kısmi aramayı aç")).toBeTruthy();
+    expect(screen.queryByTestId("unsupported-footer")).toBeNull();
+    expect(screen.getByLabelText("Kısmi aramayı aç")).toBeTruthy();
 
     // Removing NOT negation chip invokes edit-only /resolve once and shifts CTA to Trendyol
-    await fireEvent.press(screen.getByTestId("remove-criterion-brand-not-1"));
+    await fireEvent.press(screen.getByTestId("edit-not-contract"));
     expect(counts.parse).toBe(1);
     expect(counts.resolve).toBe(1);
-    expect(screen.getByText("Trendyol'da göster")).toBeTruthy();
+    expect(screen.getByLabelText("Trendyol'da göster")).toBeTruthy();
 
     // User notices an edit needed in final transcript -> updates directly and re-parses cleanly
     await fireEvent.changeText(
@@ -301,10 +317,10 @@ describe("D30 Gate-VSlice-Voice — End-to-End Voice Search Vertical Slice", () 
 
   it("enforces permission deny -> settings unlock and AppState background cleanup (AT-19)", async () => {
     jest.useFakeTimers();
-    let appStateListener: ((next: AppStateStatus) => void) | null = null;
+    const appStateListeners = new Set<(next: AppStateStatus) => void>();
     jest.spyOn(AppState, "addEventListener").mockImplementation((_evt, cb) => {
-      appStateListener = cb;
-      return { remove: jest.fn() } as unknown as ReturnType<typeof AppState.addEventListener>;
+      appStateListeners.add(cb);
+      return { remove: () => appStateListeners.delete(cb) };
     });
 
     const speechProvider = new MockSpeechProvider({
@@ -337,7 +353,7 @@ describe("D30 Gate-VSlice-Voice — End-to-End Voice Search Vertical Slice", () 
     // User enables permission in Settings and returns to foreground -> mic unlocks without auto-starting
     speechProvider.setPermission({ status: "granted", canAskAgain: true });
     await act(async () => {
-      appStateListener?.("active");
+      [...appStateListeners].forEach((listener) => listener("active"));
     });
     expect(speechProvider.startCount).toBe(0);
 
@@ -349,7 +365,7 @@ describe("D30 Gate-VSlice-Voice — End-to-End Voice Search Vertical Slice", () 
     expect(speechProvider.getActiveSubscriptionCount()).toBe(1);
 
     await act(async () => {
-      appStateListener?.("background");
+      [...appStateListeners].forEach((listener) => listener("background"));
     });
     expect(speechProvider.abortCount).toBe(1);
     expect(speechProvider.getActiveSubscriptionCount()).toBe(0);

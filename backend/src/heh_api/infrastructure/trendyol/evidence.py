@@ -16,7 +16,7 @@ from heh_api.domain.mapping import (
 from heh_api.domain.search_intent import normalize_turkish_text
 from heh_api.domain.verification import validate_provider_url
 
-EVIDENCE_RESOURCE = "provider_evidence.v2.json"
+EVIDENCE_RESOURCE = "provider_evidence.v3.json"
 EVIDENCE_SOURCE = "evidence/W12/browser-observations.json"
 
 
@@ -42,10 +42,14 @@ class ProviderEvidenceRegistry:
         category_key: str | None,
     ) -> dict[str, Any]:
         source, _, record_id = entry.evidence_ref.partition("#")
-        if source != EVIDENCE_SOURCE or entry.evidence_sha256 != self.sha256:
+        if entry.evidence_sha256 != self.sha256:
             raise ValueError("Provider evidence reference/hash mismatch")
         record = self.records.get(record_id)
-        if record is None or (category_key is not None and record["category"] != category_key):
+        if (
+            record is None
+            or source != record.get("source", EVIDENCE_SOURCE)
+            or (category_key is not None and record["category"] != category_key)
+        ):
             raise ValueError("Provider evidence record/category mismatch")
         observed_at = datetime.fromisoformat(record["observed_at"])
         if (

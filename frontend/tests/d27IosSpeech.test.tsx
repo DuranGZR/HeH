@@ -236,7 +236,8 @@ describe("D27 iOS SFSpeechRecognizer Config, Locale Support, Flow & Fallback", (
     );
 
     expect(screen.getByTestId("voice-entry-fallback-box")).toBeTruthy();
-    expect(screen.getByTestId("voice-mic-toggle")).toBeTruthy();
+    expect(screen.queryByTestId("voice-fallback-text-button")).toBeNull();
+    await fireEvent.press(screen.getByTestId("voice-mic-toggle"));
 
     await fireEvent.press(screen.getByTestId("voice-fallback-text-button"));
     expect(mockReplace).toHaveBeenCalledWith({

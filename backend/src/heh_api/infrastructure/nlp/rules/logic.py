@@ -11,17 +11,37 @@ from heh_api.domain.search_intent import (
     ConfidenceState,
     ConstraintGroup,
     CriterionField,
+    CriterionReplacement,
+    InputSourceKind,
+    QuantityValue,
     SearchCriterionNode,
     SearchIntentV2,
     strip_conversational_fillers,
 )
 from heh_api.domain.taxonomy import ONTOLOGY_CATALOG_V1
 from heh_api.infrastructure.nlp.rules.entities import (
+    AliasDictionaryV1,
+    CategoryAliasConfig,
     EntityExtractionResult,
     EntityMention,
 )
+from heh_api.infrastructure.nlp.rules.expressions import (
+    accessory_intent,
+    excluded_memory_intent,
+    fallback_brand_intent,
+    paired_brand_color_intent,
+)
 from heh_api.infrastructure.nlp.rules.normalize import NormalizationResult, ProtectedSpan
 from heh_api.infrastructure.nlp.rules.numbers import PriceExtractionResult
+from heh_api.infrastructure.nlp.rules.quantities import (
+    build_quantity_criterion,
+    has_contradictory_quantity_bounds,
+)
+from heh_api.infrastructure.nlp.rules.repairs import repair_adjacent_price, repair_adjacent_slot
+
+_UNRESOLVED_RELATION = re.compile(
+    r"\b(?:olursa|ise|pardon|yerine|yok|daha\s+do[ğg]rusu|demek\s+istedim)\b"
+)
 
 _APPLICABLE_SLOTS_BY_CATEGORY: dict[str, tuple[str, ...]] = {
     node.canonical_key: node.applicable_slots
@@ -48,6 +68,7 @@ _PRE_CLAUSE_BREAK_PATTERN = re.compile(r"\b(?:ama|fakat|ancak)\b|[;,.!?]")
 _MODIFIER_NEGATION_DEĞIL_PATTERN = re.compile(
     rf"^{_OPTIONAL_SLOT_NOUN_PREFIX}\s*(?:(?:da|de)\s+)?de[ğg]il(?:dir)?\b"
 )
+_RETRACTION_TAIL = re.compile(r"^\s*(?:demiyorum|demedim|kastetmedim)\b")
 _OR_BETWEEN_WITH_MODEL_RE = re.compile(
     r"^(?:\s+[a-z0-9çğıöşü-]{1,20}){0,2}\s+(?:veya|ya\s+da|yada|/)\s*$"
 )
@@ -166,6 +187,14 @@ def _is_negated_directly(
     return False
 
 
+def _has_retracted_negation(text: str, mention: EntityMention) -> bool:
+    trailing = text[mention.end :]
+    marker = _POST_NEGATION_PATTERN.match(trailing) or _MODIFIER_NEGATION_DEĞIL_PATTERN.match(
+        trailing
+    )
+    return bool(marker and _RETRACTION_TAIL.match(trailing[marker.end() :]))
+
+
 def _has_or_connector_between(text: str, first: EntityMention, second: EntityMention) -> bool:
     between = text[first.end : second.start]
     if _HARD_CLAUSE_BREAK_PATTERN.search(between):
@@ -202,6 +231,8 @@ def _chain_terminates_with_or(
 
 
 def _field_from_kind(kind: str) -> CriterionField:
+    if kind == "model":
+        return "model"
     if kind == "category":
         return "category"
     if kind == "brand":
@@ -221,20 +252,47 @@ def assemble_search_intent_ast(
     numbers: PriceExtractionResult,
     entities: EntityExtractionResult,
     input_source: str,
+    category_catalog: tuple[CategoryAliasConfig, ...] = (),
+    dictionary: AliasDictionaryV1 | None = None,
 ) -> LogicAssemblyResult:
     """Build deterministic SearchIntentV2 AST enforcing OR/NOT semantics and conflict detection."""
+    repaired = repair_adjacent_price(norm, numbers)
+    if repaired is not None:
+        numbers = repaired.numbers
+    slot = repair_adjacent_slot(norm, numbers, entities, dictionary) if repaired is None else None
+    if slot is not None:
+        norm, numbers, entities = slot.norm, slot.numbers, slot.entities
+    source: InputSourceKind = "voice" if input_source == "voice" else "text"
+    recursive = None
+    if not (numbers.is_ambiguous or numbers.conflict_message or numbers.price):
+        recursive = (
+            excluded_memory_intent(norm, numbers, entities, source)
+            if numbers.measurements
+            else paired_brand_color_intent(norm, entities, source)
+            or fallback_brand_intent(norm, entities, source)
+            or accessory_intent(norm, source)
+        )
+    if recursive is not None:
+        return LogicAssemblyResult(
+            intent=recursive,
+            confidence_state="abstain"
+            if recursive.intent_type == "ambiguous"
+            else "review_required",
+            warnings=("İlişkili koşullar anlaşıldı; mağaza linkinde uygulanamıyor.",),
+            has_conflict=False,
+            is_ood=False,
+            has_ambiguity=recursive.intent_type == "ambiguous",
+        )
     text = norm.canonical_for_matching
     warnings: list[str] = []
+    if repaired is not None:
+        warnings.append("Bütçe düzeltildi; önceki tutar etkin aramadan çıkarıldı.")
+    if slot is not None:
+        warnings.append("Ölçüt düzeltildi; önceki değer etkin aramadan çıkarıldı.")
     criteria: list[SearchCriterionNode] = []
     logic_groups: list[ConstraintGroup] = []
     has_conflict = False
     has_ambiguity = numbers.is_ambiguous
-    if len({m.canonical_key for m in entities.mentions if m.kind == "category"}) > 1:
-        has_ambiguity = True
-        warnings.append(
-            "Birden fazla ürün kategorisi bulundu; tek kategori seçmeden kesin filtre uygulanmaz."
-        )
-
     if numbers.warning:
         warnings.append(numbers.warning)
 
@@ -244,6 +302,7 @@ def assemble_search_intent_ast(
 
     # Split non-category mentions into positive vs negated strictly using transitive scope
     positive_by_kind: dict[str, list[EntityMention]] = {
+        "model": [],
         "brand": [],
         "color": [],
         "size": [],
@@ -251,6 +310,7 @@ def assemble_search_intent_ast(
         "attribute": [],
     }
     negative_by_kind: dict[str, list[EntityMention]] = {
+        "model": [],
         "brand": [],
         "color": [],
         "size": [],
@@ -258,8 +318,33 @@ def assemble_search_intent_ast(
         "attribute": [],
     }
 
-    non_cat_mentions = [m for m in entities.mentions if m.kind != "category"]
-    all_mentions = list(entities.mentions)
+    model_mentions = [
+        EntityMention(
+            kind="model",
+            canonical_key=span.text,
+            display_label=span.text,
+            start=span.start,
+            end=span.end,
+            raw_span=span.text,
+        )
+        for span in norm.protected_spans
+    ]
+    retracted_models = {m for m in model_mentions if _has_retracted_negation(text, m)}
+    model_mentions = [m for m in model_mentions if m not in retracted_models]
+    model_negated = _compute_negated_indices(text, model_mentions, ())
+    scoped_models = [model_mentions[i] for i in model_negated] + list(retracted_models)
+    retracted_mentions = {m for m in entities.mentions if _has_retracted_negation(text, m)}
+    suppressed_mentions = retracted_mentions | {
+        m
+        for m in entities.mentions
+        if m.kind in {"brand", "category"}
+        and any(span.start <= m.start and m.end <= span.end for span in scoped_models)
+    }
+    if retracted_mentions or retracted_models:
+        has_ambiguity = True
+        warnings.append("Dışlama geri alınıyor; ilgili koşulu netleştirmeden filtre uygulanmadı.")
+    all_mentions = [m for m in entities.mentions if m not in suppressed_mentions]
+    non_cat_mentions = [m for m in all_mentions if m.kind != "category"]
     if any(
         _has_or_connector_between(text, left, right)
         and (left.kind != right.kind or left.kind in {"attribute", "category"})
@@ -269,6 +354,18 @@ def assemble_search_intent_ast(
         warnings.append("Bu VEYA grubunun kapsamı desteklenmiyor; kesin filtre uygulanmadı.")
     all_negated = _compute_negated_indices(text, all_mentions, norm.protected_spans)
     negated_mentions = {all_mentions[i] for i in all_negated}
+    positive_categories = {
+        m.canonical_key for m in all_mentions if m.kind == "category" and m not in negated_mentions
+    }
+    negative_categories = {
+        m.canonical_key for m in all_mentions if m.kind == "category" and m in negated_mentions
+    }
+    if len(positive_categories) > 1:
+        has_ambiguity = True
+        warnings.append("Birden fazla ürün kategorisi bulundu; tek bir ürün türü seç.")
+    if positive_categories & negative_categories:
+        has_conflict = True
+        warnings.append("Aynı ürün kategorisi hem istendi hem dışlandı; koşulu netleştir.")
     negated_idx_set = {
         i for i, mention in enumerate(non_cat_mentions) if mention in negated_mentions
     }
@@ -277,10 +374,12 @@ def assemble_search_intent_ast(
             negative_by_kind[mention.kind].append(mention)
         else:
             positive_by_kind[mention.kind].append(mention)
+    for index, mention in enumerate(model_mentions):
+        (negative_by_kind if index in model_negated else positive_by_kind)["model"].append(mention)
 
     # Contradiction detection: same (kind, canonical_key) both positive and negated
     conflicted_pairs: set[tuple[str, str]] = set()
-    for kind in ("brand", "color", "size", "gender", "attribute"):
+    for kind in ("brand", "color", "size", "gender", "attribute", "model"):
         pos_keys = {m.canonical_key: m.display_label for m in positive_by_kind[kind]}
         neg_keys = {m.canonical_key for m in negative_by_kind[kind]}
         for shared_key in sorted(set(pos_keys).intersection(neg_keys)):
@@ -292,20 +391,32 @@ def assemble_search_intent_ast(
             )
 
     # Category node (skip if negated directly e.g. 'erkek mont olmasın')
+    cat_mentions = [m for m in all_mentions if m.kind == "category"]
     cat_mention = next(
         (
             m
-            for m in entities.mentions
-            if m.kind == "category"
+            for m in cat_mentions
+            if m not in negated_mentions
             and entities.category is not None
             and m.canonical_key == entities.category.canonical_key
         ),
-        None,
+        next(
+            (m for m in cat_mentions if m not in negated_mentions), next(iter(cat_mentions), None)
+        ),
     )
     cat_is_negated = cat_mention is not None and _is_negated_directly(
         text, cat_mention, norm.protected_spans
     )
-    active_category = None if cat_is_negated else entities.category
+    active_category = next(
+        (
+            c
+            for c in (*category_catalog, *((entities.category,) if entities.category else ()))
+            if cat_mention is not None and c.canonical_key == cat_mention.canonical_key
+        ),
+        None,
+    )
+    if cat_is_negated:
+        active_category = None
     if active_category is not None:
         allowed_slots = _APPLICABLE_SLOTS_BY_CATEGORY.get(active_category.canonical_key)
         if allowed_slots is not None and "gender" not in allowed_slots:
@@ -345,7 +456,7 @@ def assemble_search_intent_ast(
             )
         )
 
-    for extra in (m for m in entities.mentions if m.kind == "category" and m != cat_mention):
+    for extra in (m for m in cat_mentions if m != cat_mention):
         extra_negative = _is_negated_directly(text, extra, norm.protected_spans)
         extra_id = f"cat-extra-{len(criteria)}"
         criteria.append(
@@ -364,6 +475,7 @@ def assemble_search_intent_ast(
         )
         if extra_negative:
             logic_groups.append(ConstraintGroup(operator="not", criterion_ids=(extra_id,)))
+            warnings.append(f"'{extra.display_label} olmasın' negatif filtresi uygulanamaz.")
 
     # Price node from Decimal parser (skip if contradictory min > max)
     if numbers.price is not None and numbers.operator is not None and numbers.display_label:
@@ -388,7 +500,7 @@ def assemble_search_intent_ast(
     if numbers.price is not None:
         all_of_ids.append("price-1")
 
-    for kind in ("brand", "color", "gender"):
+    for kind in ("brand", "color", "gender", "model"):
         clean_positives = [
             m for m in positive_by_kind[kind] if (kind, m.canonical_key) not in conflicted_pairs
         ]
@@ -533,7 +645,7 @@ def assemble_search_intent_ast(
 
     # Negated entities (STRICTLY operator='not_in' + ConstraintGroup('not'))
     neg_counter = 1
-    for kind in ("brand", "color", "size", "gender", "attribute"):
+    for kind in ("brand", "color", "size", "gender", "attribute", "model"):
         seen_neg: set[str] = set()
         for neg_item in negative_by_kind[kind]:
             if (
@@ -609,7 +721,18 @@ def assemble_search_intent_ast(
             _POST_NEGATION_PATTERN.match(comp_trailing)
             or _MODIFIER_NEGATION_DEĞIL_PATTERN.match(comp_trailing)
         )
-        if comp_negated:
+        quantity = build_quantity_criterion(
+            text,
+            meas,
+            criterion_id=f"unit-{idx}",
+            category=active_category.canonical_key if active_category else None,
+        )
+        if quantity == "ambiguous":
+            has_ambiguity = True
+            warnings.append("Sayısal karşılaştırmanın yönü belirsiz; netleştir.")
+            continue
+        if comp_negated or (meas_negated and quantity is not None):
+            has_ambiguity = True
             warnings.append(f"'{val_str}' karşılaştırmalı dışlama çözümlenemedi; uygulanmadı.")
             continue
         if meas_negated:
@@ -630,10 +753,17 @@ def assemble_search_intent_ast(
                     display_label=f"{val_str} olmasın",
                     unit=_ONTOLOGY_UNIT_KEY_MAP.get(meas.unit, meas.unit),
                     source_span=meas.raw_span,
+                    span_start=meas.start,
+                    span_end=meas.end,
                 )
             )
             logic_groups.append(ConstraintGroup(operator="not", criterion_ids=(crit_id,)))
             warnings.append(f"'{val_str} olmasın' negatif filtresi uygulanamaz.")
+            continue
+
+        if quantity is not None:
+            criteria.append(quantity)
+            all_of_ids.append(quantity.id)
             continue
 
         crit_id = f"unit-{idx}"
@@ -646,11 +776,17 @@ def assemble_search_intent_ast(
                 display_label=val_str,
                 unit=_ONTOLOGY_UNIT_KEY_MAP.get(meas.unit, meas.unit),
                 source_span=meas.raw_span,
+                span_start=meas.start,
+                span_end=meas.end,
             )
         )
         all_of_ids.append(crit_id)
 
     # Detect non-product OOD phrases or empty signals (never overwrite a conflict to OOD)
+    if has_contradictory_quantity_bounds(criteria):
+        has_conflict = True
+        warnings.append("Sayısal teknik özellik sınırları çelişiyor; koşulları netleştir.")
+
     is_explicit_ood = any(pat.search(text) for pat in _OOD_PATTERNS)
     is_ood = is_explicit_ood and (
         active_category is None or "beni mutlu edecek" in text or "altın fiyat" in text
@@ -663,15 +799,17 @@ def assemble_search_intent_ast(
             "Normalizasyon sonrası sorgu çok uzun; kısaltmadan kesin filtre uygulanmaz."
         )
     if criteria and not is_ood:
-        covered: list[tuple[int, int]] = (
-            list(numbers.consumed_spans)
-            + list(entities.extra_consumed_spans)
-            + [(m.start, m.end) for m in entities.mentions]
-        )
+        covered: list[tuple[int, int]] = [
+            span
+            for span in (*numbers.consumed_spans, *entities.extra_consumed_spans)
+            if not any(m.start <= span[0] and span[1] <= m.end for m in retracted_models)
+        ] + [(m.start, m.end) for m in all_mentions]
         for crit in criteria:
-            if crit.operator == "in" and crit.span_start is not None and crit.span_end is not None:
+            if (crit.operator == "in" or isinstance(crit.value, QuantityValue)) and (
+                crit.span_start is not None and crit.span_end is not None
+            ):
                 covered.append((crit.span_start, crit.span_end))
-        for mention in entities.mentions:
+        for mention in all_mentions:
             trailing_neg = text[mention.end :]
             neg_match = _POST_NEGATION_PATTERN.match(
                 trailing_neg
@@ -694,7 +832,8 @@ def assemble_search_intent_ast(
         for start, end in covered:
             remainder[start:end] = " " * (end - start)
         residual = " ".join("".join(remainder).split()).strip(" ,.;:!?")
-        has_unresolved_scope = bool(
+        unresolved_relation = bool(_UNRESOLVED_RELATION.search(residual))
+        has_unresolved_scope = unresolved_relation or bool(
             re.search(
                 r"\b(?:veya|ya\s+da|yada|hem|istem\w*|olma\w*|değil|hariç|dış\w*|almayan)\b|/",
                 residual,
@@ -712,7 +851,7 @@ def assemble_search_intent_ast(
             cleaned_residual,
         )
         if re.search(r"\w", meaningful):
-            if re.search(
+            if unresolved_relation or re.search(
                 r"\b(?:veya|ya\s+da|yada|hem|istem\w*|olma\w*|değil|hariç|dış\w*)\b|/",
                 cleaned_residual,
             ):
@@ -781,6 +920,48 @@ def assemble_search_intent_ast(
                 ConstraintGroup(operator=grp.operator, criterion_ids=valid_group_ids)
             )
 
+    replacements = (repaired.event,) if repaired is not None and "price-1" in kept_ids else ()
+    if slot is not None:
+        target = next(
+            (
+                c
+                for c in bounded_criteria
+                if c.field == slot.new_field
+                and (
+                    c.value == slot.new_value
+                    or (
+                        isinstance(slot.new_value, QuantityValue) and c.span_start == slot.new_start
+                    )
+                )
+            ),
+            None,
+        )
+        if target is None:
+            has_ambiguity = True
+            warnings.append("Düzeltme hedefi güvenle bağlanamadı; netleştir.")
+        else:
+            if isinstance(slot.new_value, QuantityValue):
+                updated = target.model_copy(
+                    update=dict(
+                        value=slot.new_value,
+                        source_span=text[slot.new_start : slot.new_end],
+                        span_start=slot.new_start,
+                        span_end=slot.new_end,
+                        unit=slot.new_value.unit,
+                    )
+                )
+                bounded_criteria = [updated if c.id == target.id else c for c in bounded_criteria]
+                if has_contradictory_quantity_bounds(bounded_criteria):
+                    has_conflict = True
+            replacements = (
+                CriterionReplacement(
+                    previous=slot.previous,
+                    replacement_id=target.id,
+                    marker=slot.marker,
+                    marker_start=slot.marker_start,
+                    marker_end=slot.marker_end,
+                ),
+            )
     confidence_state: ConfidenceState = "review_required"
     if has_conflict or has_ambiguity or is_ood:
         confidence_state = "abstain"
@@ -804,6 +985,7 @@ def assemble_search_intent_ast(
         ),
         criteria=tuple(bounded_criteria),
         logic_groups=tuple(bounded_groups),
+        replacements=replacements,
     )
 
     return LogicAssemblyResult(

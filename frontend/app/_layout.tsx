@@ -19,9 +19,25 @@ function ThemedRootStack() {
           headerShown: false,
           contentStyle: { backgroundColor: palette.background },
           animation: motion.reducedMotion ? "none" : "slide_from_right",
-          animationDuration: 320,
+          animationDuration: motion.pageMs,
         }}
-      />
+      >
+        <Stack.Screen
+          name="search"
+          options={{
+            animation: motion.reducedMotion ? "none" : "fade",
+            animationDuration: motion.normalMs,
+          }}
+        />
+        <Stack.Screen
+          name="more/index"
+          options={{
+            presentation: "transparentModal",
+            animation: "none",
+            contentStyle: { backgroundColor: "transparent" },
+          }}
+        />
+      </Stack>
     </>
   );
 }

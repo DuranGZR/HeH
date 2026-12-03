@@ -1,3 +1,5 @@
+export const DEFAULT_SPEECH_SESSION_TIMEOUT_MS = 45_000;
+
 export type SpeechLifecycleStatus =
   | "idle"
   | "permission_request"
@@ -38,11 +40,14 @@ export interface SpeechSessionState {
   readonly canAskAgain: boolean;
   readonly partialTranscript: string;
   readonly finalTranscript: string;
+  readonly requiresConfirmation: boolean;
+  readonly volumeLevel: number | null;
   readonly errorCode: SpeechErrorCode | null;
   readonly errorMessage: string | null;
 }
 
 export interface SpeechProviderCallbacks {
+  readonly onVolumeChange?: (level: number) => void;
   readonly onStart: () => void;
   readonly onPartialResult: (transcript: string) => void;
   readonly onFinalResult: (transcript: string) => void;

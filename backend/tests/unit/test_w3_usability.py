@@ -30,7 +30,7 @@ from heh_api.main import create_app
             "03_headphones_single_brand_x_route",
             "sony bluetooth kulaklık",
             "/sr",
-            {"wc": "108626", "q": "sony bluetooth kulaklık"},
+            {"wc": "108626", "wb": "795", "q": "bluetooth"},
             False,
         ),
         (
@@ -72,14 +72,14 @@ from heh_api.main import create_app
             "09_long_tail_with_price",
             "en fazla 5000 TL ergonomik oyuncu koltuğu",
             "/sr",
-            {"prc": "0-5000", "q": "ergonomik oyuncu koltuğu"},
+            {"prc": "0-5000", "q": "oyuncu koltuğu ergonomik"},
             False,
         ),
         (
             "10_long_tail_pure_query",
             "kamp için termos 1 litre",
             "/sr",
-            {"q": "kamp için termos 1 litre"},
+            {"q": "termos 1 l kamp"},
             False,
         ),
         (

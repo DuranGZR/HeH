@@ -257,7 +257,7 @@ it("cloud replay preserves edited criteria, bypasses NLP and never copies into s
   );
   try {
     await waitFor(() => expect(screen.getByTestId("criteria-review-panel")).toBeTruthy());
-    expect(screen.getByText("1500-2500 TL")).toBeTruthy();
+    expect(screen.getByText("1.500-2.500 TL")).toBeTruthy();
     expect(parse).not.toHaveBeenCalled();
     expect(save).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByTestId("switch-owner"));

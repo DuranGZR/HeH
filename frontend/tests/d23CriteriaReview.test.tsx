@@ -173,8 +173,8 @@ describe("D23 AST-Group CriteriaReview & Non-Leaking Edits", () => {
 
     expect(screen.getByTestId("criteria-group-all-of")).toBeTruthy();
     expect(screen.getByTestId("criteria-group-any-of-group-any-1")).toBeTruthy();
-    expect(screen.getByTestId("criteria-group-not")).toBeTruthy();
-    expect(screen.getByTestId("criterion-not-tag-brand-not-1")).toBeTruthy();
+    expect(screen.queryByTestId("unsupported-footer")).toBeNull();
+    expect(screen.queryByTestId("unsupported-item-brand-not-1")).toBeNull();
     expect(screen.getByTestId("criterion-or-tag-brand-or-1")).toBeTruthy();
     expect(screen.getByTestId("d23-url").props.children).toContain("wb=795%2C102285");
 

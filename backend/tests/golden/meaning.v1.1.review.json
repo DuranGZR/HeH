@@ -1,0 +1,15 @@
+{
+  "version": "1.1",
+  "case_id": "meaning-budget",
+  "previous_file": "meaning.v1.jsonl",
+  "previous_sha256": "c03c40c4fe352aeb949b6728d77d802b0dfe8ae5e3e1293e6adb0be6b603dd5b",
+  "new_file": "meaning.v1.1.jsonl",
+  "new_sha256": "ba2527307ce16a1cdb5ad8688709812afffda9ff3795f63f4ab0589d63f997dc",
+  "status": "developer_review_not_independent",
+  "reason": "The frozen ontology explicitly names apparel.outerwear.mens_coat as canonical erkek_mont. The original expectation incorrectly required a separate mont + gender representation. Use the declared canonical category; preserve male context in fixture records. This is ontology alignment, not a parser-generated gold replacement.",
+  "source": "backend/src/heh_api/data/ontology/ontology.v1.yaml#showcase_categories",
+  "previous_sha256_raw_crlf": "b7bcd062f09399ff3ba1a3d515c7ae98d9d3e5fa158ebc8ffcd3d0056d1b8e01",
+  "new_sha256_raw_crlf": "2ac761d43d66b0bb94c2e6083b62b42eee9701f60733304cac51f99c7b493a00",
+  "checksum_scheme": "utf8_lf",
+  "checksum_change_reason": "Normalize CRLF to LF for the same Git text on Windows and Linux; label content and original raw CRLF checksums are preserved."
+}

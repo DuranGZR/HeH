@@ -1,10 +1,13 @@
 """Zero-DB hot-path application service for 1-RTT M0 search parse and edit-only resolve."""
 
+from dataclasses import replace
 from datetime import datetime
 
 from heh_api.application.query_understanding import QueryUnderstandingPort
 from heh_api.core.feature_flags import NLPFeatureFlags
 from heh_api.domain.mapping import MappingSnapshot, mapping_is_current
+from heh_api.domain.search_intent import SearchCriterionNode, SearchIntentV2
+from heh_api.domain.search_scope import enrich_relations, select_branch
 from heh_api.domain.verification import MappingVersionConflictError
 from heh_api.infrastructure.trendyol.url_builder import TrendyolURLBuilder
 from heh_api.schemas.search import (
@@ -31,6 +34,42 @@ def parse_search_query(
     """Parse raw Turkish query via deterministic M0 adapter and initial 1-RTT LinkResolution."""
     analysis = adapter.analyze(request.text, input_source=request.input_source)
     logic_result = analysis.rules
+    if request.intent_schema_version == "2.2.0":
+        logic_result = replace(logic_result, intent=enrich_relations(logic_result.intent))
+    if logic_result.intent.expression is not None and (
+        request.intent_schema_version == "2.0.0"
+        or (
+            logic_result.intent.schema_version == "2.2.0"
+            and request.intent_schema_version == "2.1.0"
+        )
+    ):
+        original = logic_result.intent
+        legacy = SearchIntentV2(
+            raw_query=original.raw_query,
+            normalized_query=original.normalized_query,
+            input_source=original.input_source,
+            intent_type="ambiguous",
+            criteria=(
+                SearchCriterionNode(
+                    id="unparsed-expression",
+                    field="unparsed",
+                    operator="eq",
+                    value=original.normalized_query,
+                    display_label=original.raw_query[:120],
+                    confidence=0,
+                ),
+            ),
+        )
+        logic_result = replace(
+            logic_result,
+            intent=legacy,
+            confidence_state="abstain",
+            has_ambiguity=True,
+            warnings=(
+                *logic_result.warnings,
+                "Bu koşullar için güncel istemci gerekir; aramanı netleştir.",
+            ),
+        )
     resolution = _URL_BUILDER.build_resolution(logic_result.intent, snapshot)
 
     return SearchParseResponse(
@@ -56,6 +95,10 @@ def resolve_search_intent(
         raise MappingVersionConflictError(
             f"İstek mapping sürümü ({request.mapping_version}) güncel sunucu sürümüyle "
             f"({snapshot.version}) eşleşmiyor."
+        )
+    if request.choice_id is not None:
+        request = request.model_copy(
+            update={"intent": select_branch(request.intent, request.choice_id), "choice_id": None}
         )
     resolution = _URL_BUILDER.build_resolution(
         request.intent, snapshot, rebuild_query_from_criteria=True

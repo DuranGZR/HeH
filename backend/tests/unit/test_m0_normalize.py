@@ -25,7 +25,7 @@ def test_normalizer_protects_model_names_from_number_slot_collision() -> None:
         ("Apple Watch 9 kordon", "apple watch 9"),
         ("Samsung Galaxy S24 kılıf", "galaxy s24"),
         ("MacBook Air M2 40000 altı", "m2"),
-        ("Sony WH-1000XM5 kulaklık", "sony wh-1000xm5"),
+        ("Sony WH-1000XM5 kulaklık", "wh-1000xm5"),
     ]
     for raw_text, expected_protected in samples:
         res = normalize_query_for_m0(raw_text)

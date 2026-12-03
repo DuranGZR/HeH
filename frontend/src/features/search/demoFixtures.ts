@@ -477,5 +477,8 @@ export function toInputIntent(intent: SearchIntentV2Output): SearchIntentV2Input
     category_key: intent.category_key,
     criteria: intent.criteria,
     logic_groups: intent.logic_groups,
+    expression: intent.expression,
+    replacements: intent.replacements,
+    relations: intent.relations,
   };
 }

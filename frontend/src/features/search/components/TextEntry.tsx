@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentRef } from "react";
+import { useLayoutEffect, useRef, useState, type ComponentRef } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -12,10 +12,10 @@ import {
 } from "react-native";
 
 import { HehIcon } from "@/components/HehIcon";
-import { useHehTheme } from "@/theme";
+import { SEARCH_METRICS, useHehTheme } from "@/theme";
 
 import { EXAMPLE_SEARCH_PROMPTS, MAX_SEARCH_QUERY_LENGTH, validateSearchQuery } from "../types";
-import { EditorialHeadline, SpringPressable, WEB_CARD_BLUR, WEB_GLASS_BLUR } from "./SearchSurface";
+import { SpringPressable, WEB_GLASS_BLUR } from "./SearchSurface";
 
 export interface TextEntryProps {
   readonly query: string;
@@ -24,6 +24,7 @@ export interface TextEntryProps {
   readonly errorMessage?: string | null;
   readonly isBusy?: boolean;
   readonly autoFocus?: boolean;
+  readonly focusRequest?: number;
   readonly onRetry?: () => void;
   readonly prompts?: readonly string[];
   readonly showPrompts?: boolean;
@@ -45,6 +46,7 @@ export function TextEntry({
   errorMessage,
   isBusy = false,
   autoFocus = false,
+  focusRequest = 0,
   onRetry,
   prompts = EXAMPLE_SEARCH_PROMPTS,
   showPrompts = false,
@@ -53,6 +55,9 @@ export function TextEntry({
     useHehTheme();
 
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  useLayoutEffect(() => {
+    if (focusRequest > 0) inputRef.current?.focus();
+  }, [focusRequest]);
   const [isFocused, setIsFocused] = useState(false);
   const [blankSubmitAttempted, setBlankSubmitAttempted] = useState(false);
   const [shakeX] = useState(() => new Animated.Value(0));
@@ -69,6 +74,8 @@ export function TextEntry({
         : null;
 
   const activeError = errorMessage ?? localValidationError;
+  const retrying = Boolean(errorMessage && canSubmit);
+  const submitLabel = isBusy ? "Hazırlanıyor..." : retrying ? "Tekrar Dene" : "Ara";
   const shouldShowPrompts = showPrompts && prompts.length > 0 && !query.trim() && !isBusy;
   const shouldShowCounter = query.length >= CHAR_COUNTER_THRESHOLD;
 
@@ -125,24 +132,22 @@ export function TextEntry({
 
   return (
     <View style={[styles.wrapper, { gap: 16 }]} testID="text-search-composer">
-      <EditorialHeadline
-        leading="Aradığını"
-        accent="yaz."
-        subtitle="Fiyat, renk, marka veya bedeni doğal Türkçe ile belirt."
-      />
       <Animated.View style={{ transform: reducedMotion ? [] : [{ translateX: shakeX }] }}>
         <View
           style={[
             styles.inputCard,
-            isFocused ? shadows.elevated : shadows.card,
-            WEB_CARD_BLUR,
             {
-              borderRadius: radius.card,
-              borderWidth: isFocused ? 2 : 1,
-              borderColor: activeError || isFocused ? palette.borderFocus : palette.glassRim,
-              backgroundColor: isFocused ? palette.surfaceElevated : palette.glassSurface,
+              borderRadius: 20,
+              borderCurve: "continuous",
+              borderWidth: 1,
+              borderColor: activeError
+                ? palette.borderFocus
+                : isFocused
+                  ? palette.borderControl
+                  : palette.borderSubtle,
+              backgroundColor: palette.surfaceMuted,
               paddingHorizontal: 20,
-              paddingVertical: 18,
+              paddingVertical: 20,
             },
           ]}
           testID="text-search-input-card"
@@ -161,7 +166,7 @@ export function TextEntry({
             onChangeText={handleChangeText}
             onFocus={() => setIsFocused(true)}
             onSubmitEditing={handleSubmitAttempt}
-            placeholder=""
+            placeholder="3000 TL altı siyah mont…"
             placeholderTextColor={palette.textMuted}
             returnKeyType="search"
             submitBehavior="submit"
@@ -172,8 +177,8 @@ export function TextEntry({
               {
                 color: palette.textPrimary,
                 borderWidth: 0,
-                fontSize: 16,
-                lineHeight: 23,
+                fontSize: typography.bodyMedium.fontSize,
+                lineHeight: 26,
               },
             ]}
             testID="text-search-input"
@@ -197,12 +202,7 @@ export function TextEntry({
               ]}
               testID="text-search-clear"
             >
-              <View
-                style={[
-                  styles.clearCircle,
-                  { backgroundColor: palette.surfaceMuted, borderColor: palette.hairlineRim },
-                ]}
-              >
+              <View style={[styles.clearCircle, { backgroundColor: palette.surfacePressed }]}>
                 <HehIcon name="close" size={14} color={palette.textSecondary} />
               </View>
             </Pressable>
@@ -250,84 +250,26 @@ export function TextEntry({
               {activeError}
             </Text>
           </View>
-          <View
-            style={[styles.errorActionsRow, { gap: spacing.xs }]}
-            testID="text-search-error-actions"
-          >
-            <Pressable
-              accessibilityLabel="Düzenle"
-              accessibilityRole="button"
-              hitSlop={hitSlop}
-              onPress={focusInput}
-              style={({ pressed }) => [
-                styles.recoveryButton,
-                {
-                  minHeight: touchTarget.iosMinimum,
-                  borderRadius: radius.pill,
-                  borderWidth: 1,
-                  borderColor: palette.hairlineRim,
-                  paddingHorizontal: spacing.md,
-                  backgroundColor: pressed ? palette.surfacePressed : palette.surfaceElevated,
-                },
-              ]}
-              testID="text-search-focus-edit"
-            >
-              <Text
-                maxFontSizeMultiplier={typography.caption.maxFontSizeMultiplier}
-                style={[typography.chip, { color: palette.textPrimary }]}
-              >
-                Düzenle
-              </Text>
-            </Pressable>
-
-            {errorMessage && canSubmit ? (
-              <Pressable
-                accessibilityLabel="Tekrar Dene"
-                accessibilityRole="button"
-                hitSlop={hitSlop}
-                onPress={onRetry ?? handleSubmitAttempt}
-                style={({ pressed }) => [
-                  styles.recoveryButton,
-                  {
-                    minHeight: touchTarget.iosMinimum,
-                    borderRadius: radius.pill,
-                    borderWidth: 1,
-                    borderColor: palette.hairlineRim,
-                    paddingHorizontal: spacing.md,
-                    backgroundColor: pressed ? palette.surfacePressed : palette.surfaceElevated,
-                  },
-                ]}
-                testID="text-search-retry"
-              >
-                <Text
-                  maxFontSizeMultiplier={typography.caption.maxFontSizeMultiplier}
-                  style={[typography.chip, { color: palette.textPrimary }]}
-                >
-                  Tekrar Dene
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
         </View>
       ) : null}
 
       <SpringPressable
         accessibilityHint="Yazdığın ölçütleri inceleme ve bağlantı oluşturma adımına taşır"
-        accessibilityLabel={isBusy ? "Hazırlanıyor..." : "Ara"}
+        accessibilityLabel={submitLabel}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canSubmit, busy: isBusy }}
         disabled={!canSubmit}
         hitSlop={hitSlop}
-        onPress={handleSubmitAttempt}
-        pressScale={0.965}
+        onPress={retrying && onRetry ? onRetry : handleSubmitAttempt}
+        pressScale={0.985}
         pressOpacity={0.9}
         style={[
           styles.submitButton,
-          canSubmit ? shadows.pillAction : undefined,
           {
             minHeight: touchTarget.minimum,
-            height: 54,
-            borderRadius: radius.pill,
+            height: SEARCH_METRICS.actionHeight,
+            borderRadius: 20,
+            borderCurve: "continuous",
             paddingHorizontal: spacing.xl,
             gap: spacing.xs,
             backgroundColor: !canSubmit ? palette.ctaDisabledBackground : palette.ctaBackground,
@@ -341,21 +283,20 @@ export function TextEntry({
           style={[
             typography.button,
             {
-              fontSize: 15,
+              fontSize: typography.bodyMedium.fontSize,
               fontWeight: "600",
               letterSpacing: -0.2,
               color: canSubmit ? palette.ctaText : palette.ctaDisabledText,
             },
           ]}
         >
-          {isBusy ? "Hazırlanıyor..." : "Ara"}
+          {submitLabel}
         </Text>
         {!isBusy ? (
           <HehIcon
             name="arrowRight"
-            size={18}
+            size={22}
             color={canSubmit ? palette.ctaText : palette.ctaDisabledText}
-            strokeWidth={1.7}
           />
         ) : null}
       </SpringPressable>
@@ -416,11 +357,12 @@ const styles = StyleSheet.create({
   inputField: {
     flex: 1,
     minWidth: 0,
-    minHeight: 78,
-    maxHeight: 144,
+    minHeight: 72,
+    maxHeight: 156,
     textAlignVertical: "top",
   },
   clearButton: {
+    marginTop: -8,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -428,7 +370,6 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },

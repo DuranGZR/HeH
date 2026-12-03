@@ -84,6 +84,7 @@ def graph_for(query: str, score: float = 0.99) -> HybridConstraintGraph:
         "acme veya jbl kulaklık",
         "3000 altı 5000 üstü acme mont",
         "acme hariç siyah veya mavi kulaklık",
+        "en fazla 10000 TL, pardon 12000 TL acme laptop",
     ],
 )
 def test_high_scores_cannot_bypass_unsafe_rule_scope(query: str) -> None:
@@ -112,6 +113,33 @@ def test_thresholds_only_select_review_never_active_constraints() -> None:
         ].reason
         == "calibration_checkpoint_mismatch"
     )
+
+
+def test_recursive_exclusion_cannot_pass_the_flat_scope_calibration_gate() -> None:
+    query = "32 GB RAM olmasın laptop"
+    normalized = normalize_query_for_m0(query).canonical_for_matching
+    start = normalized.index("ram")
+    batch = CandidateBatch.model_validate(
+        {
+            "query": normalized,
+            "coordinate_space": "normalized_query",
+            "checkpoint_sha256": "a" * 64,
+            "spans": [
+                {
+                    "field": "attribute",
+                    "start": start,
+                    "end": start + 3,
+                    "surface": "ram",
+                    "raw_score": 0.99,
+                }
+            ],
+        }
+    )
+    graph = build_constraint_graph(query, batch)
+    assert graph.rules.intent.expression is not None
+    decision = apply_confidence_policy(graph, policy())[0]
+    assert decision.action == "manual_review"
+    assert decision.reason == "unsafe_rule_scope"
 
 
 @pytest.mark.parametrize(

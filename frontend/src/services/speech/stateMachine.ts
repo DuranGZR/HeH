@@ -1,4 +1,5 @@
 import {
+  DEFAULT_SPEECH_SESSION_TIMEOUT_MS,
   SPEECH_RECOVERY_MESSAGES,
   type SpeechErrorCode,
   type SpeechLifecycleStatus,
@@ -22,8 +23,9 @@ export type SpeechAction =
   | { type: "START_REQUESTED" }
   | { type: "SESSION_STARTED" }
   | { type: "PARTIAL_RESULT"; transcript: string }
+  | { type: "VOLUME_CHANGED"; level: number }
   | { type: "STOP_REQUESTED" }
-  | { type: "FINAL_RESULT"; transcript: string }
+  | { type: "FINAL_RESULT"; transcript: string; requiresConfirmation?: boolean }
   | { type: "EMPTY_RESULT" }
   | { type: "CANCELLED" }
   | { type: "ERROR"; code: SpeechErrorCode; message?: string }
@@ -36,6 +38,8 @@ export function createInitialSpeechState(): SpeechSessionState {
     canAskAgain: true,
     partialTranscript: "",
     finalTranscript: "",
+    requiresConfirmation: false,
+    volumeLevel: null,
     errorCode: null,
     errorMessage: null,
   };
@@ -69,6 +73,10 @@ export function speechStateReducer(
       return {
         ...state,
         status: "permission_request",
+        partialTranscript: "",
+        finalTranscript: "",
+        requiresConfirmation: false,
+        volumeLevel: null,
         errorCode: null,
         errorMessage: null,
       };
@@ -152,6 +160,7 @@ export function speechStateReducer(
       return {
         ...state,
         status: "starting",
+        requiresConfirmation: false,
         partialTranscript: "",
         finalTranscript: "",
         errorCode: null,
@@ -175,6 +184,10 @@ export function speechStateReducer(
         ...state,
         partialTranscript: action.transcript,
       };
+
+    case "VOLUME_CHANGED":
+      if (state.status !== "listening" || !Number.isFinite(action.level)) return state;
+      return { ...state, volumeLevel: Math.max(0, Math.min(1, action.level)) };
 
     case "STOP_REQUESTED":
       if (state.status !== "listening" && state.status !== "starting") {
@@ -200,6 +213,7 @@ export function speechStateReducer(
       return {
         ...state,
         status: "transcribed",
+        requiresConfirmation: action.requiresConfirmation ?? false,
         partialTranscript: cleaned,
         finalTranscript: cleaned,
         errorCode: null,
@@ -221,7 +235,9 @@ export function speechStateReducer(
       return {
         ...state,
         status: "cancelled",
-        partialTranscript: "",
+        finalTranscript: state.partialTranscript.trim(),
+        requiresConfirmation: Boolean(state.partialTranscript.trim()),
+        volumeLevel: null,
         errorCode: null,
         errorMessage: null,
       };
@@ -261,7 +277,7 @@ export class SpeechSessionController {
   constructor(
     private readonly provider: SpeechProvider,
     private readonly locale: string = "tr-TR",
-    private readonly sessionTimeoutMs: number = 15_000,
+    private readonly sessionTimeoutMs: number = DEFAULT_SPEECH_SESSION_TIMEOUT_MS,
     private readonly stopGraceTimeoutMs: number = 1_500,
   ) {}
 
@@ -360,10 +376,13 @@ export class SpeechSessionController {
     this.detachSubscriptions();
     this.armSessionTimeout(activeSeq);
 
-    const isCurrentSession = (): boolean => !this.disposed && this.sessionSeq === activeSeq;
+    let completed = false;
+    const isCurrentSession = (): boolean =>
+      !completed && !this.disposed && this.sessionSeq === activeSeq;
     let cleanupFn: (() => void) | null = null;
     let cleanedUpSynchronously = false;
     const teardownNow = (): void => {
+      completed = true;
       if (cleanupFn) {
         this.cleanupSubscriptions = cleanupFn;
         this.detachSubscriptions();
@@ -375,6 +394,9 @@ export class SpeechSessionController {
 
     try {
       cleanupFn = this.provider.startListening(this.locale, {
+        onVolumeChange: (level) => {
+          if (isCurrentSession()) this.dispatch({ type: "VOLUME_CHANGED", level });
+        },
         onStart: () => {
           if (!isCurrentSession()) {
             return;
@@ -417,14 +439,7 @@ export class SpeechSessionController {
             return;
           }
           teardownNow();
-          if (this.state.status === "stopping" || this.state.status === "listening") {
-            const fallbackText = this.state.partialTranscript.trim();
-            if (fallbackText) {
-              this.dispatch({ type: "FINAL_RESULT", transcript: fallbackText });
-            } else {
-              this.dispatch({ type: "EMPTY_RESULT" });
-            }
-          }
+          this.finishUnconfirmedTranscript();
         },
       });
       if (cleanedUpSynchronously || !isCurrentSession()) {
@@ -435,7 +450,13 @@ export class SpeechSessionController {
     } catch {
       cleanupFn?.();
       if (isCurrentSession()) {
+        this.sessionSeq += 1;
         this.detachSubscriptions();
+        try {
+          this.provider.abortListening();
+        } catch {
+          // Startup may have failed after acquiring the microphone.
+        }
         this.dispatch({ type: "ERROR", code: "PLATFORM_ERROR" });
       }
     }
@@ -453,7 +474,13 @@ export class SpeechSessionController {
     try {
       this.provider.stopListening();
     } catch {
+      this.sessionSeq += 1;
       this.detachSubscriptions();
+      try {
+        this.provider.abortListening();
+      } catch {
+        // A failed stop must still attempt to release the microphone.
+      }
       this.dispatch({ type: "ERROR", code: "PLATFORM_ERROR" });
     }
   }
@@ -466,9 +493,10 @@ export class SpeechSessionController {
     this.detachSubscriptions();
     try {
       this.provider.abortListening();
-    } finally {
-      this.dispatch({ type: "CANCELLED" });
+    } catch {
+      // Native teardown failure must not break app background/unmount cleanup.
     }
+    this.dispatch({ type: "CANCELLED" });
   }
 
   public reset(): void {
@@ -505,13 +533,14 @@ export class SpeechSessionController {
       if (this.disposed || this.sessionSeq !== seq || !isSpeechSessionActive(this.state.status)) {
         return;
       }
+      this.sessionSeq += 1;
       this.detachSubscriptions();
       try {
         this.provider.abortListening();
       } catch {
         // Best-effort abort on native timeout
       }
-      this.dispatch({ type: "EMPTY_RESULT" });
+      this.finishUnconfirmedTranscript();
     }, this.sessionTimeoutMs);
     const timerHandle = this.sessionTimer as unknown as { unref?: () => void };
     timerHandle.unref?.();
@@ -526,21 +555,26 @@ export class SpeechSessionController {
       if (this.disposed || this.sessionSeq !== seq || this.state.status !== "stopping") {
         return;
       }
+      this.sessionSeq += 1;
       this.detachSubscriptions();
       try {
         this.provider.abortListening();
       } catch {
         // Best-effort abort when OS STT does not emit onEnd after stop()
       }
-      const fallbackText = this.state.partialTranscript.trim();
-      if (fallbackText) {
-        this.dispatch({ type: "FINAL_RESULT", transcript: fallbackText });
-      } else {
-        this.dispatch({ type: "EMPTY_RESULT" });
-      }
+      this.finishUnconfirmedTranscript();
     }, this.stopGraceTimeoutMs);
     const timerHandle = this.stopGraceTimer as unknown as { unref?: () => void };
     timerHandle.unref?.();
+  }
+
+  private finishUnconfirmedTranscript(): void {
+    const transcript = this.state.partialTranscript.trim();
+    this.dispatch(
+      transcript
+        ? { type: "FINAL_RESULT", transcript, requiresConfirmation: true }
+        : { type: "EMPTY_RESULT" },
+    );
   }
 
   private clearSessionTimeout(): void {

@@ -15,7 +15,13 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from heh_api.core.config import Settings
-from heh_api.domain.search_intent import PARSER_VERSION, InputSourceKind, PriceValue
+from heh_api.domain.search_intent import (
+    PARSER_VERSION,
+    InputSourceKind,
+    PriceValue,
+    QuantityValue,
+    normalize_turkish_text,
+)
 from heh_api.domain.taxonomy import ONTOLOGY_SCHEMA_VERSION
 from heh_api.infrastructure.nlp.rules.adapter import RuleBasedQueryUnderstandingAdapter
 from heh_api.main import create_app
@@ -139,6 +145,8 @@ def _gold_negative_key(span: AnnotationSpanV1) -> str:
         else span.field
     )
     value_key = _normalize_gold_unit_label(span) if span.field == "unit" else span.canonical_value
+    if span.field == "model":
+        value_key = normalize_turkish_text(value_key)
     return f"{field_key}:{value_key}"
 
 
@@ -147,7 +155,11 @@ def _extract_pred_units(result: Any) -> tuple[set[str], set[str]]:
     neg_units: set[str] = set()
     for crit in result.intent.criteria:
         if crit.field == "attribute" and crit.id.startswith("unit-"):
-            norm = _normalize_pred_unit_text(crit.display_label)
+            norm = _normalize_pred_unit_text(
+                f"{crit.value.amount.normalize():f} {crit.value.unit}"
+                if isinstance(crit.value, QuantityValue)
+                else crit.display_label
+            )
             if crit.operator == "not_in":
                 neg_units.add(f"unit:{norm}")
             else:
@@ -211,7 +223,9 @@ class SplitEvalMetrics:
     attribute_f1: float
     unit_f1: float
     material_recall: float
+    model_precision: float
     model_recall: float
+    model_f1: float
     negation_exact_acc: float
     negation_micro_f1: float
     zero_negation_leak: bool
@@ -273,7 +287,7 @@ def _classify_row_errors(
     elif pred_cat_key != gold_cat_key:
         tags.append("Category / Homonym / Guard Mismatch")
     if has_missing_model:
-        tags.append("M0-GAP-MODEL (Unextracted Model Span -> W9 ML Candidate)")
+        tags.append("MODEL-MISMATCH (Missing or extra recognized identifier)")
     if has_missing_material:
         tags.append("M0-GAP-MATERIAL (Unmapped Material Span -> W9 ML Candidate)")
     return tags
@@ -375,7 +389,7 @@ def evaluate_records(
             if sp.field == "material" and sp.polarity == "positive"
         }
         gold_models = {
-            sp.canonical_value
+            normalize_turkish_text(sp.canonical_value)
             for sp in rec.spans
             if sp.field == "model" and sp.polarity == "positive"
         }
@@ -391,6 +405,7 @@ def evaluate_records(
             *(f"size:{v}" for v in pred["neg_sizes"]),
             *(f"gender:{v}" for v in pred["neg_genders"]),
             *(f"attribute:{v}" for v in pred["neg_attrs"]),
+            *(f"model:{v}" for v in pred["neg_models"]),
             *pred_neg_units,
         }
         gold_neg = {_gold_negative_key(sp) for sp in rec.spans if sp.polarity == "negative"}
@@ -403,6 +418,7 @@ def evaluate_records(
                     ("size", "pos_sizes"),
                     ("gender", "pos_genders"),
                     ("attribute", "pos_attrs"),
+                    ("model", "pos_models"),
                 )
                 for value in pred[key]
             ),
@@ -424,7 +440,7 @@ def evaluate_records(
         counts["attribute"].add(pred_attrs_clean, gold_attrs)
         counts["unit"].add(pred_pos_units, gold_units)
         counts["material"].add(pred_materials, gold_materials)
-        counts["model"].add(set(), gold_models)
+        counts["model"].add(pred["pos_models"], gold_models)
         counts["negation"].add(pred_neg, gold_neg)
 
         if pred_neg == gold_neg:
@@ -505,11 +521,14 @@ def evaluate_records(
             diffs.append(f"conflict={res.has_conflict}!={rec.has_conflict}")
 
         has_missing_mat = pred_materials != gold_materials
-        has_missing_mod = bool(gold_models)
+        has_missing_mod = pred["pos_models"] != gold_models
         if has_missing_mat:
             diffs.append(f"mat_missing={sorted(gold_materials - pred_materials)}")
         if has_missing_mod:
-            diffs.append(f"model_missing={sorted(gold_models)}")
+            diffs.append(
+                f"model_missing={sorted(gold_models - pred['pos_models'])}; "
+                f"extra={sorted(pred['pos_models'] - gold_models)}"
+            )
 
         if not diffs:
             exact_hits += 1
@@ -581,7 +600,9 @@ def evaluate_records(
         attribute_f1=counts["attribute"].f1,
         unit_f1=counts["unit"].f1,
         material_recall=counts["material"].recall,
+        model_precision=counts["model"].precision,
         model_recall=counts["model"].recall,
+        model_f1=counts["model"].f1,
         negation_exact_acc=neg_exact_hits / total,
         negation_micro_f1=counts["negation"].f1,
         zero_negation_leak=zero_neg_leak,
@@ -737,7 +758,7 @@ def format_w8_markdown_report(
             f"| Zero Negation -> Applied Filter Leak (`dev` + `test`) | "
             f"`{zero_leak_both}` | `True` | `{leak_status}` |",
             "",
-            "## 2. Frozen `M0` Reference Scores Across Splits (`train / dev / test`)",
+            "## 2. Current `M0` Rule Scores on Frozen Development Splits (`train / dev / test`)",
             "",
             f"| Metric | `train` (`{sc['train']}`) | `dev` (`{sc['dev']}`) | "
             f"`test` (`{sc['test']}`) | Development `dev+test` (`{sc['dev'] + sc['test']}`) |",
@@ -775,7 +796,10 @@ def format_w8_markdown_report(
         ),
         ("Labeled OOD queries", lambda m: str(m.ood_total)),
         ("Material Recall (known ontology materials)", lambda m: f"{m.material_recall:.4f}"),
-        ("Model Recall (Unimplemented in M0)", lambda m: f"{m.model_recall:.4f}"),
+        (
+            "Model Precision / Recall / F1 (recognized identifiers)",
+            lambda m: f"{m.model_precision:.4f} / {m.model_recall:.4f} / {m.model_f1:.4f}",
+        ),
         ("**Core Supported Micro F1**", lambda m: f"**{m.core_micro_f1:.4f}**"),
         (
             "**Full Ontology Micro F1 (+Model/Mat)**",

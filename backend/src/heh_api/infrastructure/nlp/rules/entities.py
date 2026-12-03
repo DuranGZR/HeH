@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from heh_api.domain.taxonomy import SizeSystemKey
 from heh_api.infrastructure.nlp.rules.normalize import NormalizationResult
 
-EntityKind = Literal["category", "brand", "color", "size", "gender", "attribute"]
+EntityKind = Literal["category", "brand", "color", "size", "gender", "attribute", "model"]
 
 _ACCESSORY_HEAD_NOUN_PATTERN = re.compile(
     r"^\s+(?:(?:\d+(?:[.,]\d+)?[a-z0-9]*|[aszm]\d+|m\d+|pro|max|plus|ultra|mini|fe|air|"
@@ -177,7 +177,7 @@ def _select_best_category(
     all_hint_genders: set[str],
 ) -> tuple[CategoryAliasConfig | None, tuple[int, int] | None]:
     has_kids_age = bool(_KIDS_AGE_HINT_RE.search(text))
-    best: tuple[int, bool, int, CategoryAliasConfig, tuple[int, int]] | None = None
+    best: tuple[bool, int, bool, int, CategoryAliasConfig, tuple[int, int]] | None = None
     for cat in categories:
         if cat.canonical_key == "erkek_mont" and (
             bool(positive_hint_genders & {"kadin", "cocuk"})
@@ -202,19 +202,20 @@ def _select_best_category(
                     continue
                 if _is_accessory_device_modifier(text, cat.canonical_key, match.end()):
                     continue
-                score = (len(alias), cat.showcase, -match.start())
-                if best is None or score > best[:3]:
+                positive = not bool(_GENDER_NEGATION_LOOKAHEAD_RE.match(text[match.end() :]))
+                score = (positive, len(alias), cat.showcase, -match.start())
+                if best is None or score > best[:4]:
                     best = (*score, cat, (match.start(), match.end()))
     if best is None:
         return None, None
-    if best[3].canonical_key == "mont":
+    if best[4].canonical_key == "mont":
         if positive_hint_genders == {"erkek"}:
-            return next(cat for cat in categories if cat.canonical_key == "erkek_mont"), best[4]
+            return next(cat for cat in categories if cat.canonical_key == "erkek_mont"), best[5]
         if positive_hint_genders == {"kadin"}:
-            return next(cat for cat in categories if cat.canonical_key == "kadin_mont"), best[4]
+            return next(cat for cat in categories if cat.canonical_key == "kadin_mont"), best[5]
         if positive_hint_genders == {"cocuk"} or (has_kids_age and not positive_hint_genders):
-            return next(cat for cat in categories if cat.canonical_key == "cocuk_mont"), best[4]
-    return best[3], best[4]
+            return next(cat for cat in categories if cat.canonical_key == "cocuk_mont"), best[5]
+    return best[4], best[5]
 
 
 def _extract_clothing_sizes(
@@ -470,9 +471,26 @@ def extract_entities_and_category(
         for alias in sorted(category.aliases, key=len, reverse=True):
             for match in _find_alias_matches(text, alias):
                 if not _span_overlaps(match.start(), match.end(), [category_span]):
-                    extra_consumed.append((match.start(), match.end()))
+                    if bool(_GENDER_NEGATION_LOOKAHEAD_RE.match(text[match.end() :])) != bool(
+                        _GENDER_NEGATION_LOOKAHEAD_RE.match(text[category_span[1] :])
+                    ):
+                        mentions.append(
+                            EntityMention(
+                                kind="category",
+                                canonical_key=category.canonical_key,
+                                display_label=category.display_name,
+                                start=match.start(),
+                                end=match.end(),
+                                raw_span=match.group(0),
+                                showcase_supported=category.showcase,
+                            )
+                        )
+                    else:
+                        extra_consumed.append((match.start(), match.end()))
         for candidate in vocab.categories:
-            if candidate.canonical_key in {category.canonical_key, "mont"}:
+            if candidate.canonical_key == category.canonical_key or (
+                candidate.canonical_key == "mont" and category.canonical_key.endswith("_mont")
+            ):
                 continue
             for alias in candidate.aliases:
                 for match in _find_alias_matches(text, alias):

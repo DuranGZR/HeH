@@ -1,9 +1,9 @@
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,13 +11,13 @@ import {
 } from "react-native";
 import {
   PreparingSearch,
+  Reveal,
   SearchHeader,
   SearchSurface,
   visuallyHidden,
 } from "@/features/search/components/SearchSurface";
 
 import {
-  MoreMenuModal,
   CriteriaReviewPanel,
   TextSearchComposer,
   VoiceEntry,
@@ -28,6 +28,8 @@ import { normalizeSearchModeParam } from "@/services/widgets/deepLink";
 import { finishWidgetLaunch } from "@/services/widgets/launchMetrics";
 import { useAccount } from "@/services/account/context";
 import { useLocalStore } from "@/services/storage";
+import { RedirectCTA } from "@/features/search/components/RedirectCTA";
+import { UndoAction } from "@/features/search/components/UndoAction";
 import { useHehTheme } from "@/theme";
 
 /**
@@ -38,6 +40,7 @@ export default function SearchEntryScreen() {
   const { widgetLaunch, cloudReplay } = useLocalSearchParams<{
     widgetLaunch?: string | string[];
     cloudReplay?: string;
+    source?: string;
   }>();
   const account = useAccount();
   const launch =
@@ -56,11 +59,22 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
   const { getReplay } = useAccount();
   const router = useRouter();
   const isFocused = useIsFocused();
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener("keyboardDidShow", () => setKeyboardVisible(true));
+    const hide = Keyboard.addListener("keyboardDidHide", () => setKeyboardVisible(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
   const params = useLocalSearchParams<{
     mode?: string | string[];
     q?: string | string[];
     replayId?: string | string[];
     cloudReplay?: string;
+    source?: string;
   }>();
   const mode = normalizeSearchModeParam(params.mode);
   const initialQuery = Array.isArray(params.q) ? (params.q[0] ?? "") : (params.q ?? "");
@@ -78,11 +92,10 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
     setPrevInitialQuery(initialQuery);
     setQueryText(initialQuery);
   }
-  const { palette, reducedMotion } = useHehTheme();
+  const { palette } = useHehTheme();
   const { isReady, settings, storageError, recordSearch, getHistoryById } = useLocalStore();
-  const [menuOpen, setMenuOpen] = useState(false);
+
   const [editingQuery, setEditingQuery] = useState(false);
-  const [exiting, setExiting] = useState(false);
 
   const {
     phase,
@@ -98,12 +111,14 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
     lastRequestId,
     activeSessionId,
     canRestore,
+    undoMessage,
     runParse,
     replaySavedIntent,
     removeCriterion,
     removeOrOption,
     updatePriceRange,
     restoreLastRemoved,
+    chooseClarification,
     openExternalResult,
     clearError,
     reset,
@@ -162,7 +177,7 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
       return;
     }
     if (mode === "text" && canSubmitSearchQuery(initialQuery)) {
-      void runParse(initialQuery, "text");
+      void runParse(initialQuery, params.source === "voice" ? "voice" : "text");
       return;
     }
     if (prevRouteKey !== null && !initialQuery.trim()) {
@@ -171,6 +186,7 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
   }, [
     clearError,
     getReplay,
+    params.source,
     params.cloudReplay,
     getHistoryById,
     initialQuery,
@@ -211,6 +227,7 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
     });
   }, [
     activeSessionId,
+    params.source,
     params.cloudReplay,
     intent,
     isReady,
@@ -236,27 +253,35 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
     else router.replace("/");
   };
 
-  const goHome = (): void => {
-    if (reducedMotion || Platform.OS !== "web") {
-      finishGoHome();
-      return;
-    }
-    if (!exiting) {
-      setExiting(true);
-    }
-  };
+  const goHome = finishGoHome;
 
   return (
-    <SearchSurface testID="search-entry-screen" exiting={exiting} onExitComplete={finishGoHome}>
-      <SearchHeader onMore={() => setMenuOpen(true)} onBack={goHome} />
+    <SearchSurface testID="search-entry-screen">
+      <SearchHeader
+        onMore={() => {
+          Keyboard.dismiss();
+          router.push("/more");
+        }}
+        onBack={goHome}
+        onEditQuery={
+          resolution &&
+          resolution.guidance?.state !== "clarify" &&
+          !editingQuery &&
+          phase !== "parsing" &&
+          phase !== "error"
+            ? () => setEditingQuery(true)
+            : undefined
+        }
+        editingDisabled={isBusy}
+      />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.screen}
       >
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, phase === "parsing" && { paddingBottom: 0 }]}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
+          showsVerticalScrollIndicator
         >
           {storageError ? (
             <Text
@@ -299,25 +324,30 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
             </View>
           ) : (!resolution || editingQuery || phase === "error") && phase !== "parsing" ? (
             <View style={styles.textEntry}>
-              <TextSearchComposer
-                errorMessage={phase === "error" ? errorMessage : null}
-                isBusy={isBusy}
-                onChangeQuery={handleChangeQueryText}
-                onRetry={() => {
-                  void runParse(queryText, "text");
-                }}
-                onSubmit={() => {
-                  setEditingQuery(false);
-                  void runParse(queryText, "text");
-                }}
-                query={queryText}
-              />
+              <Reveal direction="right" style={{ width: "100%" }}>
+                <TextSearchComposer
+                  autoFocus={isFocused}
+                  errorMessage={phase === "error" ? errorMessage : null}
+                  isBusy={isBusy}
+                  onChangeQuery={handleChangeQueryText}
+                  onRetry={() => {
+                    void runParse(queryText, "text");
+                  }}
+                  onSubmit={() => {
+                    Keyboard.dismiss();
+                    setEditingQuery(false);
+                    void runParse(queryText, "text");
+                  }}
+                  query={queryText}
+                />
+              </Reveal>
             </View>
           ) : null}
           {phase === "parsing" ? (
-            <PreparingSearch />
+            <PreparingSearch active={isFocused} />
           ) : resolution && summaryText && !editingQuery && phase !== "error" ? (
             <CriteriaReviewPanel
+              showFooter={false}
               canRestore={canRestore}
               chips={chips}
               groups={criteriaGroups}
@@ -341,6 +371,9 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
               onUpdatePriceRange={(id, min, max) => {
                 void updatePriceRange(id, min, max);
               }}
+              onChooseOption={(id) => {
+                void chooseClarification(id);
+              }}
               rawQuery={intent?.raw_query}
               resolveError={phase === "reviewing" ? errorMessage : null}
               resolution={resolution}
@@ -350,25 +383,58 @@ function SearchEntryContent({ widgetLaunch }: { widgetLaunch?: string }) {
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
-      {resolution && !editingQuery ? (
-        <Pressable
-          testID="edit-search-query"
-          accessibilityRole="button"
-          accessibilityLabel="Aramanı düzenle"
-          onPress={() => setEditingQuery(true)}
-          style={styles.backLink}
+      {resolution &&
+      !editingQuery &&
+      !keyboardVisible &&
+      phase !== "parsing" &&
+      phase !== "error" ? (
+        <View
+          testID="search-fixed-footer"
+          style={{
+            paddingTop: 12,
+            gap: 8,
+            borderTopWidth: 0,
+            borderTopColor: palette.borderSubtle,
+            backgroundColor: palette.background,
+          }}
         >
-          <Text style={{ color: palette.textSecondary, fontSize: 12 }}>Aramanı düzenle</Text>
-        </Pressable>
+          {phase === "resolving" || externalOpenError ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={{ color: palette.textSecondary, fontSize: 13 }}
+            >
+              {externalOpenError
+                ? "Bağlantı açılamadı. Yeniden deneyebilirsin."
+                : "Bağlantı güncelleniyor…"}
+            </Text>
+          ) : null}
+          {canRestore ? (
+            <UndoAction
+              message={undoMessage}
+              disabled={isBusy}
+              onRestore={() => {
+                void restoreLastRemoved();
+              }}
+            />
+          ) : null}
+          <RedirectCTA
+            onEditQuery={() => setEditingQuery(true)}
+            onRemoveCriterion={(id) => {
+              void removeCriterion(id);
+            }}
+            warnings={warnings}
+            resolution={resolution}
+            ctaLabel={ctaLabel}
+            disabled={chips.length === 0 || resolution.guidance?.state === "clarify"}
+            isBusy={isBusy}
+            isOpeningExternal={phase === "opening_external"}
+            externalOpenError={null}
+            onPressOpenExternal={() => {
+              void openExternalResult();
+            }}
+          />
+        </View>
       ) : null}
-      <MoreMenuModal
-        visible={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onReplayHistoryItem={(entry) => {
-          setMenuOpen(false);
-          router.replace({ pathname: "/search", params: { mode: "text", replayId: entry.id } });
-        }}
-      />
     </SearchSurface>
   );
 }
@@ -383,7 +449,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 10,
     paddingBottom: 4,
-    minHeight: 40,
+    minHeight: 48,
     justifyContent: "center",
   },
 });

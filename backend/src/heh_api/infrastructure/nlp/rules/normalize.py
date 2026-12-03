@@ -10,12 +10,15 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from heh_api.infrastructure.nlp.rules.number_words import WORD_ONES, WORD_TENS
+from heh_api.infrastructure.nlp.rules.units import UNIT_ALIAS_PATTERN
+
 _ZERO_WIDTH_PATTERN = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
 _CONTROL_CHAR_PATTERN = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 _APOSTROPHE_VARIANTS = ("\u2019", "\u2018", "\u02bc", "`", "\u00b4")
 _HYPHEN_VARIANTS = ("\u2013", "\u2014", "\u2212")
 _ENGLISH_I_TOKEN_PATTERN = re.compile(
-    r"\b(IPHONE|IPAD|IPS|INTEL|NIKE|ADIDAS|XIAOMI|PHILIPS|MSI|GARMIN|LOGITECH|"
+    r"\b(IPHONE|IPAD|IPS|HDMI|DISPLAY(?:PORT)?|INTEL|NIKE|ADIDAS|HUAWEI|AIR|XIAOMI|PHILIPS|MSI|GARMIN|LOGITECH|"
     r"HISENSE|PANASONIC|COLUMBIA|ASICS|TIMBERLAND|SALOMON|BIRKENSTOCK|CROCS|MINI|WIFI|GIGABIT)\b"
 )
 
@@ -67,13 +70,18 @@ def _compiled_asr_rules() -> tuple[tuple[str, re.Pattern[str], str], ...]:
     return tuple((rule.id, re.compile(rule.pattern), rule.replacement) for rule in dictionary.rules)
 
 
-_UNIT_FOLLOWS_LOOKAHEAD = (
-    r"(?!\s*(?:gb|tb|mb|mah|hz|in[çc]|inch|kg|kilogram|kilo|gram|gr|g|"
-    r"mm|cm|watt|vat|w|mp|ml|pa|db|saat|sa|litre|lt|l)\b)"
+_UNIT_FOLLOWS_LOOKAHEAD = rf"(?!\s*(?:{UNIT_ALIAS_PATTERN})\b)"
+_SPOKEN_IPHONE_MODEL = re.compile(
+    rf"\biphone\s+(?P<tens>{'|'.join(WORD_TENS)})"
+    rf"(?:\s+(?P<ones>{'|'.join(WORD_ONES)}))?\b"
+)
+_MODEL_NUMBER_NON_MODEL_TAIL = re.compile(
+    rf"^\s*(?:bin\w*|milyon\w*|yüz|yuz|tl\w*|lira\w*|te\s+le|adet|tane|"
+    rf"{UNIT_ALIAS_PATTERN}|nokta|virgül|buçuk|küsur|"
+    rf"(?:{'|'.join(WORD_ONES)}|{'|'.join(WORD_TENS)})\w*)\b"
 )
 _ATTACHED_UNIT_MODEL_SKIP_RE = re.compile(
-    r"^\d+(?:[.,]\d+)?(?:gb|tb|mb|mah|hz|in[çc]|inch|kg|kilogram|kilo|gram|gr|g|"
-    r"mm|cm|watt|vat|w|mp|ml|pa|db|saat|sa|litre|lt|l|tl|lira|xs|xl|xxl|bin(?:den|de|in|[ie])?)$"
+    rf"^\d+(?:[.,]\d+)?(?:{UNIT_ALIAS_PATTERN}|tl|lira|xs|xl|xxl|bin(?:den|de|in|[ie])?)$"
 )
 
 # Protected brand+model phrases and alphanumeric model tokens (numbers must not become price/size)
@@ -87,15 +95,17 @@ _PROTECTED_PHRASE_PATTERNS: tuple[re.Pattern[str], ...] = (
         rf"[aszm]\d+{_UNIT_FOLLOWS_LOOKAHEAD}(?:\s*(?:ultra|plus|fe))?)\b"
     ),
     re.compile(rf"\bredmi\s+(?:note\s+)?\d+{_UNIT_FOLLOWS_LOOKAHEAD}(?:\s*(?:pro|plus))?\b"),
-    re.compile(rf"\bairpods\s*(?:pro|max|\d+{_UNIT_FOLLOWS_LOOKAHEAD})?\b"),
+    re.compile(rf"\bairpods(?:\s*(?:pro|max|\d+{_UNIT_FOLLOWS_LOOKAHEAD}))?\b"),
     re.compile(r"\bmacbook\s+(?:air|pro)?\s*m\d+\b"),
+    re.compile(r"\bmatebook\s+d\d{1,2}\b"),
+    re.compile(r"(?<=nike )air\s+max\b"),
     re.compile(r"\brtx[-\s]?\d{4}\b"),
     re.compile(r"\bgtx[-\s]?\d{4}\b"),
-    re.compile(r"\bsony\s+wh-\d+[a-z0-9-]*\b"),
+    re.compile(r"\bw[fh]-\d+[a-z0-9-]*\b"),
 )
 
 _ALPHANUM_MODEL_PATTERN = re.compile(
-    r"\b(?=[a-zçğıöşü]*\d)(?=\d*[a-zçğıöşü])[a-zçğıöşü0-9-]{2,20}\b"
+    r"\b(?=[a-zçğıöşü-]*\d)(?=\d*[a-zçğıöşü])[a-zçğıöşü0-9-]{2,20}\b"
 )
 
 _NUMBER_APOSTROPHE_PATTERN = re.compile(
@@ -173,6 +183,18 @@ def _apply_asr_and_compound_aliases(text: str) -> tuple[str, tuple[str, ...]]:
         if sub_count > 0:
             applied_ids.append(rule_id)
             updated = next_text
+
+    def replace_model(match: re.Match[str]) -> str:
+        # A spoken budget or quantity after iPhone is not a model identifier.
+        if _MODEL_NUMBER_NON_MODEL_TAIL.match(updated[match.end() :]):
+            return match.group(0)
+        value = WORD_TENS[match["tens"]] + WORD_ONES.get(match["ones"], 0)
+        return f"iphone {value}"
+
+    models_normalized = _SPOKEN_IPHONE_MODEL.sub(replace_model, updated)
+    if models_normalized != updated:
+        applied_ids.append("asr_model_iphone_spoken_number")
+        updated = models_normalized
     return " ".join(updated.split()), tuple(applied_ids)
 
 

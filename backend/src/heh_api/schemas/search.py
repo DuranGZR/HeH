@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from heh_api.domain.search_intent import (
     MAX_QUERY_LENGTH,
@@ -23,6 +23,7 @@ class SearchParseRequest(BaseModel):
     text: str = Field(min_length=1, max_length=MAX_QUERY_LENGTH)
     locale: Literal["tr-TR"] = "tr-TR"
     input_source: InputSourceKind = "text"
+    intent_schema_version: Literal["2.0.0", "2.1.0", "2.2.0"] = "2.0.0"
     client_request_id: str | None = Field(default=None, max_length=64)
 
     @field_validator("text", mode="before")
@@ -67,6 +68,16 @@ class SearchResolveRequest(BaseModel):
     intent: SearchIntentV2
     mapping_version: str | None = Field(default=None, max_length=64)
     client_request_id: str | None = Field(default=None, max_length=64)
+    choice_id: str | None = Field(default=None, pattern=r"^branch-[0-3]$")
+
+    @model_validator(mode="after")
+    def _validate_choice(self) -> "SearchResolveRequest":
+        if self.choice_id is not None:
+            from heh_api.domain.search_scope import clarification_options
+
+            if self.choice_id not in {option.id for option in clarification_options(self.intent)}:
+                raise ValueError("Choice is not available for this intent")
+        return self
 
     @field_validator("intent", mode="before")
     @classmethod

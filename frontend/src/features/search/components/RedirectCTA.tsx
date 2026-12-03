@@ -2,11 +2,14 @@ import { ActivityIndicator, Text, View } from "react-native";
 
 import type { LinkResolution } from "@/api";
 import { HehIcon } from "@/components/HehIcon";
-import { useHehTheme } from "@/theme";
+import { SEARCH_METRICS, useHehTheme } from "@/theme";
 
 import { SpringPressable } from "./SearchSurface";
 
 export interface RedirectCTAProps {
+  readonly onEditQuery?: () => void;
+  readonly onRemoveCriterion?: (id: string) => void;
+  readonly warnings?: readonly string[];
   readonly resolution: LinkResolution;
   readonly ctaLabel: string;
   readonly disabled: boolean;
@@ -58,6 +61,7 @@ export function buildRedirectBreakdown(resolution: LinkResolution): {
 }
 
 export function RedirectCTA({
+  onEditQuery,
   resolution,
   ctaLabel,
   disabled,
@@ -66,14 +70,12 @@ export function RedirectCTA({
   externalOpenError,
   onPressOpenExternal,
 }: RedirectCTAProps) {
-  const { palette } = useHehTheme();
-  const ctaDisabled = disabled || isBusy || isOpeningExternal;
+  const { palette, typography } = useHehTheme();
+  const needsClarification = resolution.guidance?.state === "clarify";
+  const ctaDisabled = isBusy || isOpeningExternal || (needsClarification ? !onEditQuery : disabled);
 
   return (
-    <View
-      style={{ width: "100%", marginTop: "auto", gap: 10, paddingTop: 12 }}
-      testID="redirect-cta-section"
-    >
+    <View style={{ width: "100%", marginTop: "auto", gap: 8 }} testID="redirect-cta-section">
       {externalOpenError ? (
         <Text
           selectable
@@ -81,49 +83,63 @@ export function RedirectCTA({
           testID="external-open-error"
           style={{ color: palette.textPrimary, fontSize: 12, lineHeight: 18 }}
         >
-          {`${externalOpenError} Bağlantı (seçip kopyalayabilirsin): ${resolution.url}`}
+          {resolution.guidance?.state === "clarify"
+            ? externalOpenError
+            : `${externalOpenError} Bağlantı (seçip kopyalayabilirsin): ${resolution.url}`}
         </Text>
       ) : null}
 
       <SpringPressable
         accessibilityRole="button"
-        accessibilityLabel={ctaLabel}
-        accessibilityHint="Trendyol aramasını yeni pencerede açar"
+        accessibilityLabel={needsClarification ? "Aramanı düzenle" : ctaLabel}
+        accessibilityHint={
+          needsClarification
+            ? "Mevcut arama metnini koruyarak düzenlemeye döner"
+            : "Trendyol aramasını yeni pencerede açar"
+        }
         accessibilityState={{ disabled: ctaDisabled, busy: isOpeningExternal }}
         disabled={ctaDisabled}
-        onPress={onPressOpenExternal}
-        pressScale={0.965}
+        onPress={needsClarification ? onEditQuery : onPressOpenExternal}
+        pressScale={0.985}
         pressOpacity={0.9}
-        testID="open-trendyol-cta"
+        testID={needsClarification ? "clarification-edit-query" : "open-trendyol-cta"}
         style={{
-          minHeight: 56,
-          borderRadius: 9999,
+          minHeight: SEARCH_METRICS.actionHeight,
+          borderRadius: 20,
+          borderCurve: "continuous",
           backgroundColor: ctaDisabled ? palette.ctaDisabledBackground : palette.ctaBackground,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",
           gap: 10,
-          paddingHorizontal: 24,
+          paddingHorizontal: 20,
+          paddingVertical: 14,
         }}
       >
         {isOpeningExternal ? (
           <ActivityIndicator color={palette.ctaDisabledText} size="small" />
         ) : (
           <HehIcon
-            name="external"
-            size={20}
+            name={needsClarification ? "edit" : "external"}
+            size={22}
             color={ctaDisabled ? palette.ctaDisabledText : palette.ctaText}
           />
         )}
         <Text
           style={{
-            fontSize: 16,
+            ...typography.button,
+            flexShrink: 1,
+            textAlign: "center",
             letterSpacing: -0.25,
             fontWeight: "600",
             color: ctaDisabled ? palette.ctaDisabledText : palette.ctaText,
           }}
         >
-          {isOpeningExternal ? "Açılıyor..." : ctaLabel}
+          {needsClarification
+            ? "Aramanı düzenle"
+            : isOpeningExternal
+              ? "Açılıyor..."
+              : "Trendyol’da Göster"}
         </Text>
       </SpringPressable>
     </View>

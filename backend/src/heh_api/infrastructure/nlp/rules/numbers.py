@@ -8,43 +8,16 @@ from typing import Literal
 
 from heh_api.domain.search_intent import MAX_PRICE_AMOUNT, PriceValue
 from heh_api.infrastructure.nlp.rules.normalize import NormalizationResult, ProtectedSpan
+from heh_api.infrastructure.nlp.rules.number_words import WORD_ONES as _WORD_ONES
+from heh_api.infrastructure.nlp.rules.number_words import WORD_TENS as _WORD_TENS
+from heh_api.infrastructure.nlp.rules.units import UNIT_ALIAS_PATTERN as _UNIT_ALIAS_PATTERN
+from heh_api.infrastructure.nlp.rules.units import UNIT_ALIASES as _UNIT_CANONICAL_MAP
 
 ModalityKind = Literal["required", "preferred", "prohibited", "approximate"]
 
-_UNIT_CANONICAL_MAP: dict[str, str] = {
-    "gb": "gb",
-    "tb": "tb",
-    "mb": "mb",
-    "kg": "kg",
-    "kilo": "kg",
-    "kilogram": "kg",
-    "gr": "g",
-    "gram": "g",
-    "g": "g",
-    "ml": "ml",
-    "litre": "l",
-    "lt": "l",
-    "l": "l",
-    "cm": "cm",
-    "mm": "mm",
-    "inç": "inç",
-    "inc": "inç",
-    "inch": "inç",
-    "pa": "pa",
-    "db": "db",
-    "saat": "saat",
-    "sa": "saat",
-    "w": "w",
-    "watt": "w",
-    "vat": "w",
-    "hz": "hz",
-    "mah": "mah",
-    "mp": "mp",
-}
-
 _UNIT_MEASUREMENT_PATTERN = re.compile(
     r"(?<!\w)(\d{1,3}(?:\.\d{3})+,\d+|\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)\s*"
-    r"(gb|tb|mb|kg|kilogram|kilo|gram|gr|g|ml|litre|lt|l|cm|mm|in[çc]|inch|pa|db|saat|sa|watt|vat|w|hz|mah|mp)\b"
+    rf"({_UNIT_ALIAS_PATTERN})\b"
 )
 
 _SIZE_EXPLICIT_PATTERN = re.compile(r"(?<!\w)(\d{2}(?:[.,]5)?)\s*(?:numara|no)\b")
@@ -52,37 +25,6 @@ _AGE_SIZE_PATTERN = re.compile(r"(?<!\w)\d{1,2}\s*-\s*\d{1,2}\s*ya[şs]\b|\b\d{1
 _PERCENT_PATTERN = re.compile(
     r"(?:\by[üu]zde\s+\d+(?:[.,]\d+)?|%\s*\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?\s*%)\b"
 )
-
-_WORD_ONES: dict[str, int] = {
-    "bir": 1,
-    "iki": 2,
-    "üç": 3,
-    "uc": 3,
-    "dört": 4,
-    "dort": 4,
-    "beş": 5,
-    "bes": 5,
-    "altı": 6,
-    "alti": 6,
-    "yedi": 7,
-    "sekiz": 8,
-    "dokuz": 9,
-}
-
-_WORD_TENS: dict[str, int] = {
-    "on": 10,
-    "yirmi": 20,
-    "otuz": 30,
-    "kırk": 40,
-    "kirk": 40,
-    "elli": 50,
-    "altmış": 60,
-    "altmis": 60,
-    "yetmiş": 70,
-    "yetmis": 70,
-    "seksen": 80,
-    "doksan": 90,
-}
 
 _SCALE_WORDS = {"yüz": 100, "yuz": 100, "bin": 1000, "milyon": 1000000}
 
@@ -107,9 +49,15 @@ _PRICE_ATOM_REGEX = (
 )
 
 _NEGATIVE_PRICE_VALUE_PATTERN = re.compile(r"(?:^|\s)-\s*\d+(?:[.,]\d+)?\s*(?:tl|lira)\b")
+_NEGATED_RANGE_TAIL = re.compile(
+    r"^\s*(?:(?:da|de)\s*)?(?:de[ğg]il(?:dir)?|olmas[ıi]n|istemiyorum|istemem|hari[çc])\b"
+)
 _CASE_SUFFIX_RE = r"(?:nın|nin|nun|nün|ın|in|un|ün|ye|ya|yi|yı|yu|yü|den|dan|ten|tan|e|a|i|ı|u|ü)"
 _HEDGE_LEAD_RE = re.compile(r"\b[şs][öo]yle\s*$")
-_HEDGE_TRAIL_RE = re.compile(r"^\s*(?:falan|filan|gibi|b[üu]t[çc]e(?:m(?:\s+var)?|yle|yla)?)\b")
+_HEDGE_TRAIL_RE = re.compile(
+    r"^\s*(?:falan|filan|gibi|civar[ıi](?:nda)?|dolaylar[ıi](?:nda)?|yakla[şs][ıi]k|"
+    r"b[üu]t[çc]e(?:m(?:\s+var)?|yle|yla)?)\b"
+)
 
 _MIN_MAX_EXPLICIT_PAIR_PATTERN = re.compile(
     rf"\bminimum\s+(?P<low>{_PRICE_ATOM_REGEX})(?:\s*(?:tl|lira))?\s+"
@@ -169,8 +117,9 @@ _LOWER_PRICE_PATTERN = re.compile(
 )
 _WORD_UNIT_MEASUREMENT_PATTERN = re.compile(
     rf"(?<!\w)(?P<num>(?:{_UNIT_WORD_SEQ}(?:\s+bu[çc]uk)?|\d+(?:[.,]\d+)?\s+bu[çc]uk))\s+"
-    r"(?P<unit>gb|tb|mb|kg|kilogram|kilo|gram|gr|ml|litre|lt|cm|mm|in[çc]|inch|pa|db|saat|watt|vat|hz|mah|mp)\b"
+    rf"(?P<unit>{_UNIT_ALIAS_PATTERN})\b"
 )
+
 _APPROX_PRICE_PATTERN = re.compile(
     rf"(?:"
     rf"(?P<val1>{_PRICE_ATOM_REGEX})\s*(?:tl|lira)?\s*(?:civar[ıi](?:nda)?|gibi|dolaylar[ıi](?:nda)?|yakla[şs][ıi]k)"
@@ -382,6 +331,9 @@ def extract_unit_measurements(
         unit_norm = _UNIT_CANONICAL_MAP.get(match.group("unit").lower())
         if unit_norm is None:
             continue
+        # A clothing size following a price cue ("üçbin altı L beden") is not six litres.
+        if unit_norm == "l" and re.match(r"\s*beden(?:i)?\b", text[match.end() :]):
+            continue
         has_half = False
         if raw_num.endswith("buçuk") or raw_num.endswith("bucuk"):
             has_half = True
@@ -462,6 +414,32 @@ def extract_price_and_units(norm: NormalizationResult) -> PriceExtractionResult:
     matched_texts: list[str] = []
     warning_msg: str | None = None
     conflict_msg: str | None = None
+
+    # A range complement is disjoint; it cannot be represented by one positive price filter.
+    for pattern in (
+        _RANGE_PRICE_PATTERN,
+        _MIN_MAX_EXPLICIT_PAIR_PATTERN,
+        _SPOKEN_SHARED_MULT_RANGE_PATTERN,
+        _APPROX_DUAL_RANGE_PATTERN,
+    ):
+        for match in pattern.finditer(text):
+            if not _overlaps_any(
+                match.start(), match.end(), consumed
+            ) and _NEGATED_RANGE_TAIL.match(text[match.end() :]):
+                return PriceExtractionResult(
+                    price=None,
+                    operator=None,
+                    strict_upper=False,
+                    strict_lower=False,
+                    modality="prohibited",
+                    display_label=None,
+                    source_span=match.group(0),
+                    consumed_spans=tuple(consumed),
+                    measurements=tuple(measurements),
+                    entity_consumed_spans=tuple(sp for sp in consumed if sp not in size_spans),
+                    is_ambiguous=True,
+                    warning="Olumsuz fiyat aralığı çözümlenemedi; fiyat filtresi uygulanmadı.",
+                )
 
     # Ignore spaced hyphen inside valid bounds like '1500 - 3000 TL' when flagging negative prices
     range_spans = [(m.start(), m.end()) for m in _RANGE_PRICE_PATTERN.finditer(text)]
@@ -658,7 +636,8 @@ def extract_price_and_units(norm: NormalizationResult) -> PriceExtractionResult:
             or re.search(r"\b(?:ucuz|az|d[üu][şs][üu]k|dusuk)\b", op_token)
         )
         is_budget_only = upper.group("val4") is not None or upper.group("val5") is not None
-        is_hedged = bool(_HEDGE_TRAIL_RE.match(text[upper.end() :]))
+        hedge = _HEDGE_TRAIL_RE.match(text[upper.end() :])
+        is_hedged = bool(hedge)
         if max_bound is None or val < max_bound:
             max_bound = val
             strict_upper = new_strict_upper
@@ -666,8 +645,9 @@ def extract_price_and_units(norm: NormalizationResult) -> PriceExtractionResult:
             strict_upper = strict_upper or new_strict_upper
         if is_budget_only or is_hedged:
             modality = "approximate"
-        consumed.append((upper.start(), upper.end()))
-        matched_texts.append(upper.group(0))
+        end = upper.end() + (hedge.end() if hedge else 0)
+        consumed.append((upper.start(), end))
+        matched_texts.append(text[upper.start() : end])
 
     # 4. Lower bounds ('2000 üstü', 'en az 1500', '1500 den fazla', '20 binden yukarı')
     for lower in _LOWER_PRICE_PATTERN.finditer(text):
@@ -701,10 +681,12 @@ def extract_price_and_units(norm: NormalizationResult) -> PriceExtractionResult:
             strict_lower = new_strict_lower
         elif val == min_bound:
             strict_lower = strict_lower or new_strict_lower
-        if _HEDGE_TRAIL_RE.match(text[lower.end() :]):
+        hedge = _HEDGE_TRAIL_RE.match(text[lower.end() :])
+        if hedge:
             modality = "approximate"
-        consumed.append((lower.start(), lower.end()))
-        matched_texts.append(lower.group(0))
+        end = lower.end() + (hedge.end() if hedge else 0)
+        consumed.append((lower.start(), end))
+        matched_texts.append(text[lower.start() : end])
 
     # 5. Approximate phrases ('3000 civarı', 'yaklaşık 20 bin') when no strict bounds matched
     if min_bound is None and max_bound is None:

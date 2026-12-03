@@ -18,3 +18,5 @@ Unit testleri sentetik, geçici örnekler ve küçük yerel model/tokenizer fixt
 Kök `data/`, `docs/` ve `evidence/` klasörleri yereldir, Git ve EAS yüklemesine girmez. Eğitim araçlarının varsayılan manifest yolu `data/manifests/splits-v1.json` olarak korunur; gerçek korpus yoksa eğitim/veri gate'i açıkça hata verir. Korpus public CI'ı geçirtmek için başka klasöre kopyalanmaz veya sentetik bir başarı raporuyla değiştirilmez.
 
 Model kaynak kimlikleri/revision'lar `models/` altındadır. Ağırlıklar `artifacts/` altında Git dışında kalır. Her deney yeni çıktı dizini, seed, kaynak/kod/lock hash'leri ve train/dev/test izolasyonu gerektirir. Çevrimdışı geliştirme skoru bağımsız ürün kabulü değildir; modelin aktif filtreye geçişi ayrı kalite/onay kapısıdır.
+
+The frozen semantic concept catalogue keeps its reviewed source hash. If runtime aliases evolve, local reproduction requires the exact hash-named YAML input under `data/ontology/source-snapshots/`; the loader rejects missing or tampered snapshots. Experiment manifests record the actual resolved source file. New runtime aliases do not silently expand an old experiment or authorize provider filters.

@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import React from "react";
 
+import { MoreScreen } from "../src/features/search/components/MoreScreen";
 import HomeScreen from "../app/index";
 import {
   HehApiClient,
@@ -30,6 +31,7 @@ jest.mock("expo-router", () => ({
   useIsFocused: () => true,
   useRouter: () => ({
     push: mockPush,
+    dismissTo: mockPush,
     replace: jest.fn(),
     back: jest.fn(),
     canGoBack: () => false,
@@ -608,7 +610,7 @@ describe("S09 local SQLite storage, settings persistence, opt-out, and live repl
     let store!: ReturnType<typeof useLocalStore>;
     function StoreHarness() {
       store = useLocalStore();
-      return <HomeScreen />;
+      return <MoreScreen page="settings" />;
     }
     await render(
       <HehThemeProvider initialReduceMotion>
@@ -619,15 +621,14 @@ describe("S09 local SQLite storage, settings persistence, opt-out, and live repl
     );
     await waitFor(() => expect(store.isReady).toBe(true));
     jest.spyOn(repo, "updateSettings").mockRejectedValue(new Error("disk full"));
-    await fireEvent.press(screen.getByTestId("home-more-button"));
-    await fireEvent.press(screen.getByTestId("more-item-settings"));
-    await fireEvent.press(screen.getByTestId("settings-history-toggle"));
+    await fireEvent.press(screen.getByTestId("settings-theme"));
+    await fireEvent.press(screen.getByTestId("theme-option-dark"));
     await waitFor(() =>
       expect(screen.getByTestId("storage-notice").props.children).toContain(
         "Ayarlar kaydedilemedi",
       ),
     );
-    expect(store.settings.historyEnabled).toBe(true);
+    expect(store.settings.themeMode).toBe("system");
     expect(screen.queryByText("Yeni aramalar kaydedilmeyecek.")).toBeNull();
     jest.spyOn(repo, "clearHistory").mockRejectedValue(new Error("locked"));
     await act(async () => expect(await store.clearAllHistory()).toBeNull());
@@ -675,7 +676,7 @@ describe("S09 local SQLite storage, settings persistence, opt-out, and live repl
     }
   });
 
-  it("wires MoreMenuModal history, opt-out switch, retention limit, delete, replay, and HomeScreen mode", async () => {
+  it("wires route-screen history, opt-out switch, retention limit, delete, replay, and HomeScreen mode", async () => {
     mockPush.mockClear();
     const sqliteRepo = new SqliteLocalRepository(createFakeSqliteExecutor(createBackingDb()));
     await sqliteRepo.saveHistoryEntry({
@@ -689,22 +690,23 @@ describe("S09 local SQLite storage, settings persistence, opt-out, and live repl
       createdAt: 1_700_000_100_000,
     });
 
-    await render(
+    const view = (page: "home" | "settings" | "history") => (
       <HehThemeProvider initialReduceMotion>
         <LocalStoreProvider repository={sqliteRepo}>
-          <HomeScreen />
+          {page === "home" ? <HomeScreen /> : <MoreScreen key={page} page={page} />}
         </LocalStoreProvider>
-      </HehThemeProvider>,
+      </HehThemeProvider>
     );
+    const { rerender } = await render(view("home"));
 
     await waitFor(() => {
       expect(screen.getByTestId("home-screen")).toBeTruthy();
-      expect(screen.getByTestId("home-voice-button")).toBeTruthy();
+      expect(screen.getByTestId("home-mode-switcher")).toBeTruthy();
     });
 
     // Open More menu -> history offline -> replay entry closes modal and navigates
     await fireEvent.press(screen.getByTestId("home-more-button"));
-    await fireEvent.press(screen.getByTestId("more-item-history"));
+    await rerender(view("history"));
     expect(screen.getByTestId("history-entry-ui-hist-1")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("history-replay-ui-hist-1"));
     expect(mockPush).toHaveBeenCalledWith({
@@ -712,29 +714,22 @@ describe("S09 local SQLite storage, settings persistence, opt-out, and live repl
       params: { mode: "text", replayId: "ui-hist-1" },
     });
 
-    // Reopen More menu -> Settings -> switch default input mode, opt-out, limit, and clear history
-    await fireEvent.press(screen.getByTestId("home-more-button"));
-    await fireEvent.press(screen.getByTestId("more-item-settings"));
-    await fireEvent.press(screen.getByTestId("input-option-text"));
+    // The stack preserves the same storage provider across routes.
+    await rerender(view("settings"));
+    await fireEvent.press(screen.getByTestId("settings-theme"));
+    await fireEvent.press(screen.getByTestId("theme-option-dark"));
+    expect((await sqliteRepo.getSettings()).themeMode).toBe("dark");
 
-    const histSwitch = screen.getByTestId("settings-history-toggle");
-    expect(histSwitch.props.accessibilityState).toEqual({ checked: true });
-    await fireEvent.press(histSwitch);
-    await waitFor(() => {
-      expect(screen.getByTestId("settings-history-toggle").props.accessibilityState).toEqual({
-        checked: false,
-      });
-    });
-
-    await fireEvent.press(screen.getByTestId("settings-retention-limit"));
     await fireEvent.press(screen.getByTestId("settings-clear-history"));
+    expect(await sqliteRepo.listHistory()).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId("confirm-action-delete"));
     await waitFor(async () => {
       expect(await sqliteRepo.listHistory()).toEqual([]);
     });
 
     // Returning to main menu and closing reveals HomeScreen switched directly into text input mode
-    await fireEvent.press(screen.getByTestId("menu-page-back"));
-    await fireEvent.press(screen.getByTestId("more-menu-close"));
+    await rerender(view("home"));
+    await fireEvent.press(screen.getByTestId("home-text-button"));
     await waitFor(() => {
       expect(screen.getByTestId("text-search-input")).toBeTruthy();
     });

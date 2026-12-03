@@ -32,14 +32,14 @@ Sesli veya yazılı ürün tarifini **düzenlenebilir, kaynağı izlenebilir ara
 
 ## Neden HeH?
 
-“3000 TL altında siyah mont, deri olmasın” basit bir anahtar kelime listesi değildir. Bir ürün tipi, renk, **hariç tutulan fiyat sınırı** ve **negatif koşul** içerir. HeH neyin anlaşıldığını, neyin arama metniyle taşındığını ve neyin sağlayıcıda uygulanamadığını kullanıcıya gösterir.
+“3000 TL altında siyah mont, deri olmasın” basit bir anahtar kelime listesi değildir. Bir ürün tipi, renk, **hariç tutulan fiyat sınırı** ve **negatif koşul** içerir. HeH bu ayrımı API sözleşmesinde korur; sade sonuç ekranında seçili kriterler gösterilir.
 
 Projenin odağı yalnızca varlık tanımak değil; **dilsel niyeti, kullanıcı kontrolünü ve sağlayıcının gerçekten desteklediği filtreleri birbirinden ayırmak**. Model tahmini veya tanınan bir kelime, tek başına uygulanmış filtre sayılmaz.
 
 1. Ürünü Türkçe yaz veya cihazın konuşma tanıma özelliğiyle söyle.
 2. Çıkarılan kriterleri, alternatifleri ve hariç tutulan koşulları incele.
 3. Gerekirse kriterleri düzenle veya kaldır.
-4. Tam ya da kısmi arama durumunu görerek Trendyol bağlantısını kendin aç.
+4. Oluşturulan Trendyol bağlantısını kendin aç.
 
 HeH bağımsız bir projedir; Trendyol'un resmi uygulaması değildir. Ürün kataloğu sunmaz veya ürün sonuçlarını scrape etmez; arama bağlantısı oluşturur.
 
@@ -55,16 +55,16 @@ HeH bağımsız bir projedir; Trendyol'un resmi uygulaması değildir. Ürün ka
 
 ## Marka kimliği
 
-HeH, **Tahini Cream (`#ECDFC6`)** ile **Thunder Navy (`#1A2238`)** renklerini sade bir kelime logosuyla birleştirir. Marka adı **HeH** olarak yazılır.
+HeH, referanstaki **siyah (`#000000`), beyaz (`#FFFFFF`) ve açık gri (`#F2F2F2`)** renklerini kullanır. İkonda küçük harfli **heh.** kelime logosu yer alır; ürün adı **HeH** olarak yazılır.
 
 <table>
   <tr>
-    <td align="center"><img src="assets/brand/HeH-app-icon-light-v1.png" alt="HeH açık tema ikonu: krem üzerinde lacivert" width="150" /><br /><strong>Açık</strong> · Krem / Lacivert</td>
-    <td align="center"><img src="assets/brand/HeH-app-icon-dark-v1.png" alt="HeH koyu tema ikonu: lacivert üzerinde krem" width="150" /><br /><strong>Koyu</strong> · Lacivert / Krem</td>
+    <td align="center"><img src="frontend/assets/brand/HeH-app-icon-mono-v2.png" alt="HeH açık tema ikonu: siyah üzerinde beyaz" width="150" /><br /><strong>Açık</strong> · Siyah / Beyaz</td>
+    <td align="center"><img src="frontend/assets/brand/HeH-app-icon-inverse-v2.png" alt="HeH koyu tema ikonu: beyaz üzerinde siyah" width="150" /><br /><strong>Koyu</strong> · Beyaz / Siyah</td>
   </tr>
 </table>
 
-Onaylanan bu ikonlar belge tasarım varlıklarıdır; native uygulama ikonu yapılandırmasına henüz bağlanmamıştır.
+Onaylanan tasarımlar uygulama ikonu olarak, iOS için açık/koyu varyantlarıyla yapılandırıldı. Gerçek ana ekran görünümü cihazda doğrulanmalıdır.
 
 ## Ekranlar
 
@@ -75,9 +75,9 @@ Onaylanan bu ikonlar belge tasarım varlıklarıdır; native uygulama ikonu yap�
     <td align="center"><strong>Açıklanabilir kriterler</strong></td>
   </tr>
   <tr>
-    <td><img src="assets/readme/home-light.png" alt="Açık temada HeH ana ekranı; mikrofon ve metin araması" width="260" /></td>
-    <td><img src="assets/readme/query-light.png" alt="3000 TL altında siyah mont, deri olmasın sorgusunun yazıldığı ekran" width="260" /></td>
-    <td><img src="assets/readme/results-light.png" alt="Gerçek parser sonucu: Mont ve Siyah arama metninde; fiyat ve deri hariç koşulu uygulanamadı olarak görünür" width="260" /></td>
+    <td><img src="assets/readme/home-light.png" alt="HeH sade sesli arama ana ekranı" width="260" /></td>
+    <td><img src="assets/readme/query-light.png" alt="En fazla 3000 TL siyah M beden erkek mont sorgusunun yazıldığı ekran" width="260" /></td>
+    <td><img src="assets/readme/results-light.png" alt="Gerçek M0 yanıtındaki seçili ürün, fiyat, renk ve beden kriterleri" width="260" /></td>
   </tr>
 </table>
 
@@ -93,7 +93,7 @@ Onaylanan bu ikonlar belge tasarım varlıklarıdır; native uygulama ikonu yap�
 
 </details>
 
-_Gerçek uygulamanın 390 × 844 mobil boyutlu web önizlemesinden, 30 Kasım 2026'da alındı. Sonuç ekranı yerel FastAPI'nin gerçek M0 yanıtını kullanır; native mikrofon veya fiziksel cihaz kabulü göstermez. Çekimde mevcut W16 web çıktısının placeholder API adresi yerel API'ye proxy edildi; yanıtlar değiştirilmedi. Ekran görüntüleri mevcut arayüzü olduğu gibi gösterir._
+_Gerçek uygulamanın 390 piksel genişliğinde mobil boyutlu development web önizlemesinden, 3 Aralık 2026'da alındı. Ana ekran çekimleri mikrofonun bekleme durumunu gösterir; bu web önizlemesinde native ses servisi yoktur. Sonuç ekranı yerel FastAPI'nin gerçek M0 yanıtını kullanır; native mikrofon veya fiziksel cihaz kabulü göstermez. Yerel API yanıtları değiştirilmeden kullanıldı. Ekran görüntüleri mevcut arayüzü olduğu gibi gösterir._
 
 ## NLP mimarisi
 
@@ -162,11 +162,40 @@ Kaynak: [domain sözleşmesi](backend/src/heh_api/domain/search_intent.py) · [T
 | `query_only`      | Filtre olarak doğrulanmamış, yalnız arama metniyle taşınan kriterler. |
 | `unsupported`     | Anlamı korunmasına rağmen sağlayıcıya güvenle uygulanamayan koşullar. |
 
-Ekran görüntüsündeki sorguda **Mont** ve **Siyah** metinle taşınır; hariç üst fiyat sınırı ve **Deri olmasın** koşulu uygulanamadı olarak gösterilir. Kullanıcı uyarıları görerek kısmi aramayı açar. Negatif koşulun pozitif filtreye sızmasına izin verilmez.
+Güncel ekran görüntüsü **en fazla 3000 TL, siyah erkek mont ve M beden** isteğini gösterir. Sonuç ekranı seçili kriterlerle sınırlıdır. Uygulanan, metinle taşınan ve uygulanamayan koşullar API sözleşmesinde ayrı tutulur; negatif koşul pozitif filtreye çevrilmez.
 
 Provider eşlemeleri sürümlü ve hash kontrollüdür. Web kanıtlarının geçerliliği süreyle sınırlıdır; **web doğrulaması mobil uygulama filtre kabulü sayılmaz**. İstemciden gelen ham filtre kimlikleri güvenilir kabul edilmez.
 
 Kaynak: [arama servisi](backend/src/heh_api/application/search_service.py) · [URL oluşturucu](backend/src/heh_api/infrastructure/trendyol/url_builder.py) · [kanıt denetimi](backend/src/heh_api/infrastructure/trendyol/evidence.py).
+
+### Bağlantıdan önce anlamı netleştirme
+
+`SearchGuidance`, parse ve düzenleme/resolve yanıtlarında **ready**, **partial** ve **clarify** durumlarını ayırır. Anlam açıkken yalnız sağlayıcı desteğinin eksik olması gereksiz bir soru üretmez. Anlam belirsizse soru gösterilir; sorgu netleşene kadar dış bağlantı açılmaz.
+
+| İfade veya işlem | Sonuç |
+| :--- | :--- |
+| `mont veya laptop` | İki kategori görünür kalır; hangi ürün türünün arandığı sorulur. |
+| `en fazla üç bin lira civarı mont` | Yaklaşık tercih görünürdür; kesin `prc=0-3000` filtresine dönüşmez. |
+| `Nike olmasın demiyorum` | Geri alınan dışlama çözümsüz korunur; marka koşulu uydurmak yerine soru sorulur. |
+| iPhone 15 Pro sorgusunda rengi kaldırma | Açık model kriteri resolve sırasında korunur; silinen renk geri gelmez. |
+
+Teknik karşılaştırmalar tipli `QuantityValue` ile taşınır: ondalık miktar, birim, özellik kimliği, karşılaştırma ve dahil/hariç sınır. RAM, depolama ve ağırlık ayrıdır; çelişen sınırlar netleştirilir. Sayıyla/yazıyla birimler aynı tanıma ve model koruma kurallarını kullanır; `120 hertz` TL fiyatına karışmaz.
+
+Monitör profili artık canlı web'de doğrulanan **Samsung VEYA Dell + 5.000–10.000 TL** birleşimini uygular. **En az 120 Hz ve beyaz NOT API sözleşmesinde desteklenmeyen koşullardır**; minimum yerine tek bir 120 Hz seçeneği, dışlama yerine pozitif renk uydurulmaz.
+
+Tanınan fiyat koşulları ürün anahtar kelimelerini kirletmeden yapısal niyette tutulur. Tanınan model kimlikleri ortak OR, NOT ve çelişki çözümlemesine katılır. Model kapsamı sınırlıdır; bu, genel bir sohbet modeli yerine deterministik netleştirme akışıdır.
+
+Kaynak: [rehber politikası](backend/src/heh_api/domain/search_guidance.py) · [arayüz bağlantısı](frontend/src/features/search/components/CriteriaReview.tsx) · [anlam regresyonları](backend/tests/unit/test_nlp_composition_upgrade.py).
+
+### Filtrelerle birlikte görünür arama metni
+
+İlk parse ve sonraki düzenlemelerde aynı derleyici çalışır. Doğrulanan ölçütler URL filtrelerinde kalır; **IPS ve USB-C** gibi pozitif özellikler temiz kelimelere dönüşür. `LinkResolution.search_text`, gerçek q metnini gösterir ve URL ile eşitliği doğrulanır. API metinle aramayı doğrulanmış filtreden ayırır. Doğrulanmayan OR grupları AND kelimelerine sıkıştırılmaz; uygulanamayan sayısal sınırlar ve dışlamalar sözleşmede korunur.
+
+<p align="center"><img src="assets/readme/hybrid-keywords.png" alt="HeH gerçek arayüzünde ips usb-c arama metni, doğrulanmış filtreler ve uygulanamayan koşullar" width="300" /></p>
+
+_3 Aralık 2026, yerel API'li gerçek geliştirme web arayüzü. Seçili pozitif anahtar kelimeler mağaza arama metnine taşınır. Telefon kabulü ve mağaza sonuç ilgililiği henüz doğrulanmadı._
+
+Kaynak: [arama derleyicisi](backend/src/heh_api/infrastructure/trendyol/url_builder.py) · [hibrit regresyonlar](backend/tests/unit/test_search_text_compiler.py).
 
 ## Model eğitimi ve deneyler
 
@@ -217,7 +246,7 @@ Kaynak: [ML araçları ve kurulum](ml/README.md) · [eğitim](ml/heh_nlp/train.p
 
 ## Kalite ve ölçümler
 
-Aşağıdaki değerler **30 Kasım 2026'ya kadar kaydedilmiş yerel geliştirme koşumlarına** aittir. README hazırlanırken modeller yeniden eğitilmedi; bunlar canlı servis veya gerçek telefon performansı iddiası değildir.
+Aşağıdaki değerler **1 Aralık 2026'ya kadar kaydedilmiş yerel geliştirme koşumlarına** aittir. README hazırlanırken modeller yeniden eğitilmedi; bunlar canlı servis veya gerçek telefon performansı iddiası değildir.
 
 | Değerlendirme                   | Sonuç                                                                              | Yorumlama sınırı                                                                           |
 | ------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -230,7 +259,15 @@ Aşağıdaki değerler **30 Kasım 2026'ya kadar kaydedilmiş yerel geliştirme 
 
 **Modelin zayıf alanları da izlenir:** aynı test split'inde model-adı slot F1'i **0,625** seviyesindedir. Transformer'ın bazı kaçırılmış alanları bulması, eklediği yanlış adayları veya küçük veri desteğini ortadan kaldırmaz. Bu nedenle aktif filtre yetkisi M0'da kalır.
 
-Son kayıtlı yazılım doğrulaması: backend **433 public + 14 özel veri testi**, **8 ayrılmış PostgreSQL entegrasyon testi**; frontend **31 suite / 221 test**; ML **50 public + 3 özel veri testi**. Public CI yalnız public kaynakla çalışır; özel korpus kontrollerinin geçtiğini iddia etmez. Ham deney raporları yereldir ve bu public depoya dahil değildir.
+Son kayıtlı yazılım doğrulaması: backend **636 public + 14 özel veri testi**, frontend **38 suite / 253 test**; ML **51 public + 3 özel veri testi**. Önceki DB kabulünde 8 ayrılmış PostgreSQL entegrasyon testi geçti; DB kodunu değiştirmeyen W17 kapsamında yeniden çalıştırılmadı. Public CI yalnız public kaynakla çalışır; özel korpus kontrollerinin geçtiğini iddia etmez. Ham deney raporları yereldir ve bu public depoya dahil değildir.
+
+Ayrı, geliştirici tarafından yazılmış 22 sorguluk stress seti karma NOT/OR, ondalık/sözlü fiyat, çelişkili sınırlar ve desteklenmeyen koşulları denedi. Olumsuz fiyat aralığı hatası yakalanıp ilk olarak parser **1.1.2** ve yedi regresyon testiyle düzeltildi (güncel parser: **1.5.0**). Gerekçeli beklenti düzeltmelerinden sonra 22 kontrol geçti; bu küçük sentetik set genel NLP doğruluğu değildir. İlk beklentiler ve düzeltme gerekçeleri yerelde korunur.
+
+NLP iyileştirmesinde eşdeğer Türkçe büyük harf, Unicode, boşluk, fiyat yazımı ve koşul sırası için **20 metamorfik kontrol** eklendi. Semantik golden sürümü eski dosyayı korur; yalnız bir gerekçeli beklenti değişir: Galaxy S24 dışlaması tüm Samsung ürünlerini dışlamaz.
+
+Değişmeyen **188 sorguluk geliştirme dev+test** split'inde güncel kuralların core alan F1'i **0,9749**, tüm ölçülen alanlarla F1'i **0,9667**, NOT exact doğruluğu **0,9468**. Model kimliği precision / recall / F1'i **0,5000 / 0,3571 / 0,4167**; sınırlı kapsam ve etiket sınırı tutarsızlıkları skordan saklanmaz. Bunlar bütün niyetin veya bağımsız ürün kabulünün doğruluğu değildir. Evaluator artık gerçek model tahminlerini ölçer; önceki sabit boş tahmin mantığının tarihsel raporu ayrıca korunur.
+
+Ayrı **72 sorguluk karmaşık koşul seti**, **24 senaryo ailesi /19 kategoriyi**, konuşma dolgusu ve Unicode/büyük harf varyantlarıyla kapsar. Anlam kontrolleri geçti; eşdeğer varyantlar bağımsız örnek değildir. Her senaryo bilerek desteklenmeyen koşul veya belirsizlik içerir: bağlantı kapsamı **60 kısmi /12 netleştirme /0 tam filtrelenmiş link**. Bu ayrım parser doğruluğunu, canlı ürün verisinde bütün koşulları uygulayabilmekten ayrı tutar. HeH'in şu an canlı ürün kataloğu yoktur.
 
 ## Sistem yapısı
 
@@ -250,12 +287,12 @@ backend/           FastAPI, NLP kuralları, SearchIntentV2, provider çözümlem
 ml/                İzole eğitim, BIO hizalama, değerlendirme, kalibrasyon, ONNX export
 infrastructure/    Compose, staging ve TLS proxy yapılandırması
 tests/fixtures/    İstemci/sunucu ortak sentetik URL güvenlik örnekleri
-assets/brand/      HeH logo ve açık/koyu uygulama ikonu tasarımları
+assets/brand/      HeH logo konsepti
 assets/readme/     README kapağı ve gerçek arayüz görüntüleri
 .github/           Kalite ve güvenlik workflow'ları
 ```
 
-Mobil uygulama cihazın native konuşma tanımasını kullanır; backend'e transkript gönderir. Misafir parse/resolve akışı **veritabanı ve hesaptan bağımsızdır**. Yerel geçmiş native tarafta SQLite, web'de localStorage ile tutulur; saklama süresi ve temizleme/opt-out kontrolleri vardır. iOS/Android widget entegrasyonları kaynakta mevcuttur; fiziksel cihaz kabulü bekler.
+Mobil uygulama cihazın native konuşma tanımasını kullanır; backend'e transkript gönderir. Kesinleşen sonuç otomatik ilerler; kesilen konuşmanın ara metni NLP'ye gönderilmeden önce kullanıcı tarafından kontrol edilir. Uzun istekler için oturum en fazla 45 saniyedir; native servis daha erken sonlandırabilir. `ayfon on beş` gibi model sayıları bağlamda `iPhone 15` olur; yanındaki fiyat ve ölçüler bu dönüşümden korunur. Misafir parse/resolve akışı **veritabanı ve hesaptan bağımsızdır**. Yerel geçmiş native tarafta SQLite, web'de localStorage ile tutulur; saklama süresi ve temizleme/opt-out kontrolleri vardır. iOS/Android widget entegrasyonları kaynakta mevcuttur; fiziksel cihaz kabulü bekler.
 
 ### API yüzeyi
 
@@ -342,7 +379,7 @@ Varsayılan testler özel araştırma verisini gerektirmez. `private_data` testl
 
 ## Geliştirme durumu
 
-**Aktif geliştirme / yayın öncesi.** Metin araması, kriter düzenleme, güvenli provider çözümleme, çevrimdışı ML deneyleri ve kontrollü shadow altyapısı mevcuttur. Açık/koyu HeH ikonları bu depoda tasarım varlığı olarak bulunur; native uygulama ikonu yapılandırmasına henüz bağlanmamıştır.
+**Aktif geliştirme / yayın öncesi.** Metin araması, kriter düzenleme, güvenli provider çözümleme, çevrimdışı ML deneyleri ve kontrollü shadow altyapısı mevcuttur. Açık/koyu HeH ikonları native uygulama yapılandırmasına bağlandı; gerçek cihaz kabulü bekliyor.
 
 | Alan                                    | Durum                                                                            |
 | --------------------------------------- | -------------------------------------------------------------------------------- |

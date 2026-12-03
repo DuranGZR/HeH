@@ -41,7 +41,7 @@ def test_parse_1rtt_and_edit_only_resolve_and_capabilities_zero_db() -> None:
     assert caps_resp.status_code == 200
     caps_data = caps_resp.json()
     assert caps_data["provider"] == "trendyol"
-    assert len(caps_data["showcase_categories"]) == 5
+    assert len(caps_data["showcase_categories"]) == 6
 
     # 1-RTT /search/parse returns both AST + initial LinkResolution with OR + NOT honesty
     parse_resp = client.post(

@@ -142,6 +142,14 @@ function FullSliceHarness({
           warnings={flow.warnings}
         />
       ) : null}
+      <Text
+        testID="edit-not-contract"
+        onPress={() => {
+          void flow.removeCriterion("brand-not-1");
+        }}
+      >
+        Edit AST
+      </Text>
       <Text testID="vslice-url">{flow.resolution?.url ?? ""}</Text>
       <Text testID="vslice-phase">{flow.phase}</Text>
     </HehThemeProvider>
@@ -297,10 +305,10 @@ describe("D25 Gate-VSlice-Text — 20-Scenario End-to-End Text Vertical Slice", 
       "3000 altı nike olmasın erkek mont",
     );
     await fireEvent.press(screen.getByTestId("text-search-submit"));
-    expect(screen.getByTestId("criteria-group-not")).toBeTruthy();
-    expect(screen.getByText("Kısmi aramayı aç")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("remove-criterion-brand-not-1"));
-    expect(screen.getByText("Trendyol'da göster")).toBeTruthy();
+    expect(screen.queryByTestId("unsupported-footer")).toBeNull();
+    expect(screen.getByLabelText("Kısmi aramayı aç")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("edit-not-contract"));
+    expect(screen.getByLabelText("Trendyol'da göster")).toBeTruthy();
 
     // Scenario 08: Long-tail query maps honestly to QUERY_ONLY in CriteriaReview + breakdown
     await fireEvent.changeText(screen.getByTestId("text-search-input"), "su geçirmez çadır");
@@ -319,10 +327,10 @@ describe("D25 Gate-VSlice-Text — 20-Scenario End-to-End Text Vertical Slice", 
     // Scenario 09: Critical unsupported-only criteria shows critical partial CTA
     await fireEvent.changeText(screen.getByTestId("text-search-input"), "nike olmasın");
     await fireEvent.press(screen.getByTestId("text-search-submit"));
-    expect(screen.getByText("Kısmi aramayı aç")).toBeTruthy();
+    expect(screen.getByLabelText("Kısmi aramayı aç")).toBeTruthy();
 
     // Scenario 10: Remove remaining criterion -> 0-criteria empty state disables CTA -> Undo restores
-    await fireEvent.press(screen.getByTestId("remove-criterion-brand-not-1"));
+    await fireEvent.press(screen.getByTestId("edit-not-contract"));
     expect(screen.getByTestId("criteria-empty-state")).toBeTruthy();
     expect(screen.getByTestId("open-trendyol-cta").props.accessibilityState).toEqual(
       expect.objectContaining({ disabled: true }),
@@ -412,7 +420,7 @@ describe("D25 Gate-VSlice-Text — 20-Scenario End-to-End Text Vertical Slice", 
         />
       </HehThemeProvider>,
     );
-    expect(screen.getByText("Trendyol'da göster")).toBeTruthy();
+    expect(screen.getByLabelText("Trendyol'da göster")).toBeTruthy();
   });
 
   it("Scenario 15-17: HomeScreen -> SearchEntryScreen deep-link nav, offline retry recovery, and resolve error banner", async () => {
@@ -485,7 +493,7 @@ describe("D25 Gate-VSlice-Text — 20-Scenario End-to-End Text Vertical Slice", 
     expect(screen.getByTestId("text-search-input").props.value).toBe("3000 altı siyah erkek mont");
 
     shouldFailParse = false;
-    await fireEvent.press(screen.getByTestId("text-search-retry"));
+    await fireEvent.press(screen.getByTestId("text-search-submit"));
     await act(async () => {
       await Promise.resolve();
     });

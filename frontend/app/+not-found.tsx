@@ -27,7 +27,7 @@ export default function NotFoundScreen() {
           maxFontSizeMultiplier={typography.heroTitle.maxFontSizeMultiplier}
           style={[typography.heroTitle, { color: palette.textPrimary }]}
         >
-          heh.
+          HeH
         </Text>
         <Text
           maxFontSizeMultiplier={typography.body.maxFontSizeMultiplier}

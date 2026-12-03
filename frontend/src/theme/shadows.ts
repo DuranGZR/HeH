@@ -10,19 +10,19 @@ export interface ThemeShadowSet {
 const LIGHT_SHADOWS: ThemeShadowSet = {
   card:
     Platform.OS === "web"
-      ? ({ boxShadow: "0px 10px 28px rgba(26, 34, 56, 0.08)" } as unknown as ViewStyle)
+      ? ({ boxShadow: "0px 5px 18px rgba(0, 0, 0, 0.07)" } as unknown as ViewStyle)
       : {
-          shadowColor: "#1A2238",
-          shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: 0.08,
-          shadowRadius: 18,
-          elevation: 4,
+          shadowColor: "#000000",
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.07,
+          shadowRadius: 12,
+          elevation: 2,
         },
   elevated:
     Platform.OS === "web"
-      ? ({ boxShadow: "0px 14px 34px rgba(26, 34, 56, 0.12)" } as unknown as ViewStyle)
+      ? ({ boxShadow: "0px 14px 34px rgba(0, 0, 0, 0.12)" } as unknown as ViewStyle)
       : {
-          shadowColor: "#1A2238",
+          shadowColor: "#000000",
           shadowOffset: { width: 0, height: 12 },
           shadowOpacity: 0.12,
           shadowRadius: 24,
@@ -30,20 +30,20 @@ const LIGHT_SHADOWS: ThemeShadowSet = {
         },
   glass:
     Platform.OS === "web"
-      ? ({ boxShadow: "0px 8px 20px rgba(26, 34, 56, 0.07)" } as unknown as ViewStyle)
+      ? ({ boxShadow: "0px 2px 8px rgba(0, 0, 0, 0.04)" } as unknown as ViewStyle)
       : {
-          shadowColor: "#1A2238",
-          shadowOffset: { width: 0, height: 6 },
-          shadowOpacity: 0.07,
-          shadowRadius: 14,
-          elevation: 3,
+          shadowColor: "#000000",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.04,
+          shadowRadius: 6,
+          elevation: 1,
         },
   pillAction:
     Platform.OS === "web"
-      ? ({ boxShadow: "0px 8px 20px rgba(26, 34, 56, 0.18)" } as unknown as ViewStyle)
+      ? ({ boxShadow: "0px 8px 20px rgba(0, 0, 0, 0.18)" } as unknown as ViewStyle)
       : {
-          shadowColor: "#1A2238",
-          shadowOffset: { width: 0, height: 6 },
+          shadowColor: "#000000",
+          shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.18,
           shadowRadius: 14,
           elevation: 5,
@@ -53,19 +53,19 @@ const LIGHT_SHADOWS: ThemeShadowSet = {
 const DARK_SHADOWS: ThemeShadowSet = {
   card:
     Platform.OS === "web"
-      ? ({ boxShadow: "0px 12px 30px rgba(9, 13, 24, 0.42)" } as unknown as ViewStyle)
+      ? ({ boxShadow: "0px 12px 30px rgba(0, 0, 0, 0.42)" } as unknown as ViewStyle)
       : {
-          shadowColor: "#090D18",
-          shadowOffset: { width: 0, height: 8 },
+          shadowColor: "#000000",
+          shadowOffset: { width: 0, height: 4 },
           shadowOpacity: 0.42,
-          shadowRadius: 18,
-          elevation: 4,
+          shadowRadius: 12,
+          elevation: 2,
         },
   elevated:
     Platform.OS === "web"
-      ? ({ boxShadow: "0px 16px 38px rgba(9, 13, 24, 0.56)" } as unknown as ViewStyle)
+      ? ({ boxShadow: "0px 16px 38px rgba(0, 0, 0, 0.56)" } as unknown as ViewStyle)
       : {
-          shadowColor: "#090D18",
+          shadowColor: "#000000",
           shadowOffset: { width: 0, height: 12 },
           shadowOpacity: 0.56,
           shadowRadius: 24,
@@ -73,27 +73,27 @@ const DARK_SHADOWS: ThemeShadowSet = {
         },
   glass:
     Platform.OS === "web"
-      ? ({ boxShadow: "0px 8px 20px rgba(9, 13, 24, 0.36)" } as unknown as ViewStyle)
+      ? ({ boxShadow: "0px 8px 20px rgba(0, 0, 0, 0.36)" } as unknown as ViewStyle)
       : {
-          shadowColor: "#090D18",
-          shadowOffset: { width: 0, height: 6 },
+          shadowColor: "#000000",
+          shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.36,
           shadowRadius: 14,
-          elevation: 3,
+          elevation: 1,
         },
   pillAction:
     Platform.OS === "web"
-      ? ({ boxShadow: "0px 8px 22px rgba(9, 13, 24, 0.44)" } as unknown as ViewStyle)
+      ? ({ boxShadow: "0px 8px 22px rgba(0, 0, 0, 0.44)" } as unknown as ViewStyle)
       : {
-          shadowColor: "#090D18",
-          shadowOffset: { width: 0, height: 6 },
+          shadowColor: "#000000",
+          shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.44,
           shadowRadius: 14,
           elevation: 5,
         },
 };
 
-/** Return soft Thunder Navy elevation shadows adapted to Light/Dark schemes. */
+/** Return soft neutral elevation shadows adapted to Light/Dark schemes. */
 export function getThemeShadows(isDark: boolean): ThemeShadowSet {
   return isDark ? DARK_SHADOWS : LIGHT_SHADOWS;
 }
