@@ -30,6 +30,20 @@ export interface ApiErrorResponse {
   readonly error: ApiErrorBody;
 }
 
+export interface QuantityValueInput {
+  readonly amount: number | string;
+  readonly unit: "gb" | "tb" | "mb" | "kg" | "g" | "ml" | "l" | "cm" | "mm" | "in\u00e7" | "pa" | "db" | "saat" | "w" | "hz" | "mah" | "mp";
+  readonly feature: string;
+  readonly inclusive?: boolean;
+}
+
+export interface QuantityValueOutput {
+  readonly amount: string;
+  readonly unit: "gb" | "tb" | "mb" | "kg" | "g" | "ml" | "l" | "cm" | "mm" | "in\u00e7" | "pa" | "db" | "saat" | "w" | "hz" | "mah" | "mp";
+  readonly feature: string;
+  readonly inclusive?: boolean;
+}
+
 export interface PriceValueInput {
   readonly min_amount?: number | string | null;
   readonly max_amount?: number | string | null;
@@ -50,7 +64,7 @@ export interface SearchCriterionNodeInput {
   readonly id: string;
   readonly field: "category" | "brand" | "color" | "size" | "gender" | "price" | "material" | "attribute" | "model" | "sorting" | "unparsed";
   readonly operator: "eq" | "in" | "not_in" | "gte" | "lte" | "between";
-  readonly value: string | readonly string[] | PriceValueInput;
+  readonly value: string | readonly string[] | PriceValueInput | QuantityValueInput;
   readonly display_label: string;
   readonly required?: boolean;
   readonly polarity?: "positive" | "negative";
@@ -68,7 +82,7 @@ export interface SearchCriterionNodeOutput {
   readonly id: string;
   readonly field: "category" | "brand" | "color" | "size" | "gender" | "price" | "material" | "attribute" | "model" | "sorting" | "unparsed";
   readonly operator: "eq" | "in" | "not_in" | "gte" | "lte" | "between";
-  readonly value: string | readonly string[] | PriceValueOutput;
+  readonly value: string | readonly string[] | PriceValueOutput | QuantityValueOutput;
   readonly display_label: string;
   readonly required?: boolean;
   readonly polarity?: "positive" | "negative";
@@ -87,8 +101,49 @@ export interface ConstraintGroup {
   readonly criterion_ids: readonly string[];
 }
 
+export interface CriterionReplacementInput {
+  readonly relation?: "replaces";
+  readonly previous: SearchCriterionNodeInput;
+  readonly replacement_id: string;
+  readonly marker: "pardon" | "demek istedim";
+  readonly marker_start: number;
+  readonly marker_end: number;
+}
+
+export interface CriterionReplacementOutput {
+  readonly relation?: "replaces";
+  readonly previous: SearchCriterionNodeOutput;
+  readonly replacement_id: string;
+  readonly marker: "pardon" | "demek istedim";
+  readonly marker_start: number;
+  readonly marker_end: number;
+}
+
+export interface CriterionRelation {
+  readonly kind: "conditional" | "fallback_to" | "model_of" | "compatible_with" | "attribute_of";
+  readonly source_id: string;
+  readonly target_id: string;
+}
+
+export interface ClarificationOption {
+  readonly id: string;
+  readonly label: string;
+}
+
+export interface SearchExpressionInput {
+  readonly operator: "criterion" | "all_of" | "any_of" | "not";
+  readonly criterion_id?: string | null;
+  readonly children?: readonly SearchExpressionInput[];
+}
+
+export interface SearchExpressionOutput {
+  readonly operator: "criterion" | "all_of" | "any_of" | "not";
+  readonly criterion_id?: string | null;
+  readonly children?: readonly SearchExpressionOutput[];
+}
+
 export interface SearchIntentV2Input {
-  readonly schema_version?: "2.0.0";
+  readonly schema_version?: "2.0.0" | "2.1.0" | "2.2.0";
   readonly ontology_version?: string;
   readonly span_coordinate_space?: "normalized_query";
   readonly intent_type?: "product_search" | "refine_search" | "unsupported" | "ambiguous";
@@ -99,10 +154,13 @@ export interface SearchIntentV2Input {
   readonly category_key?: string | null;
   readonly criteria?: readonly SearchCriterionNodeInput[];
   readonly logic_groups?: readonly ConstraintGroup[];
+  readonly expression?: SearchExpressionInput | null;
+  readonly replacements?: readonly CriterionReplacementInput[];
+  readonly relations?: readonly CriterionRelation[];
 }
 
 export interface SearchIntentV2Output {
-  readonly schema_version?: "2.0.0";
+  readonly schema_version?: "2.0.0" | "2.1.0" | "2.2.0";
   readonly ontology_version?: string;
   readonly span_coordinate_space?: "normalized_query";
   readonly intent_type?: "product_search" | "refine_search" | "unsupported" | "ambiguous";
@@ -113,6 +171,9 @@ export interface SearchIntentV2Output {
   readonly category_key?: string | null;
   readonly criteria?: readonly SearchCriterionNodeOutput[];
   readonly logic_groups?: readonly ConstraintGroup[];
+  readonly expression?: SearchExpressionOutput | null;
+  readonly replacements?: readonly CriterionReplacementOutput[];
+  readonly relations?: readonly CriterionRelation[];
 }
 
 export interface LinkFilterItem {
@@ -127,6 +188,15 @@ export interface LinkFilterItem {
   readonly evidence_ref?: string | null;
 }
 
+export interface SearchGuidance {
+  readonly state: "ready" | "partial" | "clarify";
+  readonly code: "complete" | "partial_support" | "category_choice" | "ambiguous_conditions" | "unknown_product";
+  readonly summary: string;
+  readonly question?: string | null;
+  readonly criterion_ids?: readonly string[];
+  readonly options?: readonly ClarificationOption[];
+}
+
 export interface LinkResolution {
   readonly provider?: "trendyol";
   readonly url: string;
@@ -138,12 +208,15 @@ export interface LinkResolution {
   readonly warning_level?: "none" | "partial" | "critical";
   readonly verification_notice: string;
   readonly verified_at?: string | null;
+  readonly guidance?: SearchGuidance | null;
+  readonly search_text?: string | null;
 }
 
 export interface SearchParseRequest {
   readonly text: string;
   readonly locale?: "tr-TR";
   readonly input_source?: "text" | "voice";
+  readonly intent_schema_version?: "2.0.0" | "2.1.0" | "2.2.0";
   readonly client_request_id?: string | null;
 }
 
@@ -162,6 +235,7 @@ export interface SearchResolveRequest {
   readonly intent: SearchIntentV2Input;
   readonly mapping_version?: string | null;
   readonly client_request_id?: string | null;
+  readonly choice_id?: string | null;
 }
 
 export interface SearchResolveResponse {

@@ -5,6 +5,7 @@ from heh_api.domain.search_intent import PARSER_VERSION, InputSourceKind
 from heh_api.infrastructure.nlp.rules.entities import (
     AliasDictionaryV1,
     extract_entities_and_category,
+    load_alias_dictionary,
 )
 from heh_api.infrastructure.nlp.rules.logic import LogicAssemblyResult, assemble_search_intent_ast
 from heh_api.infrastructure.nlp.rules.normalize import normalize_query_for_m0
@@ -17,7 +18,7 @@ class RuleBasedQueryUnderstandingAdapter:
     parser_version: str = PARSER_VERSION
 
     def __init__(self, *, dictionary: AliasDictionaryV1 | None = None) -> None:
-        self._dictionary = dictionary
+        self._dictionary = dictionary or load_alias_dictionary()
 
     def analyze(
         self, raw_query: str, *, input_source: InputSourceKind = "text"
@@ -42,5 +43,7 @@ class RuleBasedQueryUnderstandingAdapter:
             norm=norm,
             numbers=numbers,
             entities=entities,
+            category_catalog=self._dictionary.categories,
+            dictionary=self._dictionary,
             input_source=input_source,
         )

@@ -1,20 +1,20 @@
 import { useState } from "react";
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextStyle,
-} from "react-native";
+import { Platform, StyleSheet, Text, TextInput, View, type TextStyle } from "react-native";
 
 import { HehIcon } from "@/components/HehIcon";
 import type { SpeechSessionState } from "@/services/speech";
 import { useHehTheme } from "@/theme";
 
 import { MAX_SEARCH_QUERY_LENGTH, validateSearchQuery } from "../types";
-import { MicrophoneOrbit, SpringPressable, WEB_CARD_BLUR, WEB_GLASS_BLUR } from "./SearchSurface";
+import {
+  visuallyHidden,
+  MicrophoneOrbit,
+  SearchStage,
+  Reveal,
+  SpringPressable,
+  WEB_CARD_BLUR,
+  WEB_GLASS_BLUR,
+} from "./SearchSurface";
 
 export interface ListeningProps {
   readonly state: SpeechSessionState;
@@ -44,8 +44,17 @@ export function Listening({
   onSubmitEditedTranscript,
   onRetryVoice,
 }: ListeningProps) {
-  const { palette, shadows, typography, spacing, radius, borderWidth, touchTarget, hitSlop } =
-    useHehTheme();
+  const {
+    palette,
+    shadows,
+    typography,
+    spacing,
+    radius,
+    borderWidth,
+    touchTarget,
+    hitSlop,
+    layout,
+  } = useHehTheme();
 
   const [prevFinalTranscript, setPrevFinalTranscript] = useState(state.finalTranscript);
   const [draftTranscript, setDraftTranscript] = useState(state.finalTranscript);
@@ -67,93 +76,112 @@ export function Listening({
         style={styles.listeningContainer}
         testID="voice-listening-card"
       >
-        <MicrophoneOrbit
-          listening
-          onPress={onStopListening}
-          disabled={state.status !== "listening" && state.status !== "starting"}
-          label="Dinlemeyi bitir"
-          testID="voice-waveform"
-        />
-
-        <View style={styles.statusHeader}>
-          <Text
-            style={[styles.listeningTitle, { color: palette.textPrimary }]}
-            testID="voice-listening-status"
-          >
-            {state.status === "permission_request"
-              ? "Mikrofon izni bekleniyor..."
-              : state.status === "stopping"
-                ? "Konuşma sonlandırılıyor..."
-                : "Dinliyorum..."}
-          </Text>
-          <View
-            style={[
-              styles.ephemeralPill,
-              {
-                backgroundColor: palette.surfaceMuted,
-                borderWidth: 1,
-                borderColor: palette.hairlineRim,
-              },
-            ]}
-          >
-            <Text
-              testID="voice-partial-badge"
-              style={{ color: palette.textSecondary, fontSize: 11, fontWeight: "500" }}
-            >
-              Anlık (geçici)
-            </Text>
-          </View>
-        </View>
-
-        {state.partialTranscript ? (
-          <Text
-            testID="voice-partial-transcript"
-            style={[styles.partialText, { color: palette.textSecondary }]}
-          >
-            {state.partialTranscript}
-          </Text>
-        ) : null}
-
-        <View style={styles.controlsCluster}>
-          {state.status === "listening" || state.status === "starting" ? (
-            <SpringPressable
-              accessibilityRole="button"
-              accessibilityLabel="Dinlemeyi bitir"
-              testID="voice-mic-stop"
+        <SearchStage
+          visual={
+            <MicrophoneOrbit
+              listening={state.status === "listening"}
+              volumeLevel={state.volumeLevel}
               onPress={onStopListening}
-              pressScale={0.92}
-              pressOpacity={0.86}
-              style={[
-                styles.stopButton,
-                shadows.elevated,
-                WEB_GLASS_BLUR,
-                {
-                  backgroundColor: palette.glassElevated,
-                  borderWidth: 1,
-                  borderColor: palette.glassRim,
-                },
-              ]}
+              disabled={state.status !== "listening" && state.status !== "starting"}
+              label={state.status === "listening" ? "Dinlemeyi bitir" : "Mikrofon hazırlanıyor"}
+              testID="voice-waveform"
+            />
+          }
+        >
+          <Reveal style={{ width: "100%", alignItems: "center", gap: 8 }}>
+            <View style={styles.statusHeader}>
+              <Text
+                style={[styles.listeningTitle, { color: palette.textPrimary, fontSize: 20 }]}
+                testID="voice-listening-status"
+              >
+                {state.status === "permission_request"
+                  ? "Mikrofon izni bekleniyor..."
+                  : state.status === "stopping"
+                    ? "Metin tamamlanıyor..."
+                    : state.status === "starting"
+                      ? "Mikrofon açılıyor..."
+                      : "Dinliyorum..."}
+              </Text>
+              <View
+                style={[
+                  styles.ephemeralPill,
+                  visuallyHidden,
+                  {
+                    backgroundColor: palette.surfaceMuted,
+                    borderWidth: 1,
+                    borderColor: palette.hairlineRim,
+                  },
+                ]}
+              >
+                <Text
+                  testID="voice-partial-badge"
+                  style={{ color: palette.textSecondary, fontSize: 11, fontWeight: "500" }}
+                >
+                  Anlık (geçici)
+                </Text>
+              </View>
+            </View>
+
+            <View
+              style={{
+                minHeight: layout.isShortHeight ? 32 : 48,
+                justifyContent: "center",
+                width: "100%",
+                alignItems: "center",
+              }}
             >
-              <HehIcon name="stop" size={20} color={palette.textPrimary} />
-            </SpringPressable>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Sesli aramayı iptal et"
-            testID="voice-mic-cancel"
-            onPress={onCancelListening}
-            style={({ pressed }) => [styles.cancelButton, { opacity: pressed ? 0.5 : 1 }]}
-          >
-            <Text style={{ fontSize: 13, fontWeight: "500", color: palette.textSecondary }}>
-              İptal
-            </Text>
-          </Pressable>
-        </View>
+              {state.partialTranscript ? (
+                <Text
+                  testID="voice-partial-transcript"
+                  accessibilityLabel={`Geçici konuşma metni: ${state.partialTranscript}`}
+                  numberOfLines={layout.isShortHeight ? 1 : 2}
+                  style={[styles.partialText, { color: palette.textSecondary }]}
+                >
+                  {state.partialTranscript}
+                </Text>
+              ) : null}
+            </View>
+
+            <View style={styles.controlsCluster}>
+              {state.status === "listening" || state.status === "starting" ? (
+                <SpringPressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Dinlemeyi bitir"
+                  testID="voice-mic-stop"
+                  onPress={onStopListening}
+                  pressScale={0.92}
+                  pressOpacity={0.86}
+                  style={[
+                    styles.stopButton,
+                    shadows.glass,
+                    WEB_GLASS_BLUR,
+                    {
+                      backgroundColor: palette.surfaceMuted,
+                      borderWidth: 1,
+                      borderColor: palette.glassRim,
+                    },
+                  ]}
+                >
+                  <HehIcon name="stop" size={28} color={palette.textPrimary} />
+                </SpringPressable>
+              ) : null}
+              <SpringPressable
+                accessibilityRole="button"
+                accessibilityLabel="Sesli aramayı iptal et"
+                testID="voice-mic-cancel"
+                onPress={onCancelListening}
+                style={styles.cancelButton}
+              >
+                <Text style={[typography.caption, { color: palette.textSecondary }]}>Vazgeç</Text>
+              </SpringPressable>
+            </View>
+          </Reveal>
+        </SearchStage>
       </View>
     );
   }
 
-  if (state.status !== "transcribed" || !state.finalTranscript) {
+  if ((state.status !== "transcribed" && !state.requiresConfirmation) || !state.finalTranscript) {
     return null;
   }
 
@@ -185,7 +213,9 @@ export function Listening({
           style={[typography.badge, { color: palette.textMuted }]}
           testID="voice-final-badge"
         >
-          Son Transkript (Düzenlenebilir)
+          {state.requiresConfirmation
+            ? "Kontrol Edilecek Metin"
+            : "Son Transkript (Düzenlenebilir)"}
         </Text>
         <Text
           maxFontSizeMultiplier={typography.body.maxFontSizeMultiplier}
@@ -196,6 +226,12 @@ export function Listening({
           {state.finalTranscript}
         </Text>
       </View>
+
+      {state.requiresConfirmation ? (
+        <Text testID="voice-transcript-confirmation" style={{ color: palette.textSecondary }}>
+          Konuşma tamamlanmadan kesildi. Aramadan önce metni kontrol et.
+        </Text>
+      ) : null}
 
       <TextInput
         accessibilityHint="Sesli tanıma sonucunda yanlış kelime varsa düzeltebilirsin"
@@ -246,9 +282,11 @@ export function Listening({
       ) : null}
 
       <View style={[styles.actionRow, { gap: spacing.xs }]}>
-        {hasEditedDraft ? (
+        {hasEditedDraft || state.requiresConfirmation ? (
           <SpringPressable
-            accessibilityLabel="Düzeltilen metinle yeniden ara"
+            accessibilityLabel={
+              state.requiresConfirmation ? "Bu metinle ara" : "Düzeltilen metinle yeniden ara"
+            }
             accessibilityRole="button"
             accessibilityState={{ disabled: !canSubmitDraft }}
             containerStyle={styles.flexButton}
@@ -278,7 +316,7 @@ export function Listening({
                 { color: canSubmitDraft ? palette.ctaText : palette.ctaDisabledText },
               ]}
             >
-              Düzeltmeyi Ara
+              {state.requiresConfirmation ? "Bu Metinle Ara" : "Düzeltmeyi Ara"}
             </Text>
           </SpringPressable>
         ) : null}
@@ -321,9 +359,11 @@ export function Listening({
 
 const styles = StyleSheet.create({
   listeningContainer: {
+    flex: 1,
+    justifyContent: "center",
     width: "100%",
     alignItems: "center",
-    gap: 14,
+    gap: 8,
   },
   statusHeader: {
     alignItems: "center",
@@ -348,18 +388,18 @@ const styles = StyleSheet.create({
   },
   controlsCluster: {
     alignItems: "center",
-    gap: 10,
-    marginTop: 20,
+    gap: 0,
+    marginTop: 8,
   },
   stopButton: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: "center",
     justifyContent: "center",
   },
   cancelButton: {
-    minHeight: 44,
+    minHeight: 48,
     justifyContent: "center",
     paddingHorizontal: 20,
   },

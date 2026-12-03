@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="heh_widget_brand">heh.</string>
+    <string name="heh_widget_brand">HeH</string>
     <string name="heh_widget_voice">Sesli ara</string>
     <string name="heh_widget_text">Yazarak ara</string>
-    <string name="heh_widget_small_name">heh. Küçük Hızlı Arama</string>
-    <string name="heh_widget_medium_name">heh. Hızlı Arama</string>
+    <string name="heh_widget_small_name">HeH Küçük Hızlı Arama</string>
+    <string name="heh_widget_medium_name">HeH Hızlı Arama</string>
     <string name="heh_widget_description">Sesli veya yazılı ürün aramasını uygulamada aç.</string>
 </resources>

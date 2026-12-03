@@ -2,8 +2,9 @@
 
 export const MOTION_DURATIONS = {
   instant: 0,
-  fast: 120,
-  normal: 200,
+  fast: 100,
+  normal: 180,
+  page: 280,
   pulse: 1100,
 } as const;
 
@@ -13,6 +14,7 @@ export interface ResolvedMotionSpec {
   readonly reducedMotion: boolean;
   readonly fastMs: number;
   readonly normalMs: number;
+  readonly pageMs: number;
   readonly pulseMs: number;
   readonly allowScaleTransforms: boolean;
   readonly allowLoopingPulse: boolean;
@@ -29,6 +31,7 @@ export function resolveMotionSpec(reducedMotion: boolean): ResolvedMotionSpec {
       reducedMotion: true,
       fastMs: MOTION_DURATIONS.instant,
       normalMs: MOTION_DURATIONS.instant,
+      pageMs: MOTION_DURATIONS.instant,
       pulseMs: MOTION_DURATIONS.instant,
       allowScaleTransforms: false,
       allowLoopingPulse: false,
@@ -40,6 +43,7 @@ export function resolveMotionSpec(reducedMotion: boolean): ResolvedMotionSpec {
     reducedMotion: false,
     fastMs: MOTION_DURATIONS.fast,
     normalMs: MOTION_DURATIONS.normal,
+    pageMs: MOTION_DURATIONS.page,
     pulseMs: MOTION_DURATIONS.pulse,
     allowScaleTransforms: true,
     allowLoopingPulse: true,

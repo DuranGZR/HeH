@@ -16,5 +16,5 @@ export async function shareHistoryExport(json: string): Promise<void> {
     }
     return;
   }
-  await Share.share({ title: "heh. Geçmiş dışa aktarımı", message: json });
+  await Share.share({ title: "HeH Geçmiş dışa aktarımı", message: json });
 }

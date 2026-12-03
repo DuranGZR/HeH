@@ -1,0 +1,675 @@
+{
+  "schema_version": "1.0",
+  "captured_on": "2026-11-30",
+  "source": "Firecrawl live isolated desktop browser, country TR, no account cookies",
+  "method": "Observed selected checkbox aria-checked/value/id and visible price input values; never inferred from URL or product titles.",
+  "mobile_acceptance": "VERIFY_REQUIRED",
+  "session_cleanup": "STOP_CONFIRMED",
+  "records": [
+    {
+      "id": "w12-headphones-full",
+      "category": "bluetooth_kulaklik",
+      "url": "https://www.trendyol.com/sr?wc=108626&wb=795%2C102285&wcl=14&prc=0-6000",
+      "observed_at": "2026-11-30T05:11:31.995Z",
+      "resolved_url": "https://www.trendyol.com/sr?wc=108626&wb=795%2C102285&wcl=14&prc=0-6000",
+      "ui": {
+        "title": "Siyah Bluetooth Kulaklık",
+        "selected": [
+          {
+            "label": "Bluetooth Kulaklık",
+            "value": "108626",
+            "id": "web-aggregations-checkbox-WebCategory-108626"
+          },
+          {
+            "label": "JBL",
+            "value": "102285",
+            "id": "web-aggregations-checkbox-WebBrand-102285"
+          },
+          {
+            "label": "Sony",
+            "value": "795",
+            "id": "web-aggregations-checkbox-WebBrand-795"
+          },
+          {
+            "label": "Siyah",
+            "value": null,
+            "id": ""
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "0"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": "6000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-coat-full",
+      "category": "erkek_mont",
+      "url": "https://www.trendyol.com/sr?wc=118&wg=2&wb=43&wcl=14&vr=size%7Cgroup-m&prc=0-3000",
+      "observed_at": "2026-11-30T05:11:35.274Z",
+      "resolved_url": "https://www.trendyol.com/sr?wc=118&wg=2&wb=43&wcl=14&vr=size%7Cgroup-m&prc=0-3000",
+      "ui": {
+        "title": "Mavi Erkek Siyah Mont",
+        "selected": [
+          {
+            "label": "Mont",
+            "value": "118",
+            "id": "web-aggregations-checkbox-WebCategory-118"
+          },
+          {
+            "label": "Mavi",
+            "value": "43",
+            "id": "web-aggregations-checkbox-WebBrand-43"
+          },
+          {
+            "label": "Erkek",
+            "value": "2",
+            "id": "web-aggregations-checkbox-WebGender-2"
+          },
+          {
+            "label": "M",
+            "value": "group-m",
+            "id": "web-aggregations-checkbox-size-group-m"
+          },
+          {
+            "label": "Siyah",
+            "value": null,
+            "id": ""
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "0"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": "3000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-shoes-full",
+      "category": "spor_ayakkabi",
+      "url": "https://www.trendyol.com/sr?wc=109&wb=160%2C44&wcl=14&vr=size%7C42&prc=1000-4000",
+      "observed_at": "2026-11-30T05:11:39.196Z",
+      "resolved_url": "https://www.trendyol.com/sr?wc=109&wb=160%2C44&wcl=14&vr=size%7C42&prc=1000-4000",
+      "ui": {
+        "title": "Siyah Spor Ayakkabı",
+        "selected": [
+          {
+            "label": "Spor Ayakkabı",
+            "value": "109",
+            "id": "web-aggregations-checkbox-WebCategory-109"
+          },
+          {
+            "label": "Nike",
+            "value": "44",
+            "id": "web-aggregations-checkbox-WebBrand-44"
+          },
+          {
+            "label": "Puma",
+            "value": "160",
+            "id": "web-aggregations-checkbox-WebBrand-160"
+          },
+          {
+            "label": "42",
+            "value": "42",
+            "id": "web-aggregations-checkbox-size-42"
+          },
+          {
+            "label": "Siyah",
+            "value": null,
+            "id": ""
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "1000"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": "4000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-laptop-or-price",
+      "category": "laptop",
+      "url": "https://www.trendyol.com/sr?wc=103108&wb=102323%2C101606&prc=20000-30000",
+      "observed_at": "2026-11-30T05:12:10.555Z",
+      "resolved_url": "https://www.trendyol.com/sr?wc=103108&wb=102323%2C101606&prc=20000-30000",
+      "ui": {
+        "title": "Laptop",
+        "selected": [
+          {
+            "label": "Laptop",
+            "value": "103108",
+            "id": "web-aggregations-checkbox-WebCategory-103108"
+          },
+          {
+            "label": "LENOVO",
+            "value": "102323",
+            "id": "web-aggregations-checkbox-WebBrand-102323"
+          },
+          {
+            "label": "ASUS",
+            "value": "101606",
+            "id": "web-aggregations-checkbox-WebBrand-101606"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "20000"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": "30000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-phone-full",
+      "category": "cep_telefonu",
+      "url": "https://www.trendyol.com/sr?wc=103498&wb=794%2C101470&wcl=14&prc=15000-40000",
+      "observed_at": "2026-11-30T05:12:13.239Z",
+      "resolved_url": "https://www.trendyol.com/sr?wc=103498&wb=794%2C101470&wcl=14&prc=15000-40000",
+      "ui": {
+        "title": "Siyah Cep Telefonu",
+        "selected": [
+          {
+            "label": "Cep Telefonu",
+            "value": "103498",
+            "id": "web-aggregations-checkbox-WebCategory-103498"
+          },
+          {
+            "label": "Samsung",
+            "value": "794",
+            "id": "web-aggregations-checkbox-WebBrand-794"
+          },
+          {
+            "label": "Apple",
+            "value": "101470",
+            "id": "web-aggregations-checkbox-WebBrand-101470"
+          },
+          {
+            "label": "Siyah",
+            "value": null,
+            "id": "",
+            "color_code": "14"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "15000"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": "40000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-coat-combined-facet",
+      "category": "erkek_mont",
+      "url": "https://www.trendyol.com/mavi-siyah-erkek-mont-x-b43-r14-g2-c118",
+      "observed_at": "2026-11-30T05:12:16.104Z",
+      "resolved_url": "https://www.trendyol.com/mavi-siyah-erkek-mont-x-b43-r14-g2-c118",
+      "ui": {
+        "title": "Mavi Erkek Siyah Mont",
+        "selected": [
+          {
+            "label": "Mont",
+            "value": "118",
+            "id": "web-aggregations-checkbox-WebCategory-118"
+          },
+          {
+            "label": "Mavi",
+            "value": "43",
+            "id": "web-aggregations-checkbox-WebBrand-43"
+          },
+          {
+            "label": "Erkek",
+            "value": "2",
+            "id": "web-aggregations-checkbox-WebGender-2"
+          },
+          {
+            "label": "Siyah",
+            "value": null,
+            "id": "",
+            "color_code": "14"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": ""
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-coat-color-facet",
+      "category": "erkek_mont",
+      "url": "https://www.trendyol.com/siyah-erkek-mont-x-r14-g2-c118",
+      "observed_at": "2026-11-30T05:12:19.963Z",
+      "resolved_url": "https://www.trendyol.com/siyah-erkek-mont-x-r14-g2-c118",
+      "ui": {
+        "title": "Erkek Siyah Mont",
+        "selected": [
+          {
+            "label": "Mont",
+            "value": "118",
+            "id": "web-aggregations-checkbox-WebCategory-118"
+          },
+          {
+            "label": "Erkek",
+            "value": "2",
+            "id": "web-aggregations-checkbox-WebGender-2"
+          },
+          {
+            "label": "Siyah",
+            "value": null,
+            "id": "",
+            "color_code": "14"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": ""
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-headphones-single",
+      "category": "bluetooth_kulaklik",
+      "url": "https://www.trendyol.com/sony-bluetooth-kulaklik-x-b795-c108626",
+      "observed_at": "2026-11-30T05:12:59.510Z",
+      "resolved_url": "https://www.trendyol.com/sony-bluetooth-kulaklik-x-b795-c108626",
+      "ui": {
+        "title": "Sony Bluetooth Kulaklık",
+        "selected": [
+          {
+            "label": "Bluetooth Kulaklık",
+            "value": "108626",
+            "id": "web-aggregations-checkbox-WebCategory-108626"
+          },
+          {
+            "label": "Sony",
+            "value": "795",
+            "id": "web-aggregations-checkbox-WebBrand-795"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": ""
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-headphones-or-price",
+      "category": "bluetooth_kulaklik",
+      "url": "https://www.trendyol.com/sr?wc=108626&wb=795%2C102285&prc=0-6000",
+      "observed_at": "2026-11-30T05:13:02.635Z",
+      "resolved_url": "https://www.trendyol.com/sr?wc=108626&wb=795%2C102285&prc=0-6000",
+      "ui": {
+        "title": "Bluetooth Kulaklık",
+        "selected": [
+          {
+            "label": "Bluetooth Kulaklık",
+            "value": "108626",
+            "id": "web-aggregations-checkbox-WebCategory-108626"
+          },
+          {
+            "label": "JBL",
+            "value": "102285",
+            "id": "web-aggregations-checkbox-WebBrand-102285"
+          },
+          {
+            "label": "Sony",
+            "value": "795",
+            "id": "web-aggregations-checkbox-WebBrand-795"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "0"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": "6000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-shoes-single",
+      "category": "spor_ayakkabi",
+      "url": "https://www.trendyol.com/nike-spor-ayakkabi-x-b44-c109",
+      "observed_at": "2026-11-30T05:14:03.319Z",
+      "resolved_url": "https://www.trendyol.com/nike-spor-ayakkabi-x-b44-c109",
+      "ui": {
+        "title": "Nike Spor Ayakkabı",
+        "selected": [
+          {
+            "label": "Spor Ayakkabı",
+            "value": "109",
+            "id": "web-aggregations-checkbox-WebCategory-109"
+          },
+          {
+            "label": "Nike",
+            "value": "44",
+            "id": "web-aggregations-checkbox-WebBrand-44"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": ""
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-shoes-or-price",
+      "category": "spor_ayakkabi",
+      "url": "https://www.trendyol.com/sr?wc=109&wb=44%2C160&prc=1000-4000",
+      "observed_at": "2026-11-30T05:14:07.421Z",
+      "resolved_url": "https://www.trendyol.com/sr?wc=109&wb=44%2C160&prc=1000-4000",
+      "ui": {
+        "title": "Spor Ayakkabı",
+        "selected": [
+          {
+            "label": "Spor Ayakkabı",
+            "value": "109",
+            "id": "web-aggregations-checkbox-WebCategory-109"
+          },
+          {
+            "label": "Nike",
+            "value": "44",
+            "id": "web-aggregations-checkbox-WebBrand-44"
+          },
+          {
+            "label": "Puma",
+            "value": "160",
+            "id": "web-aggregations-checkbox-WebBrand-160"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "1000"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": "4000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-laptop-single",
+      "category": "laptop",
+      "url": "https://www.trendyol.com/lenovo-laptop-x-b102323-c103108",
+      "observed_at": "2026-11-30T05:14:10.355Z",
+      "resolved_url": "https://www.trendyol.com/lenovo-laptop-x-b102323-c103108",
+      "ui": {
+        "title": "LENOVO Laptop",
+        "selected": [
+          {
+            "label": "Laptop",
+            "value": "103108",
+            "id": "web-aggregations-checkbox-WebCategory-103108"
+          },
+          {
+            "label": "LENOVO",
+            "value": "102323",
+            "id": "web-aggregations-checkbox-WebBrand-102323"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": ""
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-laptop-asus-price",
+      "category": "laptop",
+      "url": "https://www.trendyol.com/sr?wc=103108&wb=101606&prc=20000-30000",
+      "observed_at": "2026-11-30T05:14:12.861Z",
+      "resolved_url": "https://www.trendyol.com/sr?wc=103108&wb=101606&prc=20000-30000",
+      "ui": {
+        "title": "ASUS Laptop",
+        "selected": [
+          {
+            "label": "Laptop",
+            "value": "103108",
+            "id": "web-aggregations-checkbox-WebCategory-103108"
+          },
+          {
+            "label": "ASUS",
+            "value": "101606",
+            "id": "web-aggregations-checkbox-WebBrand-101606"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "20000"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": "30000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-phone-or-price",
+      "category": "cep_telefonu",
+      "url": "https://www.trendyol.com/sr?wc=103498&wb=794%2C101470&prc=15000-40000",
+      "observed_at": "2026-11-30T05:14:15.903Z",
+      "resolved_url": "https://www.trendyol.com/sr?wc=103498&wb=794%2C101470&prc=15000-40000",
+      "ui": {
+        "title": "Cep Telefonu",
+        "selected": [
+          {
+            "label": "Cep Telefonu",
+            "value": "103498",
+            "id": "web-aggregations-checkbox-WebCategory-103498"
+          },
+          {
+            "label": "Samsung",
+            "value": "794",
+            "id": "web-aggregations-checkbox-WebBrand-794"
+          },
+          {
+            "label": "Apple",
+            "value": "101470",
+            "id": "web-aggregations-checkbox-WebBrand-101470"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "15000"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": "40000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-phone-single",
+      "category": "cep_telefonu",
+      "url": "https://www.trendyol.com/samsung-cep-telefonu-x-b794-c103498",
+      "observed_at": "2026-11-30T05:14:19.133Z",
+      "resolved_url": "https://www.trendyol.com/samsung-cep-telefonu-x-b794-c103498",
+      "ui": {
+        "title": "Samsung Cep Telefonu",
+        "selected": [
+          {
+            "label": "Cep Telefonu",
+            "value": "103498",
+            "id": "web-aggregations-checkbox-WebCategory-103498"
+          },
+          {
+            "label": "Samsung",
+            "value": "794",
+            "id": "web-aggregations-checkbox-WebBrand-794"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": ""
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-price-open-upper",
+      "category": "erkek_mont",
+      "url": "https://www.trendyol.com/sr?wc=118&wg=2&prc=2000-*",
+      "observed_at": "2026-11-30T05:23:16.767Z",
+      "resolved_url": "https://www.trendyol.com/sr?wc=118&wg=2&prc=2000-*",
+      "ui": {
+        "title": "Erkek Mont",
+        "selected": [
+          {
+            "label": "Mont",
+            "value": "118",
+            "id": "web-aggregations-checkbox-WebCategory-118"
+          },
+          {
+            "label": "Erkek",
+            "value": "2",
+            "id": "web-aggregations-checkbox-WebGender-2"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "2000"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "w12-long-tail-price",
+      "category": "sirt_cantasi",
+      "url": "https://www.trendyol.com/sr?q=s%C4%B1rt+%C3%A7antas%C4%B1&prc=0-1500",
+      "observed_at": "2026-11-30T05:23:19.919Z",
+      "resolved_url": "https://www.trendyol.com/sr?q=s%C4%B1rt+%C3%A7antas%C4%B1&prc=0-1500",
+      "ui": {
+        "title": "Sırt Çantası",
+        "selected": [
+          {
+            "label": "Sırt Çantası",
+            "value": "115",
+            "id": "web-aggregations-checkbox-WebCategory-115"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "0"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": "1500"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compound-monitor-brand-or",
+      "source": "evidence/NLP/compound-provider-observations.json",
+      "category": "monitor",
+      "url": "https://www.trendyol.com/sr?wc=103668&wb=794%2C104964&prc=5000-10000",
+      "resolved_url": "https://www.trendyol.com/sr?wc=103668&wb=794%2C104964&prc=5000-10000",
+      "observed_at": "2026-11-30T18:43:25.806709+00:00",
+      "ui": {
+        "title": "Monitör",
+        "selected": [
+          {
+            "label": "Monitör",
+            "value": "103668",
+            "id": "web-aggregations-checkbox-WebCategory-103668"
+          },
+          {
+            "label": "Samsung",
+            "value": "794",
+            "id": "web-aggregations-checkbox-WebBrand-794"
+          },
+          {
+            "label": "Dell",
+            "value": "104964",
+            "id": "web-aggregations-checkbox-WebBrand-104964"
+          }
+        ],
+        "prices": [
+          {
+            "label": "Minimum fiyat",
+            "value": "5000"
+          },
+          {
+            "label": "Maksimum fiyat",
+            "value": "10000"
+          }
+        ]
+      }
+    }
+  ]
+}

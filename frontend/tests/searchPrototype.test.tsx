@@ -1,9 +1,25 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+const initialSpeechMock = process.env.EXPO_PUBLIC_HEH_USE_MOCK_SPEECH;
+beforeEach(() => {
+  process.env.EXPO_PUBLIC_HEH_USE_MOCK_SPEECH = "1";
+});
+afterEach(() => {
+  if (initialSpeechMock === undefined) delete process.env.EXPO_PUBLIC_HEH_USE_MOCK_SPEECH;
+  else process.env.EXPO_PUBLIC_HEH_USE_MOCK_SPEECH = initialSpeechMock;
+});
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
+import { MoreScreen } from "../src/features/search/components/MoreScreen";
+import { LocalStoreProvider, WebLocalRepository } from "../src/services/storage";
 import HomeScreen from "../app/index";
 import { TextSearchComposer } from "../src/features/search/components/TextSearchComposer";
 import { MAX_SEARCH_QUERY_LENGTH, canSubmitSearchQuery } from "../src/features/search/types";
 import { HehThemeProvider } from "../src/theme";
+
+const mockPush = jest.fn();
+jest.mock("expo-router", () => ({
+  useIsFocused: () => true,
+  useRouter: () => ({ push: mockPush, back: jest.fn(), canGoBack: () => true }),
+}));
 
 describe("D07 Home, Text Composer & Overflow Prototype", () => {
   it("validates blank and over-limit queries consistently with backend", () => {
@@ -44,37 +60,32 @@ describe("D07 Home, Text Composer & Overflow Prototype", () => {
     expect(screen.getByTestId("text-search-input").props.value).toBe("");
   });
 
-  it("opens and closes top-right MoreSheet menu with theme switcher and accessible items", async () => {
-    await render(
+  it("routes the menu and child pages through the stack and keeps theme choices accessible", async () => {
+    const repository = new WebLocalRepository(false);
+    const view = (page: "home" | "menu" | "privacy" | "settings") => (
       <HehThemeProvider initialMode="light" initialReduceMotion>
-        <HomeScreen />
-      </HehThemeProvider>,
+        <LocalStoreProvider repository={repository}>
+          {page === "home" ? <HomeScreen /> : <MoreScreen key={page} page={page} />}
+        </LocalStoreProvider>
+      </HehThemeProvider>
     );
-
-    expect(screen.queryByTestId("more-menu-sheet")).toBeNull();
+    const { rerender } = await render(view("home"));
     await fireEvent.press(screen.getByTestId("home-more-button"));
-
+    expect(mockPush).toHaveBeenCalledWith("/more");
+    await rerender(view("menu"));
     expect(screen.getByTestId("more-menu-sheet")).toBeTruthy();
-    expect(screen.getByTestId("more-item-history")).toBeTruthy();
-    expect(screen.getByTestId("more-item-privacy")).toBeTruthy();
-
     await fireEvent.press(screen.getByTestId("more-item-privacy"));
-    expect(
-      screen.getByText(/Hesap ve bulut senkronizasyonu henüz kullanıma açık değildir/),
-    ).toBeTruthy();
-    expect(screen.getByTestId("more-menu-notice")).toBeTruthy();
-
-    await fireEvent.press(screen.getByTestId("menu-page-back"));
-    await fireEvent.press(screen.getByTestId("more-item-settings"));
+    expect(mockPush).toHaveBeenCalledWith("/more/privacy");
+    await rerender(view("privacy"));
+    expect(screen.getByText(/HeH bağımsız bir Türkçe ürün arama asistanıdır/)).toBeTruthy();
+    await rerender(view("settings"));
     await fireEvent.press(screen.getByTestId("settings-theme"));
     await fireEvent.press(screen.getByTestId("theme-option-dark"));
-    expect(screen.getByTestId("theme-option-dark").props.accessibilityState).toEqual(
-      expect.objectContaining({ selected: true }),
+    await waitFor(() =>
+      expect(screen.getByTestId("theme-option-dark").props.accessibilityState).toEqual(
+        expect.objectContaining({ selected: true }),
+      ),
     );
-
-    await fireEvent.press(screen.getByTestId("menu-page-back"));
-    await fireEvent.press(screen.getByTestId("more-menu-close"));
-    expect(screen.queryByTestId("more-menu-sheet")).toBeNull();
   });
 
   it("renders inline error banner transparently inside TextSearchComposer", async () => {

@@ -175,6 +175,7 @@ export function buildSafeRedirectDeps(options?: UseSearchFlowOptions): SafeRedir
 }
 
 export function selectPrimaryCtaLabel(resolution: LinkResolution): string {
+  if (resolution.guidance?.state === "clarify") return "Önce aramanı netleştir";
   if (
     resolution.warning_level !== "none" ||
     (resolution.unsupported ?? []).length > 0 ||
@@ -302,6 +303,7 @@ export interface UseSearchFlowResult {
   readonly lastRequestId: string | null;
   readonly activeSessionId: string | null;
   readonly canRestore: boolean;
+  readonly undoMessage: string | null;
   readonly runParse: (text: string, inputSource?: "text" | "voice") => Promise<void>;
   readonly replaySavedIntent: (entry: SearchHistoryEntry) => Promise<void>;
   readonly removeCriterion: (criterionId: string) => Promise<void>;
@@ -312,6 +314,7 @@ export interface UseSearchFlowResult {
     maxAmount: string | null,
   ) => Promise<void>;
   readonly restoreLastRemoved: () => Promise<void>;
+  readonly chooseClarification: (choiceId: string) => Promise<void>;
   readonly openExternalResult: () => Promise<boolean>;
   readonly clearError: () => void;
   readonly reset: () => void;
@@ -549,6 +552,7 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
       baseState: SearchParseResponse,
       nextIntent: SearchIntentV2Output,
       nextUndoSnapshot: SearchParseResponse | null,
+      choiceId?: string,
     ) => {
       if ((nextIntent.criteria ?? []).length === 0) {
         abortRef.current?.abort();
@@ -565,6 +569,8 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
             query_only: [],
             unsupported: [],
             warning_level: "none",
+            guidance: null,
+            search_text: null,
           },
         });
         setErrorMessage(null);
@@ -589,6 +595,7 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
         const resolved = await resolveAsync({
           payload: {
             intent: toInputIntent(nextIntent),
+            choice_id: choiceId,
             mapping_version: baseState.resolution.mapping_version,
             client_request_id: clientRequestId,
           },
@@ -667,6 +674,19 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
     [executeResolveEdit, parseState],
   );
 
+  const chooseClarification = useCallback(
+    async (choiceId: string) => {
+      if (
+        !parseState ||
+        openingRef.current ||
+        !parseState.resolution.guidance?.options?.some((option) => option.id === choiceId)
+      )
+        return;
+      await executeResolveEdit(parseState, parseState.intent, parseState, choiceId);
+    },
+    [executeResolveEdit, parseState],
+  );
+
   const restoreLastRemoved = useCallback(async () => {
     if (!undoSnapshot || openingRef.current) {
       return;
@@ -676,6 +696,10 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
 
   const openExternalResult = useCallback(async (): Promise<boolean> => {
     if (openingRef.current) {
+      return false;
+    }
+    if (parseState?.resolution.guidance?.state === "clarify") {
+      setExternalOpenError(parseState.resolution.guidance.question ?? "Önce aramanı netleştir.");
       return false;
     }
     const targetUrl = parseState?.resolution.url;
@@ -736,6 +760,16 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
     () => (resolution ? buildCriteriaViewModels(resolution) : []),
     [resolution],
   );
+  const undoMessage = useMemo(() => {
+    if (!undoSnapshot) return null;
+    const previous = buildCriteriaViewModels(undoSnapshot.resolution);
+    const changed = previous.find(
+      (item) =>
+        chips.find((current) => current.criterionId === item.criterionId)?.label !== item.label,
+    );
+    if (!changed) return "Arama güncellendi.";
+    return `${changed.label} ${chips.some((item) => item.criterionId === changed.criterionId) ? "değiştirildi" : "kaldırıldı"}.`;
+  }, [undoSnapshot, chips]);
   const activeIntent = parseState?.intent ?? null;
   const criteriaGroups = useMemo(
     () => buildCriteriaGroupViewModels(chips, activeIntent),
@@ -764,12 +798,14 @@ export function useSearchFlow(options?: UseSearchFlowOptions): UseSearchFlowResu
     lastRequestId,
     activeSessionId,
     canRestore: undoSnapshot !== null,
+    undoMessage,
     runParse,
     replaySavedIntent,
     removeCriterion,
     removeOrOption,
     updatePriceRange,
     restoreLastRemoved,
+    chooseClarification,
     openExternalResult,
     clearError,
     reset,

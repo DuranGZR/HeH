@@ -186,6 +186,7 @@ def evaluate(output, offline=False):
         "model": registry,
         "model_assets_sha256": assets,
         "catalog_version": catalog_document["version"],
+        "catalog_declared_source": catalog_document["source"],
         "concepts": len(keys),
         "embedding_dimensions": int(index.shape[1]),
         "encoder_parameters": sum(p.numel() for p in model.parameters()),
@@ -201,7 +202,7 @@ def evaluate(output, offline=False):
                 CHALLENGE,
                 MANIFEST,
                 REGISTRY,
-                ROOT / catalog_document["source"],
+                ROOT / catalog_document["resolved_source"],
                 ROOT / "ml/uv.lock",
             ]
         },

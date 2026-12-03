@@ -1,0 +1,46 @@
+"""Shared measurement aliases for model protection and monetary/technical separation."""
+
+import re
+
+UNIT_ALIASES: dict[str, str] = {
+    "gb": "gb",
+    "tb": "tb",
+    "mb": "mb",
+    "kg": "kg",
+    "kilo": "kg",
+    "kilogram": "kg",
+    "gr": "g",
+    "gram": "g",
+    "g": "g",
+    "ml": "ml",
+    "mililitre": "ml",
+    "litre": "l",
+    "lt": "l",
+    "l": "l",
+    "cm": "cm",
+    "mm": "mm",
+    "inç": "inç",
+    "inc": "inç",
+    "inch": "inç",
+    "pa": "pa",
+    "db": "db",
+    "saat": "saat",
+    "sa": "saat",
+    "w": "w",
+    "watt": "w",
+    "vat": "w",
+    "hz": "hz",
+    "hertz": "hz",
+    "herz": "hz",
+    "desibel": "db",
+    "paskal": "pa",
+    "pascal": "pa",
+    "santimetre": "cm",
+    "milimetre": "mm",
+    "megapiksel": "mp",
+    "megapixel": "mp",
+    "mah": "mah",
+    "mp": "mp",
+}
+
+UNIT_ALIAS_PATTERN = "|".join(sorted(map(re.escape, UNIT_ALIASES), key=len, reverse=True))

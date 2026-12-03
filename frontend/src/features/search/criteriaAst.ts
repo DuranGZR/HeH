@@ -4,6 +4,7 @@ import type {
   PriceValueInput,
   PriceValueOutput,
   SearchCriterionNodeOutput,
+  SearchExpressionOutput,
   SearchIntentV2Output,
 } from "@/api";
 import type { CriterionVisualStatus } from "@/theme";
@@ -66,6 +67,7 @@ function finalizeEditedIntent(
   nextGroups: readonly ConstraintGroup[],
 ): SearchIntentV2Output {
   const activeIds = new Set(nextCriteria.map((c) => c.id));
+  const expression = intent.expression ? pruneExpression(intent.expression, activeIds) : null;
   const hasRemainingCategory = nextCriteria.some(
     (crit) => crit.field === "category" && crit.operator !== "not_in",
   );
@@ -75,11 +77,43 @@ function finalizeEditedIntent(
       : intent.intent_type;
   return {
     ...intent,
+    schema_version: expression
+      ? intent.schema_version === "2.2.0"
+        ? "2.2.0"
+        : "2.1.0"
+      : intent.schema_version === "2.1.0" || intent.schema_version === "2.2.0"
+        ? "2.0.0"
+        : intent.schema_version,
+    expression,
+    relations: intent.relations?.filter(
+      (r) => activeIds.has(r.source_id) && activeIds.has(r.target_id),
+    ),
+    replacements: intent.replacements?.filter((event) =>
+      nextCriteria.some(
+        (node) =>
+          node.id === event.replacement_id &&
+          node === intent.criteria?.find((previous) => previous.id === event.replacement_id),
+      ),
+    ),
     intent_type: nextIntentType,
     category_key: hasRemainingCategory ? intent.category_key : null,
     criteria: nextCriteria,
     logic_groups: pruneLogicGroups(nextGroups, activeIds),
   };
+}
+
+function pruneExpression(
+  node: SearchExpressionOutput,
+  activeIds: ReadonlySet<string>,
+): SearchExpressionOutput | null {
+  if (node.operator === "criterion")
+    return node.criterion_id && activeIds.has(node.criterion_id) ? node : null;
+  const children = (node.children ?? [])
+    .map((child) => pruneExpression(child, activeIds))
+    .filter((child): child is SearchExpressionOutput => child !== null);
+  if (children.length === 0) return null;
+  if (children.length === 1 && node.operator !== "not") return children[0] ?? null;
+  return { ...node, children };
 }
 
 /** Remove an entire criterion node from the AST without flattening remaining OR/NOT groups. */
@@ -318,6 +352,8 @@ export function buildCriteriaGroupViewModels(
   chips: readonly CriteriaChipViewModel[],
   intent: SearchIntentV2Output | null,
 ): readonly CriteriaGroupViewModel[] {
+  // Recursive scope is edited through the query until a matching tree UI exists.
+  if (intent?.expression) return [];
   if (chips.length === 0) {
     return [];
   }
@@ -386,7 +422,9 @@ export function buildCriteriaGroupViewModels(
   const notChips = chips.filter(
     (chip) =>
       !consumedIds.has(chip.criterionId) &&
-      (chip.operator === "not_in" || chip.status === "UNSUPPORTED"),
+      (chip.operator === "not_in" ||
+        nodeMap.get(chip.criterionId)?.polarity === "negative" ||
+        nodeMap.get(chip.criterionId)?.modality === "must_not"),
   );
   for (const c of notChips) {
     consumedIds.add(c.criterionId);

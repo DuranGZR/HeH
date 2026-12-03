@@ -48,6 +48,10 @@ export interface ExpoSpeechRecognitionNativeModule {
     listener: () => void,
   ): NativeEventSubscription;
   addListener(
+    eventName: "volumechange",
+    listener: (event: { value: number }) => void,
+  ): NativeEventSubscription;
+  addListener(
     eventName: "result",
     listener: (event: ExpoSpeechRecognitionResultEvent) => void,
   ): NativeEventSubscription;
@@ -363,6 +367,11 @@ export class ExpoSpeechRecognitionAdapter implements SpeechProvider {
       callbacks.onEnd();
     });
 
+    const volumeSub = mod.addListener("volumechange", (event) => {
+      if (Number.isFinite(event.value))
+        callbacks.onVolumeChange?.(Math.max(0, Math.min(1, event.value / 10)));
+    });
+
     let cleaned = false;
     const cleanup = (): void => {
       if (cleaned) {
@@ -374,6 +383,7 @@ export class ExpoSpeechRecognitionAdapter implements SpeechProvider {
       noMatchSub?.remove?.();
       errorSub?.remove?.();
       endSub?.remove?.();
+      volumeSub?.remove?.();
     };
 
     try {
@@ -382,6 +392,7 @@ export class ExpoSpeechRecognitionAdapter implements SpeechProvider {
         lang: locale,
         interimResults: true,
         continuous: false,
+        volumeChangeEventOptions: { enabled: true, intervalMillis: 100 },
         addsPunctuation: true,
         contextualStrings: TR_COMMERCE_CONTEXTUAL_STRINGS,
         iosTaskHint: this.iosTaskHint,

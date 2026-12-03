@@ -149,7 +149,7 @@ function writePersistedThemeMode(nextMode: ThemeMode): void {
 }
 
 /**
- * Provides reactive Light/Dark Tahini Cream & Thunder Navy palettes,
+ * Provides reactive monochrome Light/Dark palettes,
  * responsive breakpoints, and OS Reduce Motion settings across all screens.
  */
 export function HehThemeProvider({
@@ -162,7 +162,7 @@ export function HehThemeProvider({
   const [mode, setModeState] = useState<ThemeMode>(() =>
     initialMode !== undefined ? initialMode : readPersistedThemeMode("system"),
   );
-  const [reducedMotion, setReducedMotion] = useState<boolean>(initialReduceMotion ?? false);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(initialReduceMotion ?? true);
 
   const setMode = useCallback(
     (nextMode: ThemeMode): void => {
@@ -187,7 +187,7 @@ export function HehThemeProvider({
         }
       })
       .catch(() => {
-        // Ignore platform query failure and preserve false baseline.
+        // Keep motion reduced until the OS preference is known.
       });
 
     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", (enabled) => {

@@ -11,7 +11,7 @@ import {
 
 import type { LinkResolution } from "@/api";
 import { HehIcon, type HehIconName } from "@/components/HehIcon";
-import { useHehTheme } from "@/theme";
+import { SEARCH_METRICS, useHehTheme } from "@/theme";
 
 import {
   buildCriteriaGroupViewModels,
@@ -20,18 +20,19 @@ import {
   type CriteriaGroupItemViewModel,
   type CriteriaGroupViewModel,
 } from "../criteriaAst";
+import { formatCriterionLabel } from "../criteriaPresentation";
+import { UndoAction } from "./UndoAction";
 import { RedirectCTA } from "./RedirectCTA";
 import {
   AnimatedCollapse,
-  EditorialHeadline,
   Reveal,
   SpringPressable,
   WEB_CARD_BLUR,
-  WEB_GLASS_BLUR,
   visuallyHidden,
 } from "./SearchSurface";
 
 export interface CriteriaReviewProps {
+  readonly showFooter?: boolean;
   readonly resolution: LinkResolution;
   readonly chips: readonly CriteriaChipViewModel[];
   readonly groups?: readonly CriteriaGroupViewModel[];
@@ -44,6 +45,7 @@ export interface CriteriaReviewProps {
   readonly externalOpenError: string | null;
   readonly warnings?: readonly string[];
   readonly canRestore?: boolean;
+  readonly undoMessage?: string | null;
   readonly onRemoveCriterion: (criterionId: string) => void;
   readonly onRemoveOrOption?: (criterionId: string, optionKey: string) => void;
   readonly onUpdatePriceRange?: (
@@ -53,6 +55,7 @@ export interface CriteriaReviewProps {
   ) => void;
   readonly onRestoreLast?: () => void;
   readonly onEditQuery?: () => void;
+  readonly onChooseOption?: (choiceId: string) => void;
   readonly onPressOpenExternal: () => void;
 }
 
@@ -88,23 +91,6 @@ function resolveColorSwatches(label: string, fallback: string): readonly string[
   return matches.length > 0 ? matches.slice(0, 3) : [fallback];
 }
 
-function simplifyWarning(raw: string): string {
-  const lowered = raw.toLocaleLowerCase("tr");
-  if (lowered.includes("ölçütü belirgin değil") || lowered.includes("genel metin araması")) {
-    return "Tam filtre bulunamadı, yazdığın gibi aranacak.";
-  }
-  if (lowered.includes("bölümü çözümlenemedi")) {
-    return "Anlaşılmayan kelimeler yazı olarak aranacak.";
-  }
-  if (lowered.includes("çözümlenemeyen mantık")) {
-    return "Bu ifade tek başına filtreye çevrilemedi.";
-  }
-  if (lowered.includes("çok fazla ölçüt")) {
-    return "Çok fazla kriter var; biraz kısaltabilirsin.";
-  }
-  return raw;
-}
-
 function resolveCriterionIcon(chip: CriteriaChipViewModel): HehIconName {
   switch (chip.field) {
     case "price":
@@ -121,10 +107,15 @@ function resolveCriterionIcon(chip: CriteriaChipViewModel): HehIconName {
       if (lowered.includes("kulak")) {
         return "headphones";
       }
-      return "shirt";
+      if (/mont|ceket|tişört|elbise|gömlek|pantolon/.test(lowered)) return "shirt";
+      return lowered.includes("monitör") ||
+        lowered.includes("laptop") ||
+        lowered.includes("bilgisayar")
+        ? "monitor"
+        : "bag";
     }
     default:
-      return "sparkles";
+      return "settings";
   }
 }
 
@@ -134,26 +125,28 @@ function resolveCriterionIcon(chip: CriteriaChipViewModel): HehIconName {
  * renders inline price edits + single-tap removal -> `/resolve`, undo restore, and delegates explicit handoff to `RedirectCTA`.
  */
 export function CriteriaReview({
+  showFooter = true,
   resolution,
   chips,
   groups,
   summaryText,
   ctaLabel,
-  rawQuery,
   isBusy,
   isOpeningExternal = false,
   resolveError = null,
   externalOpenError,
   warnings = [],
   canRestore = false,
+  undoMessage,
   onRemoveCriterion,
   onRemoveOrOption,
   onUpdatePriceRange,
   onRestoreLast,
   onEditQuery,
+  onChooseOption,
   onPressOpenExternal,
 }: CriteriaReviewProps) {
-  const { palette, shadows, isDark, layout, typography, spacing, radius, touchTarget, hitSlop } =
+  const { palette, shadows, layout, typography, spacing, radius, touchTarget, hitSlop } =
     useHehTheme();
 
   const [prevResolutionUrl, setPrevResolutionUrl] = useState(resolution.url);
@@ -177,25 +170,15 @@ export function CriteriaReview({
     }
   }
 
-  const renderedGroups = groups ?? buildCriteriaGroupViewModels(chips, null);
+  const renderedGroups = (groups ?? buildCriteriaGroupViewModels(chips, null))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => item.chip.status !== "UNSUPPORTED"),
+    }))
+    .filter((group) => group.items.length > 0);
+  const needsClarification = resolution.guidance?.state === "clarify";
   const hasZeroCriteria = chips.length === 0;
-  const hasNotOrUnsupportedGroup = renderedGroups.some((g) => g.kind === "not");
   const ctaDisabled = isBusy || hasZeroCriteria;
-  const normalizedRawQuery = rawQuery?.trim().toLocaleLowerCase("tr").replace(/\s+/g, " ") ?? "";
-  const singleChipLabel =
-    chips.length === 1
-      ? (chips[0]?.label.trim().toLocaleLowerCase("tr").replace(/\s+/g, " ") ?? "")
-      : "";
-  const firstChip = chips[0];
-  const isDuplicateFallbackQuery =
-    Boolean(normalizedRawQuery) &&
-    chips.length === 1 &&
-    firstChip !== undefined &&
-    (singleChipLabel === normalizedRawQuery ||
-      firstChip.field === "unparsed" ||
-      (firstChip.status === "QUERY_ONLY" && firstChip.criterionId.includes("query")));
-  const showQueryContextPill = Boolean(rawQuery?.trim()) && !isDuplicateFallbackQuery;
-
   const openPriceEditor = (item: CriteriaGroupItemViewModel): void => {
     setEditingPriceId(item.chip.criterionId);
     setMinDraft(item.priceBounds?.minAmount ?? "");
@@ -254,7 +237,7 @@ export function CriteriaReview({
             styles.priceInput,
             WEB_NO_OUTLINE,
             {
-              minHeight: touchTarget.iosMinimum,
+              minHeight: touchTarget.minimum,
               borderRadius: 12,
               borderWidth: 1,
               borderColor: palette.hairlineRim,
@@ -277,7 +260,7 @@ export function CriteriaReview({
             styles.priceInput,
             WEB_NO_OUTLINE,
             {
-              minHeight: touchTarget.iosMinimum,
+              minHeight: touchTarget.minimum,
               borderRadius: 12,
               borderWidth: 1,
               borderColor: palette.hairlineRim,
@@ -313,7 +296,7 @@ export function CriteriaReview({
             styles.priceActionBtn,
             shadows.pillAction,
             {
-              minHeight: touchTarget.iosMinimum,
+              minHeight: touchTarget.minimum,
               borderRadius: radius.pill,
               backgroundColor: palette.ctaBackground,
               paddingHorizontal: spacing.md,
@@ -341,7 +324,7 @@ export function CriteriaReview({
           style={[
             styles.priceActionBtn,
             {
-              minHeight: touchTarget.iosMinimum,
+              minHeight: touchTarget.minimum,
               borderRadius: radius.pill,
               borderWidth: 1,
               borderColor: palette.hairlineRim,
@@ -362,261 +345,93 @@ export function CriteriaReview({
     </View>
   );
 
-  const renderUnsupportedRow = (item: CriteriaGroupItemViewModel) => {
-    const { chip } = item;
-    const isEditingThisPrice = editingPriceId === chip.criterionId;
-
-    return (
-      <View
-        key={chip.criterionId}
-        style={[
-          styles.unsupportedRow,
-          {
-            borderRadius: 20,
-            borderWidth: 1,
-            borderStyle: "dashed",
-            borderColor: palette.borderControl,
-            backgroundColor: palette.rowTintedOverlay,
-            paddingLeft: 14,
-            paddingRight: 6,
-            paddingVertical: 8,
-            gap: 6,
-          },
-        ]}
-        testID={`criterion-chip-${chip.criterionId}`}
-      >
-        <View style={styles.unsupportedTopRow}>
-          <HehIcon
-            name={resolveCriterionIcon(chip)}
-            size={17}
-            color={palette.textSecondary}
-            strokeWidth={1.5}
-          />
-          <Text
-            maxFontSizeMultiplier={typography.bodyMedium.maxFontSizeMultiplier}
-            style={{
-              color: palette.textPrimary,
-              fontSize: 15,
-              lineHeight: 20,
-              fontWeight: "500",
-              flexShrink: 1,
-            }}
-          >
-            {chip.label}
-          </Text>
-          <View
-            style={[
-              styles.unsupportedBadgePill,
-              { backgroundColor: palette.surfaceMuted, borderColor: palette.hairlineRim },
-            ]}
-          >
-            <Text
-              maxFontSizeMultiplier={typography.badge.maxFontSizeMultiplier}
-              style={{ color: palette.textSecondary, fontSize: 10, fontWeight: "500" }}
-              testID={`criterion-badge-${chip.criterionId}`}
-            >
-              {chip.badgeLabel}
-            </Text>
-            {chip.operator === "not_in" ? (
-              <Text
-                maxFontSizeMultiplier={typography.badge.maxFontSizeMultiplier}
-                style={{ color: palette.textMuted, fontSize: 10, fontWeight: "500" }}
-                testID={`criterion-not-tag-${chip.criterionId}`}
-              >
-                · HARİÇ
-              </Text>
-            ) : null}
-          </View>
-          <View style={styles.chipActionsEnd}>
-            {chip.field === "price" && onUpdatePriceRange && !isEditingThisPrice ? (
-              <Pressable
-                accessibilityLabel="Fiyatı Düzenle"
-                accessibilityRole="button"
-                disabled={isBusy}
-                hitSlop={hitSlop}
-                onPress={() => openPriceEditor(item)}
-                style={({ pressed }) => [styles.compactIconBtn, { opacity: pressed ? 0.5 : 1 }]}
-                testID={`edit-price-${chip.criterionId}`}
-              >
-                <HehIcon name="settings" size={15} color={palette.textSecondary} />
-              </Pressable>
-            ) : null}
-            <Pressable
-              accessibilityLabel={`${chip.label} kriterini kaldır`}
-              accessibilityRole="button"
-              disabled={isBusy}
-              hitSlop={hitSlop}
-              onPress={() => onRemoveCriterion(chip.criterionId)}
-              style={({ pressed }) => [styles.compactIconBtn, { opacity: pressed ? 0.5 : 1 }]}
-              testID={`remove-criterion-${chip.criterionId}`}
-            >
-              <HehIcon name="close" size={16} color={palette.textSecondary} />
-            </Pressable>
-          </View>
-        </View>
-
-        <AnimatedCollapse expanded={isEditingThisPrice} maxHeight={185}>
-          {renderPriceEditor(chip)}
-        </AnimatedCollapse>
-      </View>
-    );
-  };
-
   const renderOrGroupCard = (item: CriteriaGroupItemViewModel) => {
     const { chip, orOptions } = item;
-    const swatches =
-      chip.field === "color" ? resolveColorSwatches(chip.label, palette.textSecondary) : [];
     return (
       <View
-        key={chip.criterionId}
-        style={[
-          styles.chipCard,
-          styles.chipCardFull,
-          {
-            borderRadius: 22,
-            borderWidth: 1,
-            borderColor: palette.hairlineRim,
-            backgroundColor: palette.surfaceElevated,
-            paddingLeft: 16,
-            paddingRight: 8,
-            paddingVertical: 12,
-            gap: 10,
-          },
-        ]}
         testID={`criterion-chip-${chip.criterionId}`}
+        style={{
+          alignSelf: "flex-start",
+          maxWidth: "100%",
+          borderRadius: 24,
+          borderCurve: "continuous",
+          backgroundColor: palette.surfaceMuted,
+          paddingLeft: 10,
+          paddingRight: 2,
+        }}
       >
-        <View style={styles.orHeaderRow}>
-          <View style={styles.chipTitleGroup}>
-            {chip.field === "color" ? (
-              <View style={styles.swatchStack}>
-                {swatches.map((hex, swatchIdx) => (
-                  <View
-                    key={`${hex}-${swatchIdx}`}
-                    style={{
-                      width: 18,
-                      height: 18,
-                      borderRadius: 9,
-                      backgroundColor: hex,
-                      marginLeft: swatchIdx > 0 ? -6 : 0,
-                      borderWidth: 1,
-                      borderColor: isDark ? "rgba(236, 223, 198, 0.30)" : "rgba(26, 34, 56, 0.18)",
-                    }}
-                  />
-                ))}
-              </View>
-            ) : (
-              <HehIcon
-                name={resolveCriterionIcon(chip)}
-                size={18}
-                color={palette.textSecondary}
-                strokeWidth={1.5}
-              />
-            )}
-            <Text
-              maxFontSizeMultiplier={typography.badge.maxFontSizeMultiplier}
-              style={{
-                color: palette.textSecondary,
-                fontSize: 12,
-                fontWeight: "600",
-                letterSpacing: 0.2,
-                flexShrink: 1,
-              }}
-            >
-              {chip.label}
-            </Text>
-          </View>
-          <Pressable
-            accessibilityLabel={`${chip.label} kriterini kaldır`}
-            accessibilityRole="button"
-            disabled={isBusy}
-            hitSlop={hitSlop}
-            onPress={() => onRemoveCriterion(chip.criterionId)}
-            style={({ pressed }) => [styles.compactIconBtn, { opacity: pressed ? 0.5 : 1 }]}
-            testID={`remove-criterion-${chip.criterionId}`}
-          >
-            <HehIcon name="close" size={16} color={palette.textSecondary} />
-          </Pressable>
-        </View>
-
-        {orOptions.length >= 2 && onRemoveOrOption ? (
-          <View
-            style={[styles.orOptionsRow, { gap: spacing.xs, paddingRight: 6 }]}
-            testID={`criterion-or-options-${chip.criterionId}`}
-          >
-            {orOptions.map((opt, idx) => (
-              <View key={opt.key} style={[styles.orOptionCluster, { gap: spacing.xs }]}>
-                <SpringPressable
-                  accessibilityHint="Bu seçeneği VEYA grubundan çıkarır"
-                  accessibilityLabel={`${opt.label} seçeneğini çıkar`}
-                  accessibilityRole="button"
-                  disabled={isBusy}
-                  hitSlop={hitSlop}
-                  onPress={() => onRemoveOrOption(chip.criterionId, opt.key)}
-                  pressScale={0.95}
-                  pressOpacity={0.86}
-                  style={[
-                    styles.orOptionPill,
-                    shadows.glass,
-                    {
-                      minHeight: touchTarget.iosMinimum,
-                      borderRadius: radius.pill,
-                      borderWidth: 1,
-                      borderColor: palette.hairlineRim,
-                      backgroundColor: palette.surfaceMuted,
-                      paddingHorizontal: 14,
-                      gap: spacing.xs,
-                    },
-                  ]}
-                  testID={`remove-or-option-${chip.criterionId}-${opt.key}`}
+        <View
+          style={{
+            flexDirection: "row",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 4,
+            minHeight: 48,
+          }}
+        >
+          {orOptions.length >= 2 ? (
+            orOptions.map((option, index) => (
+              <View
+                key={option.key}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 4,
+                  maxWidth: "100%",
+                  flexShrink: 1,
+                }}
+              >
+                {index > 0 ? (
+                  <Text style={{ color: palette.textSecondary, fontSize: 10 }}>VEYA</Text>
+                ) : null}
+                <Pressable
+                  accessibilityRole={onEditQuery ? "button" : undefined}
+                  accessibilityLabel={`${option.label} seçeneğini düzenle`}
+                  disabled={isBusy || !onEditQuery}
+                  onPress={onEditQuery}
+                  style={{ minHeight: 48, justifyContent: "center", flexShrink: 1 }}
                 >
-                  <Text
-                    maxFontSizeMultiplier={typography.chip.maxFontSizeMultiplier}
-                    style={[typography.chip, { color: palette.textPrimary }]}
-                  >
-                    {opt.label}
+                  <Text style={[typography.chip, { color: palette.textPrimary, flexShrink: 1 }]}>
+                    {option.label}
                   </Text>
-                  <HehIcon name="close" size={13} color={palette.textSecondary} />
-                </SpringPressable>
-                {idx < orOptions.length - 1 ? (
-                  <Text
-                    maxFontSizeMultiplier={typography.badge.maxFontSizeMultiplier}
-                    style={[typography.badge, { color: palette.textMuted, fontSize: 10 }]}
+                </Pressable>
+                {onRemoveOrOption ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${option.label} seçeneğini çıkar`}
+                    testID={`remove-or-option-${chip.criterionId}-${option.key}`}
+                    disabled={isBusy}
+                    onPress={() => onRemoveOrOption(chip.criterionId, option.key)}
+                    style={styles.compactIconBtn}
                   >
-                    VEYA
-                  </Text>
+                    <HehIcon name="close" size={16} color={palette.textSecondary} />
+                  </Pressable>
                 ) : null}
               </View>
-            ))}
-          </View>
-        ) : null}
-
-        <View
-          style={
-            chip.status === "WEB_VERIFIED_PENDING_MOBILE" || chip.status === "FILTER_VERIFIED"
-              ? visuallyHidden
-              : [styles.badgeRow, { gap: spacing.xs, paddingRight: 6 }]
-          }
-        >
-          <Text
-            maxFontSizeMultiplier={typography.badge.maxFontSizeMultiplier}
-            style={[
-              typography.badge,
-              { color: palette.textSecondary, fontSize: 11, lineHeight: 15, fontWeight: "500" },
-            ]}
-            testID={`criterion-badge-${chip.criterionId}`}
+            ))
+          ) : (
+            <Text style={[typography.bodyMedium, { color: palette.textPrimary }]}>
+              {formatCriterionLabel(item)}
+            </Text>
+          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${chip.label} kriterini kaldır`}
+            testID={`remove-criterion-${chip.criterionId}`}
+            disabled={isBusy}
+            onPress={() => onRemoveCriterion(chip.criterionId)}
+            style={styles.compactIconBtn}
           >
-            {chip.badgeLabel}
-          </Text>
-          <Text
-            maxFontSizeMultiplier={typography.badge.maxFontSizeMultiplier}
-            style={[
-              typography.badge,
-              { color: palette.textMuted, fontSize: 11, lineHeight: 15, fontWeight: "500" },
-            ]}
-            testID={`criterion-or-tag-${chip.criterionId}`}
-          >
-            · VEYA
-          </Text>
+            <Text
+              style={[typography.caption, { color: palette.textSecondary, paddingHorizontal: 8 }]}
+            >
+              Tümünü kaldır
+            </Text>
+          </Pressable>
+        </View>
+        <View style={visuallyHidden}>
+          <Text testID={`criterion-badge-${chip.criterionId}`}>{chip.badgeLabel}</Text>
+          <Text testID={`criterion-or-tag-${chip.criterionId}`}>VEYA</Text>
         </View>
       </View>
     );
@@ -624,139 +439,126 @@ export function CriteriaReview({
 
   const renderPositiveChipCard = (item: CriteriaGroupItemViewModel) => {
     const { chip } = item;
-    const isEditingThisPrice = editingPriceId === chip.criterionId;
-    const showStatusRow =
-      chip.status !== "WEB_VERIFIED_PENDING_MOBILE" && chip.status !== "FILTER_VERIFIED";
+    const displayLabel = formatCriterionLabel(item);
+    const editing = editingPriceId === chip.criterionId;
     const swatches =
       chip.field === "color" ? resolveColorSwatches(chip.label, palette.textSecondary) : [];
-
     return (
       <View
-        key={chip.criterionId}
-        style={[
-          styles.chipCard,
-          styles.chipCardFull,
-          {
-            borderRadius: isEditingThisPrice ? 22 : 24,
-            borderWidth: 1,
-            borderColor: palette.hairlineRim,
-            backgroundColor: isEditingThisPrice ? palette.surfaceElevated : palette.surfaceMuted,
-            paddingLeft: 16,
-            paddingRight: 6,
-            paddingBottom: showStatusRow ? 12 : 0,
-            gap: spacing.xs,
-          },
-        ]}
         testID={`criterion-chip-${chip.criterionId}`}
+        style={{
+          alignSelf: "flex-start",
+          maxWidth: "100%",
+          borderRadius: 24,
+          borderCurve: "continuous",
+          backgroundColor: palette.surfaceMuted,
+          paddingLeft: 16,
+          paddingRight: 4,
+        }}
       >
-        <View style={styles.chipHeader}>
-          <View style={styles.chipTitleGroup}>
+        <View
+          style={{
+            minHeight: SEARCH_METRICS.criterionHeight,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+          }}
+        >
+          <View
+            style={{ minWidth: 24, height: 24, alignItems: "center", justifyContent: "center" }}
+          >
             {chip.field === "color" ? (
               <View style={styles.swatchStack}>
-                {swatches.map((hex, swatchIdx) => (
+                {swatches.map((hex) => (
                   <View
-                    key={`${hex}-${swatchIdx}`}
+                    key={hex}
                     style={{
-                      width: 22,
-                      height: 22,
-                      borderRadius: 11,
-                      backgroundColor: hex,
-                      marginLeft: swatchIdx > 0 ? -7 : 0,
+                      width: 20,
+                      height: 20,
+                      borderRadius: 10,
                       borderWidth: 1,
-                      borderColor: isDark ? "rgba(236, 223, 198, 0.30)" : "rgba(26, 34, 56, 0.18)",
+                      borderColor: palette.borderControl,
+                      backgroundColor: hex,
                     }}
                   />
                 ))}
               </View>
             ) : (
-              <HehIcon
-                name={resolveCriterionIcon(chip)}
-                size={23}
-                color={palette.textPrimary}
-                strokeWidth={1.55}
-              />
+              <HehIcon name={resolveCriterionIcon(chip)} size={22} color={palette.textPrimary} />
             )}
-            <Text
-              maxFontSizeMultiplier={typography.bodyMedium.maxFontSizeMultiplier}
-              style={[
-                typography.bodyMedium,
-                {
-                  color: palette.textPrimary,
-                  flexShrink: 1,
-                  fontSize: 19,
-                  lineHeight: 26,
-                  fontWeight: "500",
-                  letterSpacing: -0.4,
-                },
-              ]}
-            >
-              {chip.label}
-            </Text>
           </View>
-
-          <View style={styles.chipActions}>
-            {chip.field === "price" && onUpdatePriceRange && !isEditingThisPrice ? (
-              <Pressable
-                accessibilityLabel="Fiyatı Düzenle"
-                accessibilityRole="button"
-                disabled={isBusy}
-                hitSlop={hitSlop}
-                onPress={() => openPriceEditor(item)}
-                style={({ pressed }) => [
-                  styles.actionIconBtn,
-                  { minHeight: touchTarget.iosMinimum, minWidth: 40, opacity: pressed ? 0.5 : 1 },
-                ]}
-                testID={`edit-price-${chip.criterionId}`}
-              >
-                <HehIcon name="settings" size={16} color={palette.textSecondary} />
-              </Pressable>
-            ) : null}
+          {chip.field === "price" && onUpdatePriceRange ? (
             <Pressable
-              accessibilityLabel={`${chip.label} kriterini kaldır`}
               accessibilityRole="button"
+              accessibilityLabel="Fiyatı Düzenle"
               disabled={isBusy}
-              hitSlop={hitSlop}
-              onPress={() => onRemoveCriterion(chip.criterionId)}
-              style={({ pressed }) => [
-                styles.removeButton,
-                { minWidth: 44, minHeight: 56, opacity: pressed ? 0.5 : 1 },
-              ]}
-              testID={`remove-criterion-${chip.criterionId}`}
+              testID={`edit-price-${chip.criterionId}`}
+              onPress={() => openPriceEditor(item)}
+              style={{ minHeight: 48, justifyContent: "center", flexShrink: 1 }}
             >
-              <HehIcon name="close" size={18} color={palette.textSecondary} />
+              <Text
+                style={[
+                  typography.bodyMedium,
+                  {
+                    color: palette.textPrimary,
+                    fontSize: typography.chip.fontSize,
+                    lineHeight: typography.bodyMedium.lineHeight,
+                    flexShrink: 1,
+                  },
+                ]}
+              >
+                {displayLabel}
+              </Text>
             </Pressable>
-          </View>
-        </View>
-
-        <View
-          style={
-            !showStatusRow
-              ? visuallyHidden
-              : [styles.badgeRow, { gap: spacing.xs, paddingRight: 10 }]
-          }
-        >
-          <Text
-            maxFontSizeMultiplier={typography.badge.maxFontSizeMultiplier}
-            style={[
-              typography.badge,
-              { color: palette.textSecondary, fontSize: 11, lineHeight: 15, fontWeight: "500" },
-            ]}
-            testID={`criterion-badge-${chip.criterionId}`}
+          ) : (
+            <Pressable
+              accessibilityRole={onEditQuery ? "button" : undefined}
+              accessibilityLabel={`${displayLabel} kriterini düzenle`}
+              disabled={isBusy || !onEditQuery}
+              onPress={onEditQuery}
+              style={{ minHeight: 48, justifyContent: "center", flexShrink: 1 }}
+            >
+              <Text
+                style={[
+                  typography.bodyMedium,
+                  {
+                    color: palette.textPrimary,
+                    fontSize: typography.chip.fontSize,
+                    lineHeight: typography.bodyMedium.lineHeight,
+                    flexShrink: 1,
+                  },
+                ]}
+              >
+                {displayLabel}
+              </Text>
+            </Pressable>
+          )}
+          <Pressable
+            testID={`remove-criterion-${chip.criterionId}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${chip.label} kriterini kaldır`}
+            disabled={isBusy}
+            onPress={() => onRemoveCriterion(chip.criterionId)}
+            style={styles.compactIconBtn}
           >
-            {chip.badgeLabel}
-          </Text>
+            <HehIcon name="close" size={14} color={palette.textMuted} />
+          </Pressable>
         </View>
-
-        <AnimatedCollapse expanded={isEditingThisPrice} maxHeight={185}>
-          {renderPriceEditor(chip)}
-        </AnimatedCollapse>
+        <View style={visuallyHidden}>
+          <Text testID={`criterion-badge-${chip.criterionId}`}>{chip.badgeLabel}</Text>
+        </View>
+        {editing ? (
+          <View style={{ width: "100%", minWidth: Math.min(240, layout.width - 80) }}>
+            <AnimatedCollapse expanded={editing}>{renderPriceEditor(chip)}</AnimatedCollapse>
+          </View>
+        ) : null}
       </View>
     );
   };
 
   return (
     <View
-      style={[styles.container, { gap: spacing.sm, paddingTop: layout.isShortHeight ? 8 : 12 }]}
+      style={[styles.container, { gap: spacing.sm, paddingTop: layout.isShortHeight ? 0 : 20 }]}
       testID="criteria-review-panel"
     >
       <View pointerEvents="none" style={visuallyHidden}>
@@ -774,40 +576,22 @@ export function CriteriaReview({
         </Text>
       </View>
 
-      <View style={styles.criteriaCenterStage}>
-        <EditorialHeadline
-          leading="Bulunan"
-          accent="kriterler"
-          style={layout.isShortHeight ? { marginBottom: 0 } : { marginBottom: 2 }}
-        />
-
-        {showQueryContextPill && rawQuery ? (
-          <SpringPressable
-            accessibilityRole={onEditQuery ? "button" : "text"}
-            accessibilityLabel={`Aranan ifade: ${rawQuery}`}
-            disabled={!onEditQuery}
-            onPress={onEditQuery}
-            pressScale={0.97}
-            pressOpacity={0.86}
-            style={[
-              styles.queryContextPill,
-              shadows.glass,
-              WEB_GLASS_BLUR,
-              {
-                backgroundColor: palette.glassPill,
-                borderColor: palette.glassRim,
-              },
-            ]}
+      <View
+        style={[styles.criteriaCenterStage, { paddingVertical: layout.isShortHeight ? 4 : 12 }]}
+      >
+        {!showFooter && externalOpenError ? (
+          <Text
+            selectable
+            testID="external-open-error"
+            accessibilityLiveRegion="polite"
+            style={[typography.caption, { color: palette.textPrimary }]}
           >
-            <Text
-              numberOfLines={1}
-              style={{ color: palette.textSecondary, fontSize: 13, flexShrink: 1 }}
-            >
-              {`“${rawQuery}”`}
-            </Text>
-          </SpringPressable>
+            {externalOpenError}
+            {resolution.guidance?.state !== "clarify"
+              ? ` Bağlantı (seçip kopyalayabilirsin): ${resolution.url}`
+              : ""}
+          </Text>
         ) : null}
-
         {resolveError ? (
           <View
             accessibilityLiveRegion="polite"
@@ -833,42 +617,43 @@ export function CriteriaReview({
           </View>
         ) : null}
 
-        {warnings.length > 0 && !hasNotOrUnsupportedGroup ? (
-          <View
-            accessibilityLiveRegion="polite"
-            style={[
-              shadows.glass,
-              WEB_GLASS_BLUR,
-              {
-                borderRadius: 18,
-                borderWidth: 1,
-                borderColor: palette.glassRim,
-                backgroundColor: palette.glassPill,
-                paddingHorizontal: 14,
-                paddingVertical: 10,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 8,
-              },
-            ]}
-            testID="criteria-warnings-box"
-          >
-            <HehIcon name="info" size={15} color={palette.textSecondary} />
-            <View style={{ flex: 1, gap: 2 }}>
-              {warnings.map((warn, idx) => (
-                <Text
-                  key={`${idx}-${warn}`}
-                  maxFontSizeMultiplier={typography.caption.maxFontSizeMultiplier}
-                  style={[typography.caption, { color: palette.textSecondary, fontSize: 12 }]}
-                >
-                  {simplifyWarning(warn)}
-                </Text>
-              ))}
-            </View>
+        {needsClarification ? (
+          <View style={{ flexGrow: 1, justifyContent: "center", paddingVertical: 24 }}>
+            <Text
+              testID="clarification-message"
+              accessibilityRole="header"
+              accessibilityLiveRegion="polite"
+              style={[typography.heroTitle, { color: palette.textPrimary, textAlign: "center" }]}
+            >
+              {resolution.guidance?.question ?? resolution.guidance?.summary}
+            </Text>
+            {onChooseOption
+              ? resolution.guidance?.options?.map((option) => (
+                  <SpringPressable
+                    key={option.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={option.label}
+                    disabled={isBusy}
+                    onPress={() => onChooseOption(option.id)}
+                    style={{
+                      minHeight: touchTarget.minimum,
+                      justifyContent: "center",
+                      padding: spacing.md,
+                      marginTop: spacing.sm,
+                      borderRadius: radius.card,
+                      backgroundColor: palette.glassSurface,
+                    }}
+                  >
+                    <Text
+                      style={[typography.body, { color: palette.textPrimary, textAlign: "center" }]}
+                    >
+                      {option.label}
+                    </Text>
+                  </SpringPressable>
+                ))
+              : null}
           </View>
-        ) : null}
-
-        {hasZeroCriteria ? (
+        ) : hasZeroCriteria ? (
           <View
             style={[
               shadows.card,
@@ -893,28 +678,17 @@ export function CriteriaReview({
             </Text>
           </View>
         ) : (
-          <View
+          <Reveal
             style={[
               styles.criteriaCard,
-              shadows.card,
-              WEB_CARD_BLUR,
-              {
-                borderRadius: radius.cardLg,
-                borderWidth: 1,
-                borderColor: palette.glassRim,
-                backgroundColor: palette.glassSurface,
-                padding: 14,
-              },
+              { gap: 8, paddingVertical: layout.isShortHeight ? 4 : 24 },
             ]}
           >
-            <View style={[styles.chipList, { gap: 12 }]}>
+            <View style={[styles.chipList, { gap: 8 }]}>
               {renderedGroups.map((group) => (
                 <View
                   key={group.groupId}
-                  style={[
-                    styles.groupSection,
-                    group.kind === "not" ? { gap: 8, paddingTop: 6 } : { gap: 12 },
-                  ]}
+                  style={[styles.groupSection, { gap: 8 }]}
                   testID={
                     group.kind === "not"
                       ? "criteria-group-not"
@@ -947,16 +721,10 @@ export function CriteriaReview({
                   )}
 
                   {group.items.map((item, idx) => (
-                    <Reveal
-                      key={item.chip.criterionId}
-                      delay={idx * 55}
-                      style={{ gap: spacing.xs, width: "100%" }}
-                    >
-                      {group.kind === "not"
-                        ? renderUnsupportedRow(item)
-                        : group.kind === "any_of"
-                          ? renderOrGroupCard(item)
-                          : renderPositiveChipCard(item)}
+                    <View key={item.chip.criterionId} style={{ gap: spacing.xs, width: "100%" }}>
+                      {group.kind === "any_of"
+                        ? renderOrGroupCard(item)
+                        : renderPositiveChipCard(item)}
                       {group.kind === "any_of" && idx < group.items.length - 1 ? (
                         <Text
                           maxFontSizeMultiplier={typography.badge.maxFontSizeMultiplier}
@@ -968,69 +736,33 @@ export function CriteriaReview({
                           VEYA
                         </Text>
                       ) : null}
-                    </Reveal>
+                    </View>
                   ))}
                 </View>
               ))}
             </View>
-          </View>
+          </Reveal>
         )}
 
-        {canRestore && onRestoreLast ? (
-          <SpringPressable
-            accessibilityLabel="Son kaldırılan ölçütü geri al"
-            accessibilityRole="button"
-            disabled={isBusy}
-            hitSlop={hitSlop}
-            onPress={onRestoreLast}
-            pressScale={0.96}
-            pressOpacity={0.86}
-            style={[
-              styles.ctaButton,
-              shadows.glass,
-              WEB_GLASS_BLUR,
-              {
-                minHeight: touchTarget.minimum,
-                borderRadius: radius.pill,
-                borderWidth: 1,
-                borderColor: palette.glassRim,
-                backgroundColor: palette.glassPill,
-                paddingHorizontal: spacing.md,
-              },
-            ]}
-            testID="restore-criterion-button"
-          >
-            <Text
-              maxFontSizeMultiplier={typography.caption.maxFontSizeMultiplier}
-              style={[typography.caption, { color: palette.textPrimary, fontWeight: "500" }]}
-            >
-              Geri al
-            </Text>
-          </SpringPressable>
+        {showFooter && canRestore && onRestoreLast ? (
+          <UndoAction message={undoMessage} disabled={isBusy} onRestore={onRestoreLast} />
         ) : null}
       </View>
 
-      {resolution.verification_notice.trim() &&
-      (hasNotOrUnsupportedGroup || !warnings.includes(resolution.verification_notice)) ? (
-        <Text
-          testID="provider-verification-notice"
-          accessibilityLiveRegion="polite"
-          maxFontSizeMultiplier={typography.caption.maxFontSizeMultiplier}
-          style={[typography.caption, { color: palette.textSecondary }]}
-        >
-          {resolution.verification_notice}
-        </Text>
+      {showFooter ? (
+        <RedirectCTA
+          onEditQuery={onEditQuery}
+          onRemoveCriterion={onRemoveCriterion}
+          warnings={warnings}
+          ctaLabel={ctaLabel}
+          disabled={ctaDisabled || resolution.guidance?.state === "clarify"}
+          externalOpenError={externalOpenError}
+          isBusy={isBusy}
+          isOpeningExternal={isOpeningExternal}
+          onPressOpenExternal={onPressOpenExternal}
+          resolution={resolution}
+        />
       ) : null}
-
-      <RedirectCTA
-        ctaLabel={ctaLabel}
-        disabled={ctaDisabled}
-        externalOpenError={externalOpenError}
-        isBusy={isBusy}
-        isOpeningExternal={isOpeningExternal}
-        onPressOpenExternal={onPressOpenExternal}
-        resolution={resolution}
-      />
     </View>
   );
 }
@@ -1042,22 +774,15 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   criteriaCenterStage: {
-    width: "100%",
     flexGrow: 1,
-    justifyContent: "center",
-    gap: 14,
-    paddingVertical: 16,
-  },
-  queryContextPill: {
-    alignSelf: "flex-start",
-    maxWidth: "100%",
-    borderRadius: 9999,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    marginBottom: 4,
+    width: "100%",
+    gap: 12,
+    paddingVertical: 12,
   },
   criteriaCard: {
+    flexGrow: 1,
+    justifyContent: "center",
+    paddingVertical: 24,
     width: "100%",
   },
   chipList: {
@@ -1067,100 +792,20 @@ const styles = StyleSheet.create({
   groupSection: {
     width: "100%",
   },
-  chipCard: {
-    maxWidth: "100%",
-  },
-  chipCardHug: {
-    alignSelf: "flex-start",
-  },
-  chipCardFull: {
-    alignSelf: "stretch",
-    width: "100%",
-  },
-  chipHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  orHeaderRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  chipTitleGroup: {
-    flexShrink: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
   swatchStack: {
     flexDirection: "row",
     alignItems: "center",
   },
-  chipActions: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  chipActionsEnd: {
-    marginLeft: "auto",
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  actionIconBtn: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 6,
-  },
   compactIconBtn: {
-    minWidth: 34,
-    minHeight: 36,
+    minWidth: 48,
+    minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
-  },
-  removeButton: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  unsupportedRow: {
-    width: "100%",
-  },
-  unsupportedTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  unsupportedBadgePill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    borderRadius: 9999,
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  orOptionsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-  },
-  orOptionCluster: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  orOptionPill: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  badgeRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
   },
   priceEditorCard: {
-    minWidth: 240,
-    marginRight: 8,
+    minWidth: 0,
+    width: "100%",
+    marginRight: 0,
     marginBottom: 8,
   },
   priceInputsRow: {

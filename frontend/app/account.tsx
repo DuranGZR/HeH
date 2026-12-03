@@ -138,14 +138,17 @@ function AccountContent() {
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Ana ekrana dön"
-          onPress={() => router.replace("/")}
+          accessibilityLabel="Geri dön"
+          onPress={() => {
+            if (router.canGoBack()) router.back();
+            else router.replace("/more");
+          }}
           style={styles.back}
         >
           <Text style={{ color: palette.textPrimary }}>Geri</Text>
         </Pressable>
         <Text accessibilityRole="header" style={[styles.title, { color: palette.textPrimary }]}>
-          Hesap ve veriler
+          Veriler ve gizlilik
         </Text>
         <Text style={{ color: palette.textSecondary }}>
           Hesap isteğe bağlıdır. Misafir araması ve cihaz geçmişi giriş yapmadan çalışır.

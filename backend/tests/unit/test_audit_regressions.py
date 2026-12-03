@@ -323,9 +323,9 @@ def test_w4_m0_nlp_edge_cases_and_precision_guards() -> None:
 
     model_neg = adapter.parse("Galaxy S24 olmasın telefon", input_source="text")
     assert any(
-        c.field == "brand"
+        c.field == "model"
         and c.operator == "not_in"
-        and ("samsung" in c.value if isinstance(c.value, tuple) else c.value == "samsung")
+        and ("galaxy s24" in c.value if isinstance(c.value, tuple) else c.value == "galaxy s24")
         for c in model_neg.intent.criteria
     )
 

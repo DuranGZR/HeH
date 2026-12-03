@@ -184,7 +184,8 @@ def test_expired_price_proof_never_applies_prc() -> None:
         now=datetime(2027, 1, 1, tzinfo=UTC),
     )
     assert not resolution.applied_filters
-    assert any(f.field == "price" and f.status == "UNKNOWN" for f in resolution.query_only)
+    assert any(f.field == "price" for f in resolution.unsupported)
+    assert "prc" not in parse_qs(urlparse(resolution.url).query)
 
 
 def test_unapproved_hybrid_cannot_be_reported_as_active() -> None:
@@ -305,4 +306,4 @@ def test_conversational_voice_fillers_and_applied_price_stay_clean() -> None:
     long_tail_res = builder.build_resolution(long_tail_spoken.intent, snapshot)
     long_tail_qs = parse_qs(urlparse(long_tail_res.url).query)
     assert long_tail_qs["prc"] == ["0-7000"]
-    assert long_tail_qs["q"] == ["bot siyah"]
+    assert long_tail_qs["q"] == ["siyah bot"]

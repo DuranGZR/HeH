@@ -52,21 +52,21 @@ function assertPaletteContrast(palette: ThemeColorPalette): void {
 }
 
 describe("HEH Dual-Tone Design System (D06)", () => {
-  it("preserves exact Tahini Cream and Thunder Navy tokens with AA contrast", () => {
+  it("preserves reference black and white tokens with AA contrast", () => {
     expect(BRAND_PALETTE).toEqual({
-      tahiniCream: "#ECDFC6",
-      thunderNavy: "#1A2238",
+      white: "#FFFFFF",
+      black: "#000000",
     });
-    expect(LIGHT_PALETTE.background).toBe("#ECDFC6");
-    expect(LIGHT_PALETTE.textPrimary).toBe("#1A2238");
-    expect(LIGHT_PALETTE.ctaBackground).toBe("#1A2238");
-    expect(LIGHT_PALETTE.ctaText).toBe("#ECDFC6");
-    expect(DARK_PALETTE.background).toBe("#1A2238");
-    expect(DARK_PALETTE.textPrimary).toBe("#ECDFC6");
-    expect(DARK_PALETTE.ctaBackground).toBe("#ECDFC6");
-    expect(DARK_PALETTE.ctaText).toBe("#1A2238");
+    expect(LIGHT_PALETTE.background).toBe("#FFFFFF");
+    expect(LIGHT_PALETTE.textPrimary).toBe("#000000");
+    expect(LIGHT_PALETTE.ctaBackground).toBe("#000000");
+    expect(LIGHT_PALETTE.ctaText).toBe("#FFFFFF");
+    expect(DARK_PALETTE.background).toBe("#000000");
+    expect(DARK_PALETTE.textPrimary).toBe("#FFFFFF");
+    expect(DARK_PALETTE.ctaBackground).toBe("#FFFFFF");
+    expect(DARK_PALETTE.ctaText).toBe("#000000");
 
-    expect(getContrastRatio("#1A2238", "#ECDFC6")).toBeGreaterThan(11.9);
+    expect(getContrastRatio("#000000", "#FFFFFF")).toBeGreaterThan(11.9);
     assertPaletteContrast(LIGHT_PALETTE);
     assertPaletteContrast(DARK_PALETTE);
   });
@@ -137,8 +137,8 @@ describe("HEH Dual-Tone Design System (D06)", () => {
     expect(reducedMotion.allowScaleTransforms).toBe(false);
     expect(reducedMotion.allowLoopingPulse).toBe(false);
 
-    expect(ICON_STROKE_WIDTH).toBe(1.5);
-    expect(ICON_SPECS.mic.strokeWidth).toBe(1.5);
+    expect(ICON_STROKE_WIDTH).toBe(1.75);
+    expect(ICON_SPECS.mic.strokeWidth).toBe(1.75);
     expect(TYPOGRAPHY.wordmarkHero.maxFontSizeMultiplier).toBeLessThanOrEqual(1.4);
     expect(TYPOGRAPHY.body.maxFontSizeMultiplier).toBeGreaterThanOrEqual(1.5);
     expect(TYPOGRAPHY.editorialHero.fontWeight).toBe("400");
@@ -179,13 +179,13 @@ describe("HEH Dual-Tone Design System (D06)", () => {
       </HehThemeProvider>,
     );
 
-    expect(screen.getByTestId("theme-probe").props.children).toBe("dark:#1A2238:normal");
+    expect(screen.getByTestId("theme-probe").props.children).toBe("dark:#000000:normal");
 
     await act(async () => {
       motionListener?.(true);
     });
 
-    expect(screen.getByTestId("theme-probe").props.children).toBe("dark:#1A2238:reduced");
+    expect(screen.getByTestId("theme-probe").props.children).toBe("dark:#000000:reduced");
 
     await unmount();
     expect(removeMock).toHaveBeenCalledTimes(1);

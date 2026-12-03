@@ -19,6 +19,7 @@ from heh_api.domain.verification import UnsafeUrlConstructionError, validate_pro
 from heh_api.infrastructure.nlp.rules.adapter import RuleBasedQueryUnderstandingAdapter
 from heh_api.infrastructure.snapshot_loader import load_mapping_snapshot
 from heh_api.infrastructure.trendyol.evidence import (
+    EVIDENCE_RESOURCE,
     ProviderEvidenceRegistry,
     load_provider_evidence,
 )
@@ -40,7 +41,7 @@ def test_verified_entries_require_explicit_evidence_hash() -> None:
 
 @pytest.mark.parametrize("key,value", [("schema_version", "2.0"), ("mobile_acceptance", "PASS")])
 def test_web_bundle_cannot_silently_claim_mobile_acceptance(key: str, value: str) -> None:
-    raw = resources.files("heh_api.mappings").joinpath("provider_evidence.v2.json").read_bytes()
+    raw = resources.files("heh_api.mappings").joinpath(EVIDENCE_RESOURCE).read_bytes()
     document = json.loads(raw)
     document[key] = value
     with pytest.raises(ValueError, match="schema or mobile"):
@@ -52,13 +53,13 @@ def test_packaged_browser_evidence_hash_is_bound_to_every_mapping() -> None:
     registry = load_provider_evidence()
     registry.validate_snapshot(snapshot)
     assert len(registry.records) >= 15
-    assert len(snapshot.categories) == 5
+    assert len(snapshot.categories) == 6
     assert len(snapshot.verified_facet_routes) == 6
     for category in snapshot.categories:
         assert category.evidence_sha256 == registry.sha256
         assert category.category_status == "WEB_VERIFIED_PENDING_MOBILE"
         assert category.verified_platforms == ("web",)
-    raw = resources.files("heh_api.mappings").joinpath("provider_evidence.v2.json").read_bytes()
+    raw = resources.files("heh_api.mappings").joinpath(EVIDENCE_RESOURCE).read_bytes()
     assert hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest() == registry.sha256
 
 

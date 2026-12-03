@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import React from "react";
 
+import { MoreScreen } from "../src/features/search/components/MoreScreen";
 import SearchScreen from "../app/search";
 import { createHehQueryClient } from "../src/api";
 import { updatePriceCriterionInIntent } from "../src/features/search/criteriaAst";
@@ -10,13 +11,20 @@ import { LocalStoreProvider, WebLocalRepository } from "../src/services/storage"
 import { HehThemeProvider } from "../src/theme";
 
 let mockParams: Record<string, string> = {};
+const mockPush = jest.fn();
 const mockReplace = jest.fn((route: { params: Record<string, string> }) => {
   mockParams = route.params;
 });
 jest.mock("expo-router", () => ({
   useIsFocused: () => true,
   useLocalSearchParams: () => mockParams,
-  useRouter: () => ({ replace: mockReplace, back: jest.fn(), canGoBack: () => false }),
+  useRouter: () => ({
+    push: mockPush,
+    dismissTo: mockReplace,
+    replace: mockReplace,
+    back: jest.fn(),
+    canGoBack: () => false,
+  }),
 }));
 
 it("replays saved edits by record route without parsing the old query again", async () => {
@@ -40,26 +48,32 @@ it("replays saved edits by record route without parsing the old query again", as
   mockReplace.mockClear();
   const parse = jest.spyOn(MockSearchTransport.prototype, "parseSearch");
   try {
-    await render(
+    const view = (menu: boolean) => (
       <QueryClientProvider client={client}>
         <HehThemeProvider initialReduceMotion>
           <LocalStoreProvider repository={repo}>
-            <SearchScreen />
+            <>
+              <SearchScreen />
+              {menu ? <MoreScreen page="history" /> : null}
+            </>
           </LocalStoreProvider>
         </HehThemeProvider>
-      </QueryClientProvider>,
+      </QueryClientProvider>
     );
-    await waitFor(() => expect(screen.getByText("0-3000 TL")).toBeTruthy());
+    const { rerender } = await render(view(false));
+    await waitFor(() => expect(screen.getByText("0-3.000 TL")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("home-more-button"));
-    await fireEvent.press(screen.getByTestId("more-item-history"));
+    expect(mockPush).toHaveBeenCalledWith("/more");
+    await rerender(view(true));
     await fireEvent.press(screen.getByTestId("history-replay-saved-edits"));
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: "/search",
       params: { mode: "text", replayId: "saved-edits" },
     });
-    await waitFor(() => expect(screen.getByText("1500-2500 TL")).toBeTruthy());
+    await rerender(view(false));
+    await waitFor(() => expect(screen.getByText("1.500-2.500 TL")).toBeTruthy());
     expect(parse).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText("0-3000 TL")).toBeNull();
+    expect(screen.queryByText("0-3.000 TL")).toBeNull();
   } finally {
     parse.mockRestore();
     client.clear();

@@ -90,7 +90,7 @@ it.each([
     const allModifiers = elements.flatMap((node) => node.props.modifiers ?? []);
     expect(allModifiers).toContainEqual({
       name: "containerBackground",
-      args: [colorScheme === "dark" ? "#1A2238" : "#ECDFC6", "widget"],
+      args: [colorScheme === "dark" ? "#000000" : "#FFFFFF", "widget"],
     });
     expect(allModifiers).toContainEqual({ name: "widgetURL", args: ["heh://search?mode=voice"] });
     expect(

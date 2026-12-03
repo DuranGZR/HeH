@@ -49,6 +49,14 @@ describe("D13 1-RTT Search Flow & CriteriaReview Honesty", () => {
       return (
         <>
           <Text
+            testID="edit-not-contract"
+            onPress={() => {
+              void flow.removeCriterion("brand-not-1");
+            }}
+          >
+            Edit AST
+          </Text>
+          <Text
             onPress={() => {
               void flow.runParse("3000 altı siyah m beden nike olmasın erkek mont");
             }}
@@ -90,15 +98,15 @@ describe("D13 1-RTT Search Flow & CriteriaReview Honesty", () => {
     expect(openUrlMock).toHaveBeenCalledTimes(0);
 
     expect(screen.getByTestId("criteria-review-panel")).toBeTruthy();
-    expect(screen.getByTestId("criterion-badge-brand-not-1").props.children).toBe("Uygulanamadı");
+    expect(screen.queryByText("Uygulanamadı")).toBeNull();
     expect(screen.getByTestId("criterion-badge-price-1").props.children).toBe("Web doğrulandı");
-    expect(screen.getByText("Kısmi aramayı aç")).toBeTruthy();
+    expect(screen.getByLabelText("Kısmi aramayı aç")).toBeTruthy();
 
     // Remove unsupported negative brand criterion -> triggers edit-only /resolve once
-    await fireEvent.press(screen.getByTestId("remove-criterion-brand-not-1"));
+    await fireEvent.press(screen.getByTestId("edit-not-contract"));
     expect(resolveSpy).toHaveBeenCalledTimes(1);
-    expect(screen.queryByTestId("criterion-chip-brand-not-1")).toBeNull();
-    expect(screen.getByText("Trendyol'da göster")).toBeTruthy();
+    expect(screen.queryByTestId("unsupported-item-brand-not-1")).toBeNull();
+    expect(screen.getByLabelText("Trendyol'da göster")).toBeTruthy();
 
     // External navigation occurs ONLY upon explicit user button press
     expect(openUrlMock).toHaveBeenCalledTimes(0);

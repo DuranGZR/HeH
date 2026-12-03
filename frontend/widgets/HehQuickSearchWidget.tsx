@@ -18,8 +18,8 @@ export type HehWidgetProps = Record<string, never>;
 function HehQuickSearchLayout(_props: HehWidgetProps, environment: WidgetEnvironment) {
   "widget";
   const dark = environment.colorScheme === "dark";
-  const backgroundColor = dark ? "#1A2238" : "#ECDFC6";
-  const text = dark ? "#ECDFC6" : "#1A2238";
+  const backgroundColor = dark ? "#000000" : "#FFFFFF";
+  const text = dark ? "#FFFFFF" : "#000000";
   const medium = environment.widgetFamily === "systemMedium";
   const Actions = medium ? HStack : VStack;
   return (
@@ -33,7 +33,7 @@ function HehQuickSearchLayout(_props: HehWidgetProps, environment: WidgetEnviron
       ]}
     >
       <Text modifiers={[font({ textStyle: "title3", weight: "bold" }), foregroundStyle(text)]}>
-        heh.
+        HeH
       </Text>
       <Actions spacing={medium ? 10 : 4}>
         <Link

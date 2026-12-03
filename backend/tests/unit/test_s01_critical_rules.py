@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from heh_api.domain.search_intent import PriceValue
+from heh_api.domain.search_intent import PriceValue, QuantityValue
 from heh_api.infrastructure.nlp.rules.adapter import RuleBasedQueryUnderstandingAdapter
 
 
@@ -161,7 +161,11 @@ def test_compound_spoken_numbers_and_units_do_not_bleed_into_price() -> None:
         for c in tablet.intent.criteria
     )
     assert any(
-        c.id.startswith("unit-") and c.operator == "eq" and c.display_label == "128 gb"
+        c.id.startswith("unit-")
+        and c.operator == "gte"
+        and isinstance(c.value, QuantityValue)
+        and c.value.amount == Decimal(128)
+        and c.value.unit == "gb"
         for c in tablet.intent.criteria
     )
 

@@ -88,6 +88,8 @@ describe("HehApiClient (D08 / D10 Contract Parity)", () => {
     expect(parsed.request_id).toBe("req-1");
     expect(parsed.onnx_model_version).toBeUndefined();
     expect(parsed.intent.category_key).toBe("erkek_mont");
+    const requestOptions = mockFetch.mock.calls[0]?.[1] as { body: string };
+    expect(JSON.parse(requestOptions.body).intent_schema_version).toBe("2.2.0");
     expect(mockFetch).toHaveBeenCalledWith(
       "http://127.0.0.1:8000/api/v1/search/parse",
       expect.objectContaining({

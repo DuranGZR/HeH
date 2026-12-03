@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useSpeechSession, type SpeechProvider } from "@/services/speech";
 import { useHehTheme } from "@/theme";
 
 import { Listening } from "./Listening";
-import { MicrophoneOrbit, SpringPressable, WEB_GLASS_BLUR } from "./SearchSurface";
+import { MicrophoneOrbit, SearchStage, SpringPressable, WEB_GLASS_BLUR } from "./SearchSurface";
 
 export interface VoiceEntryProps {
   readonly isActive?: boolean;
+  readonly startButtonTestID?: string;
+  readonly onActiveChange?: (active: boolean) => void;
+  readonly onTranscriptDraft?: (text: string) => void;
   readonly speechProvider?: SpeechProvider;
   readonly isParsing?: boolean;
   readonly parseErrorMessage?: string | null;
@@ -26,6 +29,9 @@ export interface VoiceEntryProps {
  */
 export function VoiceEntry({
   isActive = true,
+  startButtonTestID = "voice-mic-toggle",
+  onActiveChange,
+  onTranscriptDraft,
   speechProvider,
   isParsing = false,
   parseErrorMessage = null,
@@ -42,10 +48,12 @@ export function VoiceEntry({
     locale: "tr-TR",
     syncPermissionOnMount: false,
     openSettingsImpl,
-    onFinalTranscript: onTranscriptReady,
+    onFinalTranscript: (text) => {
+      if (isActive) onTranscriptReady(text);
+    },
   });
   const cancelListening = speech.cancelListening;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isActive) cancelListening();
   }, [cancelListening, isActive]);
 
@@ -56,11 +64,8 @@ export function VoiceEntry({
     setEditedTranscript(speech.state.finalTranscript);
   }
 
-  const activeError =
-    parseErrorMessage ??
-    speech.state.errorMessage ??
-    (!speech.isAvailable ? "Bu cihazda sesli arama kullanılamıyor." : null);
-  const micButtonDisabled = !isActive || isParsing || !speech.isAvailable;
+  const activeError = parseErrorMessage ?? speech.state.errorMessage ?? null;
+  const micButtonDisabled = !isActive || isParsing;
   const retryCandidate = editedTranscript.trim() || speech.state.finalTranscript.trim();
   const canRetryFailedParse = Boolean(parseErrorMessage && retryCandidate && !isParsing);
   const isListeningPhase =
@@ -69,6 +74,12 @@ export function VoiceEntry({
     speech.state.status === "listening" ||
     speech.state.status === "stopping";
 
+  useLayoutEffect(() => {
+    onActiveChange?.(isListeningPhase);
+  }, [isListeningPhase, onActiveChange]);
+  useLayoutEffect(() => {
+    if (speech.transcript) onTranscriptDraft?.(speech.transcript);
+  }, [speech.transcript, onTranscriptDraft]);
   const handleFallbackPress = (): void => {
     speech.cancelListening();
     const carryOver = editedTranscript.trim() || speech.transcript.trim();
@@ -89,15 +100,25 @@ export function VoiceEntry({
     void speech.startListening();
   };
 
+  const startControl = (
+    <MicrophoneOrbit
+      testID={startButtonTestID}
+      onPress={handleStartVoice}
+      disabled={micButtonDisabled}
+      label={isParsing ? "Hazırlanıyor..." : "Sesli aramayı başlat"}
+    />
+  );
+
   return (
     <View style={[styles.container, { gap: spacing.md }]} testID="voice-entry-fallback-box">
-      {!isListeningPhase && speech.state.status !== "transcribed" ? (
-        <MicrophoneOrbit
-          testID="voice-mic-toggle"
-          onPress={handleStartVoice}
-          disabled={micButtonDisabled}
-          label={isParsing ? "Hazırlanıyor..." : "Sesli aramayı başlat"}
-        />
+      {!isListeningPhase &&
+      speech.state.status !== "transcribed" &&
+      !speech.state.requiresConfirmation ? (
+        activeError ? (
+          startControl
+        ) : (
+          <SearchStage visual={startControl} />
+        )
       ) : null}
 
       <Listening
@@ -148,7 +169,9 @@ export function VoiceEntry({
                       borderRadius: radius.pill,
                       borderWidth: borderWidth.hairline,
                       borderColor: palette.glassRim,
-                      backgroundColor: palette.glassPill,
+                      backgroundColor: !speech.isAvailable
+                        ? palette.ctaBackground
+                        : palette.glassPill,
                       paddingHorizontal: spacing.md,
                     },
                   ]}
@@ -196,42 +219,52 @@ export function VoiceEntry({
         </View>
       ) : null}
 
-      <SpringPressable
-        accessibilityLabel="Yazarak devam et"
-        accessibilityRole="button"
-        hitSlop={hitSlop}
-        onPress={handleFallbackPress}
-        pressScale={0.965}
-        pressOpacity={0.88}
-        style={[
-          styles.button,
-          shadows.glass,
-          WEB_GLASS_BLUR,
-          {
-            minHeight: touchTarget.minimum,
-            height: 52,
-            borderRadius: radius.pill,
-            borderWidth: borderWidth.hairline,
-            borderColor: palette.glassRim,
-            paddingHorizontal: spacing.xl,
-            backgroundColor: palette.glassPill,
-          },
-        ]}
-        testID="voice-fallback-text-button"
-      >
-        <Text
-          maxFontSizeMultiplier={typography.button.maxFontSizeMultiplier}
-          style={[typography.button, { color: palette.textPrimary }]}
+      {activeError ||
+      speech.state.finalTranscript ||
+      speech.state.requiresConfirmation ||
+      speech.state.status === "cancelled" ? (
+        <SpringPressable
+          accessibilityLabel="Yazarak devam et"
+          accessibilityRole="button"
+          hitSlop={hitSlop}
+          onPress={handleFallbackPress}
+          pressScale={0.965}
+          pressOpacity={0.88}
+          style={[
+            styles.button,
+            shadows.glass,
+            WEB_GLASS_BLUR,
+            {
+              minHeight: touchTarget.minimum,
+              height: 52,
+              borderRadius: radius.pill,
+              borderWidth: borderWidth.hairline,
+              borderColor: palette.glassRim,
+              paddingHorizontal: spacing.xl,
+              backgroundColor: !speech.isAvailable ? palette.ctaBackground : palette.glassPill,
+            },
+          ]}
+          testID="voice-fallback-text-button"
         >
-          Yazarak Devam Et
-        </Text>
-      </SpringPressable>
+          <Text
+            maxFontSizeMultiplier={typography.button.maxFontSizeMultiplier}
+            style={[
+              typography.button,
+              { color: !speech.isAvailable ? palette.ctaText : palette.textPrimary },
+            ]}
+          >
+            Yazarak Devam Et
+          </Text>
+        </SpringPressable>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+    justifyContent: "center",
     width: "100%",
     alignItems: "center",
   },

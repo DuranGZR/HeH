@@ -1,4 +1,4 @@
-version: "1.1.0"
+version: "1.2.0"
 
 categories:
   - canonical_key: erkek_mont
@@ -418,6 +418,15 @@ footwear_sizes:
   ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"]
 
 attributes:
+  - canonical_key: usb_c
+    display_label: USB-C
+    aliases: ["usb-c", "usb c", "type-c", "type c"]
+  - canonical_key: hdmi
+    display_label: HDMI
+    aliases: ["hdmi"]
+  - canonical_key: displayport
+    display_label: DisplayPort
+    aliases: ["displayport", "display port"]
   - canonical_key: anc
     display_label: ANC (Gürültü Engelleme)
     aliases: ["aktif gürültü engelleme", "gürültü engelleme", "anc"]

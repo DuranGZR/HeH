@@ -114,7 +114,7 @@ describe("D22 TextEntry Prompts, Keyboard Accessibility, Validation & Offline Te
     await fireEvent(input, "focus");
     expect(
       StyleSheet.flatten(screen.getByTestId("text-search-input-card").props.style).borderWidth,
-    ).toBe(2);
+    ).toBe(1);
 
     // Submitting blank via keyboard Enter reveals accessible inline guidance without calling submit.
     await fireEvent(input, "submitEditing");
@@ -162,9 +162,22 @@ describe("D22 TextEntry Prompts, Keyboard Accessibility, Validation & Offline Te
     expect(screen.getByTestId("text-search-input").props.value).toBe("3000 altı siyah erkek mont");
 
     // Edit action keeps query intact and clears stale offline error once user edits text.
-    await fireEvent.press(screen.getByTestId("text-search-focus-edit"));
+    expect(screen.queryByTestId("text-search-focus-edit")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Tekrar Dene" })).toHaveLength(1);
     expect(screen.getByTestId("text-search-input").props.value).toBe("3000 altı siyah erkek mont");
 
+    // Editing query after an offline error clears stale error notice immediately while preserving text.
+    await fireEvent.changeText(screen.getByTestId("text-search-input"), "4000 altı lacivert mont");
+    await fireEvent.press(screen.getByTestId("text-search-submit"));
+    expect(screen.getByTestId("text-search-error")).toBeTruthy();
+
+    await fireEvent.changeText(
+      screen.getByTestId("text-search-input"),
+      "4000 altı siyah erkek mont",
+    );
+    expect(screen.queryByTestId("text-search-error")).toBeNull();
+    expect(screen.getByTestId("text-search-input").props.value).toBe("4000 altı siyah erkek mont");
+    await fireEvent.press(screen.getByTestId("text-search-submit"));
     // Network recovers -> tapping Tekrar Dene succeeds without re-typing.
     const livePayload = await new MockSearchTransport().parseSearch({
       text: "3000 altı siyah erkek mont",
@@ -178,26 +191,11 @@ describe("D22 TextEntry Prompts, Keyboard Accessibility, Validation & Offline Te
     );
     globalThis.fetch = recoveredFetch as unknown as typeof fetch;
 
-    await fireEvent.press(screen.getByTestId("text-search-retry"));
+    await fireEvent.press(screen.getByTestId("text-search-submit"));
     await act(async () => {
       await Promise.resolve();
     });
 
     expect(screen.getByTestId("criteria-review-panel")).toBeTruthy();
-
-    await fireEvent.press(screen.getByTestId("edit-search-query"));
-
-    // Editing query after an offline error clears stale error notice immediately while preserving text.
-    globalThis.fetch = offlineFetch as unknown as typeof fetch;
-    await fireEvent.changeText(screen.getByTestId("text-search-input"), "4000 altı lacivert mont");
-    await fireEvent.press(screen.getByTestId("text-search-submit"));
-    expect(screen.getByTestId("text-search-error")).toBeTruthy();
-
-    await fireEvent.changeText(
-      screen.getByTestId("text-search-input"),
-      "4000 altı siyah erkek mont",
-    );
-    expect(screen.queryByTestId("text-search-error")).toBeNull();
-    expect(screen.getByTestId("text-search-input").props.value).toBe("4000 altı siyah erkek mont");
   });
 });

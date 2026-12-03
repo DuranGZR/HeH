@@ -1,10 +1,14 @@
+jest.mock("expo-router", () => ({
+  useIsFocused: () => true,
+  useRouter: () => ({ push: jest.fn(), back: jest.fn(), canGoBack: () => true }),
+}));
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { HehApiClient, HehApiError, type FetchLike, type SearchResolveRequest } from "../src/api";
 import { CriteriaReviewPanel } from "../src/features/search/components/CriteriaReviewPanel";
-import { MoreMenuModal } from "../src/features/search/components/MoreMenuModal";
+import { MoreScreen } from "../src/features/search/components/MoreScreen";
 import { MockSearchTransport, type SearchApiTransport } from "../src/features/search/demoFixtures";
 import { useSearchFlow, validateExternalProviderUrl } from "../src/features/search/queryHooks";
 import { parseWidgetDeepLink } from "../src/services/widgets/deepLink";
@@ -167,8 +171,8 @@ describe("D01-D20 frontend audit regressions", () => {
       </HehThemeProvider>,
     );
 
-    expect(screen.getByTestId("criteria-warnings-box")).toBeTruthy();
-    expect(screen.getByLabelText("Son kaldırılan ölçütü geri al")).toBeTruthy();
+    expect(screen.queryByTestId("criteria-warnings-box")).toBeNull();
+    expect(screen.getByLabelText("Son değişikliği geri al")).toBeTruthy();
   });
 
   it("does not duplicate raw query pill when a single text fallback criterion matches rawQuery", async () => {
@@ -224,30 +228,20 @@ describe("D01-D20 frontend audit regressions", () => {
     expect(screen.queryByLabelText("Aranan ifade: uveıuvuobuob")).toBeNull();
   });
 
-  it("resets MoreMenuModal notice banner across close and reopen", async () => {
-    const onClose = jest.fn();
-    const { rerender } = await render(
+  it("keeps empty history and about content distinct from transient notices", async () => {
+    const view = (page: "menu" | "history" | "privacy") => (
       <HehThemeProvider initialMode="light">
-        <MoreMenuModal visible={true} onClose={onClose} />
-      </HehThemeProvider>,
+        <MoreScreen key={page} page={page} />
+      </HehThemeProvider>
     );
-
-    await fireEvent.press(screen.getByTestId("more-item-history"));
-    const noticeNode = screen.getByTestId("more-menu-notice");
-    expect(noticeNode).toBeTruthy();
-    expect(screen.getAllByText(/Henüz kayıtlı araman yok/).length).toBeGreaterThanOrEqual(1);
-
-    await rerender(
-      <HehThemeProvider initialMode="light">
-        <MoreMenuModal visible={false} onClose={onClose} />
-      </HehThemeProvider>,
-    );
-    await rerender(
-      <HehThemeProvider initialMode="light">
-        <MoreMenuModal visible={true} onClose={onClose} />
-      </HehThemeProvider>,
-    );
-
+    const { rerender } = await render(view("history"));
+    expect(screen.getByTestId("history-empty-state")).toBeTruthy();
+    expect(screen.queryByTestId("more-menu-notice")).toBeNull();
+    await rerender(view("menu"));
+    expect(screen.getByTestId("more-menu-page")).toBeTruthy();
+    expect(screen.queryByTestId("history-empty-state")).toBeNull();
+    await rerender(view("privacy"));
+    expect(screen.getByTestId("about-content")).toBeTruthy();
     expect(screen.queryByTestId("more-menu-notice")).toBeNull();
   });
 

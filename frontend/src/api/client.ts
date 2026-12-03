@@ -149,6 +149,7 @@ export class HehApiClient implements SearchApiTransport {
     const requestId = payload.client_request_id?.trim() || createClientRequestId("parse");
     const enrichedPayload: SearchParseRequest = {
       ...payload,
+      intent_schema_version: payload.intent_schema_version ?? "2.2.0",
       client_request_id: requestId,
     };
     return this.requestJson<SearchParseResponse>("/api/v1/search/parse", {

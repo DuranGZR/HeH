@@ -14,11 +14,13 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from heh_api.core.config import Settings
-from heh_api.domain.search_intent import InputSourceKind, PriceValue
+from heh_api.domain.search_intent import InputSourceKind, PriceValue, QuantityValue
 from heh_api.infrastructure.nlp.rules.adapter import RuleBasedQueryUnderstandingAdapter
 from heh_api.main import create_app
 
-DEFAULT_GOLDEN_PATH = Path(__file__).resolve().parents[1] / "tests" / "golden" / "seed.jsonl"
+DEFAULT_GOLDEN_PATH = (
+    Path(__file__).resolve().parents[1] / "tests" / "golden" / "seed.semantic-v1.2.jsonl"
+)
 
 PRICE_F1_THRESHOLD = 0.98
 NEGATION_ACC_THRESHOLD = 0.99
@@ -149,6 +151,8 @@ def _extract_predictions(result: Any, gold_price_raw: dict[str, Any] | None) -> 
     neg_genders: set[str] = set()
     pos_attrs: set[str] = set()
     neg_attrs: set[str] = set()
+    pos_models: set[str] = set()
+    neg_models: set[str] = set()
     measurements: set[str] = set()
     include_min_inc = gold_price_raw is not None and "min_inclusive" in gold_price_raw
     include_max_inc = gold_price_raw is not None and "max_inclusive" in gold_price_raw
@@ -165,6 +169,9 @@ def _extract_predictions(result: Any, gold_price_raw: dict[str, Any] | None) -> 
                     crit.value.max_inclusive if include_max_inc else None,
                 )
             )
+        elif crit.field == "model":
+            values = (crit.value,) if isinstance(crit.value, str) else tuple(crit.value)
+            (neg_models if crit.operator == "not_in" else pos_models).update(values)
         elif crit.field == "brand":
             vals = (crit.value,) if isinstance(crit.value, str) else tuple(crit.value)
             if crit.operator == "not_in":
@@ -197,7 +204,11 @@ def _extract_predictions(result: Any, gold_price_raw: dict[str, Any] | None) -> 
                 pos_genders.update(vals)
         elif crit.field == "attribute":
             if crit.id.startswith("unit-"):
-                measurements.add(crit.display_label.lower())
+                measurements.add(
+                    f"{crit.value.amount.normalize():f} {crit.value.unit}".replace(".", ",")
+                    if isinstance(crit.value, QuantityValue)
+                    else crit.display_label.lower()
+                )
             elif crit.id == "attr-query-1":
                 continue
             elif crit.operator == "not_in":
@@ -223,6 +234,8 @@ def _extract_predictions(result: Any, gold_price_raw: dict[str, Any] | None) -> 
         "neg_genders": neg_genders,
         "pos_attrs": pos_attrs,
         "neg_attrs": neg_attrs,
+        "pos_models": pos_models,
+        "neg_models": neg_models,
         "measurements": measurements,
     }
 
@@ -331,6 +344,7 @@ def evaluate_golden(
             *(f"size:{v}" for v in pred["neg_sizes"]),
             *(f"gender:{v}" for v in pred["neg_genders"]),
             *(f"attr:{v}" for v in pred["neg_attrs"]),
+            *(f"model:{v}" for v in pred["neg_models"]),
         }
         gold_neg = {
             *(f"brand:{v}" for v in exp.get("negative_brands", [])),
@@ -338,6 +352,7 @@ def evaluate_golden(
             *(f"size:{v}" for v in exp.get("negative_sizes", [])),
             *(f"gender:{v}" for v in exp.get("negative_genders", [])),
             *(f"attr:{v}" for v in exp.get("negative_attributes", [])),
+            *(f"model:{v}" for v in exp.get("negative_models", [])),
         }
         counts["negation"].add(pred_neg, gold_neg)
         gold_positive_overlap = (
@@ -346,6 +361,7 @@ def evaluate_golden(
             or (pred["pos_sizes"] & set(exp.get("negative_sizes", [])))
             or (pred["pos_genders"] & set(exp.get("negative_genders", [])))
             or (pred["pos_attrs"] & set(exp.get("negative_attributes", [])))
+            or (pred["pos_models"] & set(exp.get("negative_models", [])))
         )
         if gold_positive_overlap:
             zero_negation_leak = False
@@ -359,6 +375,7 @@ def evaluate_golden(
             or (pred["pos_sizes"] & pred["neg_sizes"])
             or (pred["pos_genders"] & pred["neg_genders"])
             or (pred["pos_attrs"] & pred["neg_attrs"])
+            or (pred["pos_models"] & pred["neg_models"])
         ):
             zero_negation_leak = False
 

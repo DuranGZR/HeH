@@ -24,12 +24,19 @@ def load_catalog(path=CATALOG):
     if document["version"] != "1.0.0" or document["provider_filters"] is not False:
         raise ValueError("Catalog must be versioned and must not declare provider filters")
     source = (ROOT / document["source"]).resolve()
+    expected_hash = document["source_sha256"]
+    if not source.is_relative_to(ROOT) or not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
+        raise ValueError("Invalid catalog source path or hash")
+    if hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != expected_hash:
+        # Historical experiments must use their reviewed input, not newly added runtime aliases.
+        source = (ROOT / "data/ontology/source-snapshots" / f"{expected_hash}.yaml").resolve()
     if (
         not source.is_relative_to(ROOT)
-        or hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-        != document["source_sha256"]
+        or not source.is_file()
+        or hashlib.sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != expected_hash
     ):
         raise ValueError("Source aliases changed; review the semantic catalog explicitly")
+    document = {**document, "resolved_source": source.relative_to(ROOT).as_posix()}
     aliases = yaml.safe_load(source.read_text(encoding="utf-8"))["attributes"]
     expected = {a["canonical_key"]: a for a in aliases}
     rows = document["attributes"]

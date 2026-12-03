@@ -1,16 +1,55 @@
-import { render, screen } from "@testing-library/react-native";
+const initialSpeechMock = process.env.EXPO_PUBLIC_HEH_USE_MOCK_SPEECH;
+beforeEach(() => {
+  process.env.EXPO_PUBLIC_HEH_USE_MOCK_SPEECH = "1";
+});
+afterEach(() => {
+  if (initialSpeechMock === undefined) delete process.env.EXPO_PUBLIC_HEH_USE_MOCK_SPEECH;
+  else process.env.EXPO_PUBLIC_HEH_USE_MOCK_SPEECH = initialSpeechMock;
+});
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import * as ReactNative from "react-native";
 import { StyleSheet } from "react-native";
 
 import HomeScreen from "../app/index";
 import { DARK_PALETTE, HehThemeProvider, LIGHT_PALETTE } from "../src/theme";
 
+jest.mock("expo-router", () => ({
+  useIsFocused: () => true,
+  useRouter: () => ({ push: jest.fn() }),
+}));
+
 describe("HomeScreen", () => {
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it("renders the heh. brand and accessible tagline in light theme baseline", async () => {
+  it("preserves the written draft when the keyboard hides and restores the mode control", async () => {
+    const listeners = new Map<string, () => void>();
+    const removals: jest.Mock[] = [];
+    jest.spyOn(ReactNative.Keyboard, "addListener").mockImplementation((event, callback) => {
+      listeners.set(event, callback as () => void);
+      const remove = jest.fn();
+      removals.push(remove);
+      return { remove };
+    });
+    const { unmount } = await render(
+      <HehThemeProvider initialReduceMotion>
+        <HomeScreen />
+      </HehThemeProvider>,
+    );
+    await fireEvent.press(screen.getByTestId("home-text-button"));
+    await fireEvent.changeText(screen.getByTestId("text-search-input"), "Dell monitör");
+    const prefix = ReactNative.Platform.OS === "ios" ? "keyboardWill" : "keyboardDid";
+    await act(async () => listeners.get(`${prefix}Show`)?.());
+    expect(screen.queryByTestId("home-mode-switcher")).toBeNull();
+    await act(async () => listeners.get(`${prefix}Hide`)?.());
+    expect(screen.getByTestId("home-mode-switcher")).toBeTruthy();
+    expect(screen.getByTestId("text-search-input").props.value).toBe("Dell monitör");
+    await unmount();
+    removals.forEach((remove) => expect(remove).toHaveBeenCalledTimes(1));
+  });
+
+  it("renders the HeH brand and accessible tagline in light theme baseline", async () => {
     await render(
       <HehThemeProvider initialMode="light" initialReduceMotion={false}>
         <HomeScreen />
@@ -25,9 +64,10 @@ describe("HomeScreen", () => {
     expect(StyleSheet.flatten(voiceButton.props.style).backgroundColor).toBe(
       LIGHT_PALETTE.micSurface,
     );
-    expect(screen.getByLabelText("heh.")).toBeTruthy();
-    expect(screen.getByText("Söyle, aradığını hemen bul.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Sesli ara" })).toBeTruthy();
+    expect(screen.getByLabelText("HeH")).toBeTruthy();
+    expect(screen.queryByText("Ne aradığını söyle.")).toBeNull();
+    expect(screen.getByTestId("home-voice-consent-note")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Sesli aramayı başlat" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Yazarak ara" })).toBeTruthy();
   });
 

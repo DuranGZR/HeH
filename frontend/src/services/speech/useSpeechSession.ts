@@ -3,7 +3,12 @@ import { AppState, Linking, Platform, type AppStateStatus } from "react-native";
 
 import { resolveDefaultSpeechProvider } from "./mockSpeechProvider";
 import { SpeechSessionController, isSpeechSessionActive } from "./stateMachine";
-import type { SpeechPermissionResult, SpeechProvider, SpeechSessionState } from "./types";
+import {
+  DEFAULT_SPEECH_SESSION_TIMEOUT_MS,
+  type SpeechPermissionResult,
+  type SpeechProvider,
+  type SpeechSessionState,
+} from "./types";
 
 export interface UseSpeechSessionOptions {
   readonly provider?: SpeechProvider;
@@ -44,7 +49,7 @@ export function useSpeechSession(options?: UseSpeechSessionOptions): UseSpeechSe
     [options?.provider],
   );
   const locale = options?.locale ?? "tr-TR";
-  const sessionTimeoutMs = options?.sessionTimeoutMs ?? 15_000;
+  const sessionTimeoutMs = options?.sessionTimeoutMs ?? DEFAULT_SPEECH_SESSION_TIMEOUT_MS;
   const stopGraceTimeoutMs = options?.stopGraceTimeoutMs ?? 1_500;
   const syncPermissionOnMount = options?.syncPermissionOnMount ?? false;
   const openSettingsImpl = options?.openSettingsImpl;
@@ -73,6 +78,7 @@ export function useSpeechSession(options?: UseSpeechSessionOptions): UseSpeechSe
       const transitionedToFinal =
         lastStatus !== "transcribed" &&
         nextState.status === "transcribed" &&
+        !nextState.requiresConfirmation &&
         nextState.finalTranscript.trim().length > 0;
       lastStatus = nextState.status;
       if (transitionedToFinal) {

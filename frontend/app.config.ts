@@ -11,13 +11,18 @@ if (authPublicKey && !/^sb_publishable_[A-Za-z0-9_-]{16,}$/.test(authPublicKey))
 }
 
 const config: ExpoConfig = {
-  name: "heh.",
+  name: "HeH",
+  icon: "./assets/brand/HeH-app-icon-mono-v2.png",
   slug: "heh",
   scheme: "heh",
   version: "0.1.0",
   orientation: "portrait",
   userInterfaceStyle: "automatic",
   ios: {
+    icon: {
+      light: "./assets/brand/HeH-app-icon-mono-v2.png",
+      dark: "./assets/brand/HeH-app-icon-inverse-v2.png",
+    },
     supportsTablet: false,
     bundleIdentifier: iosBundleId,
     infoPlist: {
@@ -34,19 +39,29 @@ const config: ExpoConfig = {
   },
   android: {
     package: "com.heh.app",
+    blockedPermissions: [
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+      "android.permission.SYSTEM_ALERT_WINDOW",
+    ],
+  },
+  web: {
+    name: "HeH",
+    shortName: "HeH",
+    favicon: "./assets/brand/HeH-app-icon-mono-v2.png",
   },
   plugins: [
     "expo-router",
     "expo-splash-screen",
     "expo-sqlite",
-    "expo-secure-store",
+    ["expo-secure-store", { faceIDPermission: false }],
     [
       "expo-speech-recognition",
       {
         microphonePermission:
-          "heh. sesli ürün araması yapabilmen için mikrofonuna yalnızca sen başlattığında erişir.",
+          "HeH sesli ürün araması yapabilmen için mikrofonuna yalnızca sen başlattığında erişir.",
         speechRecognitionPermission:
-          "heh. söylediğin ürün kriterlerini Türkçe metne dönüştürmek için konuşma tanımayı kullanır.",
+          "HeH söylediğin ürün kriterlerini Türkçe metne dönüştürmek için konuşma tanımayı kullanır.",
         androidSpeechServicePackages: [
           "com.google.android.googlequicksearchbox",
           "com.google.android.as",
@@ -63,7 +78,7 @@ const config: ExpoConfig = {
         widgets: [
           {
             name: "HehQuickSearch",
-            displayName: "heh. Hızlı Arama",
+            displayName: "HeH Hızlı Arama",
             description: "Ana ekrandan sesli veya yazılı ürün aramasını tek dokunuşla başlat.",
             ios: {
               supportedFamilies: ["systemSmall", "systemMedium"],

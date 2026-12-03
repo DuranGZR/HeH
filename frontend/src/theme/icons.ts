@@ -1,7 +1,7 @@
 import type { CriterionVisualStatus } from "./colors";
 
-/** Minimalist 1.5px stroke icon grammar matching the HEH visual reference. */
-export const ICON_STROKE_WIDTH = 1.5 as const;
+/** Consistent 1.75-unit vector stroke icon grammar matching the HEH visual reference. */
+export const ICON_STROKE_WIDTH = 1.75 as const;
 
 export const ICON_SIZES = {
   xs: 16,
@@ -145,7 +145,7 @@ export const ICON_SPECS: Readonly<Record<HehIconName, IconAccessibilitySpec>> = 
     name: "bag",
     strokeWidth: ICON_STROKE_WIDTH,
     glyphFallback: "▣",
-    accessibilityLabel: "heh. alışveriş",
+    accessibilityLabel: "HeH alışveriş",
   },
 } as const;
 

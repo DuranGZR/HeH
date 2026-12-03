@@ -80,6 +80,7 @@ describe("ExpoSpeechRecognitionAdapter", () => {
     const onEmptyResult = jest.fn();
     const onError = jest.fn();
     const onEnd = jest.fn();
+    const onVolumeChange = jest.fn();
 
     const cleanup = adapter.startListening("tr-TR", {
       onStart,
@@ -88,6 +89,7 @@ describe("ExpoSpeechRecognitionAdapter", () => {
       onEmptyResult,
       onError,
       onEnd,
+      onVolumeChange,
     });
 
     expect(mockModule?.start).toHaveBeenCalledWith(
@@ -100,6 +102,10 @@ describe("ExpoSpeechRecognitionAdapter", () => {
     );
 
     mockModule?.__emit("start", null);
+    mockModule?.__emit("volumechange", { value: 5 });
+    mockModule?.__emit("volumechange", { value: Number.NaN });
+    expect(onVolumeChange).toHaveBeenCalledTimes(1);
+    expect(onVolumeChange).toHaveBeenCalledWith(0.5);
     mockModule?.__emit("result", {
       isFinal: false,
       results: [{ transcript: "sony", confidence: 0, segments: [] }],
@@ -128,6 +134,8 @@ describe("ExpoSpeechRecognitionAdapter", () => {
     // Cleanup is idempotent across repeated invocations
     cleanup();
     cleanup();
+    mockModule?.__emit("volumechange", { value: 8 });
+    expect(onVolumeChange).toHaveBeenCalledTimes(1);
   });
 
   it("degrades safely without throwing when native ExpoSpeechRecognition module is absent", async () => {

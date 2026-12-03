@@ -36,7 +36,7 @@ describe("D24 RedirectCTA, Deep-Link Fallback, Open-Redirect Blocking & Honesty"
         />
       </HehThemeProvider>,
     );
-    expect(screen.getByText("Kısmi aramayı aç")).toBeTruthy();
+    expect(screen.getByLabelText("Kısmi aramayı aç")).toBeTruthy();
     expect(screen.queryByText(/Filtre uygulandı/)).toBeNull();
   });
 
@@ -175,7 +175,7 @@ describe("D24 RedirectCTA, Deep-Link Fallback, Open-Redirect Blocking & Honesty"
     );
 
     expect(screen.queryByText(/Filtre uygulandı/)).toBeNull();
-    expect(screen.getByText("Kısmi aramayı aç")).toBeTruthy();
+    expect(screen.getByLabelText("Kısmi aramayı aç")).toBeTruthy();
     expect(breakdown.queryOnlyLabel).toBe("Metinde: 1");
     expect(breakdown.unsupportedLabel).toBe("Uygulanamadı: 1");
   });
@@ -262,6 +262,6 @@ describe("D24 RedirectCTA, Deep-Link Fallback, Open-Redirect Blocking & Honesty"
     await act(async () => {
       releaseBrowser();
     });
-    expect(screen.getByText("Trendyol'da göster")).toBeTruthy();
+    expect(screen.getByLabelText("Trendyol'da göster")).toBeTruthy();
   });
 });

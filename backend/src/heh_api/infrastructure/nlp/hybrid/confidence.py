@@ -68,6 +68,8 @@ def apply_confidence_policy(
         or graph.rules.has_ambiguity
         or graph.rules.is_ood
         or graph.rules.confidence_state == "abstain"
+        or graph.rules.intent.expression is not None
+        or bool(graph.rules.intent.replacements)
         or any(g.operator != "all_of" for g in graph.rules.intent.logic_groups)
     )
     result = []
