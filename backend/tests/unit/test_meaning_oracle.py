@@ -7,7 +7,14 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from scripts.nlp.evaluate_meaning import DEFAULT_CASES, MeaningCase, evaluate, load_cases, main
+from scripts.nlp.evaluate_meaning import (
+    DEFAULT_CASES,
+    MeaningCase,
+    evaluate,
+    fixture_sha256,
+    load_cases,
+    main,
+)
 from scripts.nlp.meaning import (
     Atom,
     Expression,
@@ -240,9 +247,22 @@ def test_label_revision_is_explicit_and_preserves_the_original_fixture() -> None
     ledger = json.loads(
         DEFAULT_CASES.with_name("meaning.v1.1.review.json").read_text(encoding="utf-8")
     )
-    assert ledger["previous_sha256"] == hashlib.sha256(previous.read_bytes()).hexdigest()
-    assert ledger["new_sha256"] == hashlib.sha256(DEFAULT_CASES.read_bytes()).hexdigest()
+    assert ledger["checksum_scheme"] == "utf8_lf"
+    assert ledger["previous_sha256"] == fixture_sha256(previous)
+    assert ledger["new_sha256"] == fixture_sha256(DEFAULT_CASES)
     assert all(case.review_status == "not_independent" for case in current)
+
+
+def test_fixture_hash_is_portable_but_remains_sensitive_to_label_changes(tmp_path: Path) -> None:
+    lf = tmp_path / "lf.jsonl"
+    crlf = tmp_path / "crlf.jsonl"
+    lf.write_bytes(b"siyah\nbeyaz\n")
+    crlf.write_bytes(b"siyah\r\nbeyaz\r\n")
+    assert (
+        fixture_sha256(lf) == fixture_sha256(crlf) == hashlib.sha256(b"siyah\nbeyaz\n").hexdigest()
+    )
+    crlf.write_bytes(b"siyah\r\nkirmizi\r\n")
+    assert fixture_sha256(lf) != fixture_sha256(crlf)
 
 
 def report_case(*, critical: bool) -> MeaningCase:

@@ -18,6 +18,11 @@ from scripts.nlp.meaning import MeaningError, canonical_key, from_document, from
 DEFAULT_CASES = Path(__file__).resolve().parents[2] / "tests/golden/meaning.v1.1.jsonl"
 
 
+def fixture_sha256(path: Path) -> str:
+    """Match Git's LF text representation without normalizing any label content."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 class MeaningCase(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -124,7 +129,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.output is not None and args.output.exists():
         parser.error("Output exists; preserve the previous report")
     report = evaluate(load_cases(args.cases))
-    report["fixture_sha256"] = hashlib.sha256(args.cases.read_bytes()).hexdigest()
+    report["fixture_sha256"] = fixture_sha256(args.cases)
+    report["fixture_sha256_scheme"] = "utf8_lf"
     rendered = json.dumps(report, ensure_ascii=True, indent=2) + "\n"
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)

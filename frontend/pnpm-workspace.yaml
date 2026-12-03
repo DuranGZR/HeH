@@ -1,10 +1,11 @@
 packages:
   - "."
 
-# Security fixes for compatible glob APIs used by Expo/Jest; remove when upstream ranges catch up.
+# Security fixes for transitive Expo/Jest tooling; remove when upstream ranges catch up.
 overrides:
-  "glob@>=9.0.0 <=14.0.1": "14.0.2"
-  "minimatch@>=7.0.0 <11.0.1": "11.0.1"
+  "glob@>=9.0.0 <=14.0.5": "14.0.6"
+  "minimatch@>=7.0.0 <11.0.8": "11.0.9"
+  "cross-spawn@>=7.0.0 <7.1.0": "7.1.0"
 
 allowBuilds:
   "@parcel/watcher": false
