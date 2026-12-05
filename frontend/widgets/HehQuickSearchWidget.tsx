@@ -15,6 +15,7 @@ import { createWidget, type WidgetEnvironment } from "expo-widgets";
 export type HehWidgetProps = Record<string, never>;
 
 /** The widget compiler isolates this function; only its supplied UI globals are available. */
+/* istanbul ignore next -- Serialized widget code cannot capture Jest coverage globals. */
 function HehQuickSearchLayout(_props: HehWidgetProps, environment: WidgetEnvironment) {
   "widget";
   const dark = environment.colorScheme === "dark";
