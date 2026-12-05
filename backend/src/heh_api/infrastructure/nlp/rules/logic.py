@@ -72,6 +72,12 @@ _RETRACTION_TAIL = re.compile(r"^\s*(?:demiyorum|demedim|kastetmedim)\b")
 _OR_BETWEEN_WITH_MODEL_RE = re.compile(
     r"^(?:\s+[a-z0-9çğıöşü-]{1,20}){0,2}\s+(?:veya|ya\s+da|yada|/)\s*$"
 )
+_NE_PREFIX = re.compile(r"\bne\s+$")
+_NE_BRIDGE = re.compile(r"\s*,?\s*ne\s+")
+_UNRESOLVED_SCOPE = re.compile(
+    r"\b(?:ne|veya|ya\s+da|yada|hem|istem\w*|olma\w*|değil|hariç|dış\w*|almayan|"
+    r"demiyorum|demedim|kastetmedim)\b|/"
+)
 
 _ONTOLOGY_UNIT_KEY_MAP: dict[str, str] = {
     "gb": "GB",
@@ -114,13 +120,59 @@ class LogicAssemblyResult:
     has_ambiguity: bool = False
 
 
+def _neither_scope_spans(
+    text: str,
+    mentions: list[EntityMention],
+    protected_spans: tuple[ProtectedSpan, ...] = (),
+) -> tuple[tuple[int, int], ...]:
+    """Consume only complete, adjacent `ne X ne Y` lists of recognized mentions."""
+    scopes: list[tuple[int, int]] = []
+    chain: list[tuple[int, int]] = []
+    marker_start = 0
+    for mention in sorted(mentions, key=lambda m: (m.start, -m.end)):
+        if chain and mention.start < chain[-1][1]:
+            continue
+        marker = _NE_PREFIX.search(text[: mention.start])
+        if marker is None or (
+            chain and _NE_BRIDGE.fullmatch(text[chain[-1][1] : mention.start]) is None
+        ):
+            if len(chain) >= 2:
+                scopes.append((marker_start, chain[-1][1]))
+            chain = []
+        if marker is not None:
+            if not chain:
+                marker_start = marker.start()
+            end = max(
+                [mention.end]
+                + [
+                    p.end
+                    for p in protected_spans
+                    if p.start <= mention.start < p.end
+                    or (
+                        mention.kind == "brand"
+                        and mention.end < p.start
+                        and text[mention.end : p.start].isspace()
+                    )
+                ]
+            )
+            chain.append((mention.start, end))
+    if len(chain) >= 2:
+        scopes.append((marker_start, chain[-1][1]))
+    return tuple(scopes)
+
+
 def _compute_negated_indices(
     text: str,
     mentions: list[EntityMention],
     protected_spans: tuple[ProtectedSpan, ...],
 ) -> set[int]:
     """Resolve Turkish negation scope transitively (supports 3+ lists & model suffixes)."""
-    negated: set[int] = set()
+    neither_scopes = _neither_scope_spans(text, mentions, protected_spans)
+    negated = {
+        idx
+        for idx, mention in enumerate(mentions)
+        if any(start <= mention.start and mention.end <= end for start, end in neither_scopes)
+    }
     # Pass 1: direct post-positive / contrastive negation (also past touching protected model span)
     for idx, mention in enumerate(mentions):
         if _is_negated_directly(text, mention, protected_spans):
@@ -329,16 +381,33 @@ def assemble_search_intent_ast(
         )
         for span in norm.protected_spans
     ]
+    neither_scopes = _neither_scope_spans(
+        text, list(entities.mentions) + model_mentions, norm.protected_spans
+    )
     retracted_models = {m for m in model_mentions if _has_retracted_negation(text, m)}
     model_mentions = [m for m in model_mentions if m not in retracted_models]
     model_negated = _compute_negated_indices(text, model_mentions, ())
+    model_negated.update(
+        i
+        for i, mention in enumerate(model_mentions)
+        if any(start <= mention.start and mention.end <= end for start, end in neither_scopes)
+    )
     scoped_models = [model_mentions[i] for i in model_negated] + list(retracted_models)
     retracted_mentions = {m for m in entities.mentions if _has_retracted_negation(text, m)}
     suppressed_mentions = retracted_mentions | {
         m
         for m in entities.mentions
         if m.kind in {"brand", "category"}
-        and any(span.start <= m.start and m.end <= span.end for span in scoped_models)
+        and any(
+            (span.start <= m.start and m.end <= span.end)
+            or (
+                m.kind == "brand"
+                and m.end < span.start
+                and text[m.end : span.start].isspace()
+                and any(start <= m.start and span.end <= end for start, end in neither_scopes)
+            )
+            for span in scoped_models
+        )
     }
     if retracted_mentions or retracted_models:
         has_ambiguity = True
@@ -404,9 +473,7 @@ def assemble_search_intent_ast(
             (m for m in cat_mentions if m not in negated_mentions), next(iter(cat_mentions), None)
         ),
     )
-    cat_is_negated = cat_mention is not None and _is_negated_directly(
-        text, cat_mention, norm.protected_spans
-    )
+    cat_is_negated = cat_mention is not None and cat_mention in negated_mentions
     active_category = next(
         (
             c
@@ -457,7 +524,7 @@ def assemble_search_intent_ast(
         )
 
     for extra in (m for m in cat_mentions if m != cat_mention):
-        extra_negative = _is_negated_directly(text, extra, norm.protected_spans)
+        extra_negative = extra in negated_mentions
         extra_id = f"cat-extra-{len(criteria)}"
         criteria.append(
             SearchCriterionNode(
@@ -656,6 +723,12 @@ def assemble_search_intent_ast(
             seen_neg.add(neg_item.canonical_key)
             crit_id = f"{kind}-not-{neg_counter}"
             neg_counter += 1
+            source_start = neg_item.start
+            for start, end in neither_scopes:
+                if start <= neg_item.start and neg_item.end <= end:
+                    markers = list(re.finditer(r"\bne\s+", text[start : neg_item.start]))
+                    if markers:
+                        source_start = start + markers[-1].start()
             criteria.append(
                 SearchCriterionNode(
                     id=crit_id,
@@ -663,8 +736,8 @@ def assemble_search_intent_ast(
                     operator="not_in",
                     value=(neg_item.canonical_key,),
                     display_label=f"{neg_item.display_label} olmasın",
-                    source_span=neg_item.raw_span,
-                    span_start=neg_item.start,
+                    source_span=text[source_start : neg_item.end],
+                    span_start=source_start,
                     span_end=neg_item.end,
                 )
             )
@@ -729,8 +802,16 @@ def assemble_search_intent_ast(
         )
         if quantity == "ambiguous":
             has_ambiguity = True
-            warnings.append("Sayısal karşılaştırmanın yönü belirsiz; netleştir.")
+            warnings.append(
+                "Sayısal özelliğin rolü, birimi veya karşılaştırması belirsiz; netleştir."
+            )
             continue
+        if quantity is not None and quantity.span_end is not None:
+            tail = text[quantity.span_end :]
+            if _POST_NEGATION_PATTERN.match(tail) or _MODIFIER_NEGATION_DEĞIL_PATTERN.match(tail):
+                has_ambiguity = True
+                warnings.append("Sayısal özelliğin dışlama kapsamı belirsiz; netleştir.")
+                continue
         if comp_negated or (meas_negated and quantity is not None):
             has_ambiguity = True
             warnings.append(f"'{val_str}' karşılaştırmalı dışlama çözümlenemedi; uygulanmadı.")
@@ -804,6 +885,7 @@ def assemble_search_intent_ast(
             for span in (*numbers.consumed_spans, *entities.extra_consumed_spans)
             if not any(m.start <= span[0] and span[1] <= m.end for m in retracted_models)
         ] + [(m.start, m.end) for m in all_mentions]
+        covered.extend(neither_scopes)
         for crit in criteria:
             if (crit.operator == "in" or isinstance(crit.value, QuantityValue)) and (
                 crit.span_start is not None and crit.span_end is not None
@@ -833,12 +915,7 @@ def assemble_search_intent_ast(
             remainder[start:end] = " " * (end - start)
         residual = " ".join("".join(remainder).split()).strip(" ,.;:!?")
         unresolved_relation = bool(_UNRESOLVED_RELATION.search(residual))
-        has_unresolved_scope = unresolved_relation or bool(
-            re.search(
-                r"\b(?:veya|ya\s+da|yada|hem|istem\w*|olma\w*|değil|hariç|dış\w*|almayan)\b|/",
-                residual,
-            )
-        )
+        has_unresolved_scope = unresolved_relation or bool(_UNRESOLVED_SCOPE.search(residual))
         cleaned_residual = (
             residual if has_unresolved_scope else strip_conversational_fillers(residual)
         )
@@ -851,10 +928,7 @@ def assemble_search_intent_ast(
             cleaned_residual,
         )
         if re.search(r"\w", meaningful):
-            if unresolved_relation or re.search(
-                r"\b(?:veya|ya\s+da|yada|hem|istem\w*|olma\w*|değil|hariç|dış\w*)\b|/",
-                cleaned_residual,
-            ):
+            if unresolved_relation or _UNRESOLVED_SCOPE.search(cleaned_residual):
                 has_ambiguity = True
                 warnings.append(
                     "Çözümlenemeyen mantık/dışlama kapsamı var; kesin filtre uygulanmadı."

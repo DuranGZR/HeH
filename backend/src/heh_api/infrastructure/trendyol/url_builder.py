@@ -263,7 +263,7 @@ def _strip_unsupported_negations(intent: SearchIntentV2) -> str:
         )
         for term in seen_terms:
             stripped = re.sub(
-                rf"(?<!\w){re.escape(term)}{_NEGATION_SUFFIX_RE}(?!\w)",
+                rf"(?<!\w)(?:ne\s+)?{re.escape(term)}{_NEGATION_SUFFIX_RE}(?!\w)",
                 " ",
                 stripped,
             )
@@ -284,7 +284,10 @@ def _build_clean_source_query(intent: SearchIntentV2) -> str:
     """Price predicates stay in intent/resolution; they are not product keyword terms."""
     base = _strip_unsupported_negations(intent)
     for crit in intent.criteria:
-        if (crit.field == "price" or isinstance(crit.value, QuantityValue)) and crit.source_span:
+        if (
+            crit.field == "price"
+            or (isinstance(crit.value, QuantityValue) and crit.operator != "eq")
+        ) and crit.source_span:
             for part in crit.source_span.split(" | "):
                 norm_span = normalize_turkish_text(part)
                 if norm_span:
@@ -306,9 +309,13 @@ def _build_criteria_query(intent: SearchIntentV2, items: list[LinkFilterItem]) -
     fragments: list[str] = []
     for item in items:
         node = by_id[item.criterion_id]
-        if node.operator != "eq" or not isinstance(node.value, str):
+        if node.operator != "eq":
             continue
-        if node.field == "unparsed" or node.field == "model":
+        if isinstance(node.value, QuantityValue):
+            fragment = node.source_span or f"{format(node.value.amount, 'f')} {node.value.unit}"
+        elif not isinstance(node.value, str):
+            continue
+        elif node.field == "unparsed" or node.field == "model":
             fragment = node.value
         elif node.field == "attribute" and node.id.startswith("unit-"):
             fragment = node.display_label
@@ -541,14 +548,19 @@ class TrendyolURLBuilder:
                 continue
 
             if isinstance(criterion.value, QuantityValue):
-                unsupported.append(
+                exact = criterion.operator == "eq"
+                (query_only if exact else unsupported).append(
                     LinkFilterItem(
                         criterion_id=criterion.id,
                         field=criterion.field,
                         label=criterion.display_label,
                         operator=criterion.operator,
-                        status="UNSUPPORTED",
-                        reason=("Sayısal koşul anlaşıldı; karşılaştırma filtresi doğrulanmadı."),
+                        status="QUERY_ONLY" if exact else "UNSUPPORTED",
+                        reason=(
+                            "Ölçü arama metnine eklendi; kesin özellik filtresi değildir."
+                            if exact
+                            else "Sayısal koşul anlaşıldı; karşılaştırma filtresi doğrulanmadı."
+                        ),
                     )
                 )
                 continue

@@ -26,7 +26,7 @@ MAX_CRITERIA_COUNT: Final[int] = 64
 MAX_LOGIC_GROUPS: Final[int] = 32
 MAX_GROUP_CRITERION_IDS: Final[int] = 32
 MAX_CRITERION_VALUE_ITEMS: Final[int] = 32
-PARSER_VERSION: Final[str] = "1.9.0"
+PARSER_VERSION: Final[str] = "1.11.0"
 MAX_PRICE_AMOUNT: Final[Decimal] = Decimal("1000000000")
 CANONICAL_INTENT_SCHEMA_VERSION: Final[Literal["2.0.0"]] = "2.0.0"
 
