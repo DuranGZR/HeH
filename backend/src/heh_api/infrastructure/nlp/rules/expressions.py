@@ -18,6 +18,9 @@ from heh_api.infrastructure.nlp.rules.numbers import PriceExtractionResult
 _OR = re.compile(r"\s+(?:veya|ya\s+da|yada)\s+|\s*/\s*")
 _IF = re.compile(r"\s+(?:olursa|ise)\s+")
 _EXCLUDED_MEMORY = re.compile(r"\s*(ram|ssd|depolama)\s+(?:olmas[ıi]n|istemiyorum|hari[çc])\s+")
+_EDGE_FILLER = re.compile(
+    r"(?:\s*(?:knk|ben|bana|bir|tane|lütfen|arıyorum|istiyorum|olsun|lazım|gerek)\b|\s*[,!.?])*\s*"
+)
 
 
 def paired_brand_color_intent(
@@ -27,7 +30,7 @@ def paired_brand_color_intent(
 ) -> SearchIntentV2 | None:
     """Recognize 2-4 explicit (brand AND color) alternatives followed by one category.
 
-    Every character must belong to a mention, whitespace or an OR connector. In particular,
+    Every character must belong to a mention, safe edge filler or an OR connector. In particular,
     qualifiers, negation, conditionals, prices and model names cannot disappear in this path.
     """
     text = norm.canonical_for_matching
@@ -38,8 +41,8 @@ def paired_brand_color_intent(
     if (
         entities.category is None
         or category.kind != "category"
-        or category.end != len(text)
-        or text[: mentions[0].start].strip()
+        or _EDGE_FILLER.fullmatch(text[category.end :]) is None
+        or _EDGE_FILLER.fullmatch(text[: mentions[0].start]) is None
     ):
         return None
     pairs = [mentions[index : index + 2] for index in range(0, len(mentions) - 1, 2)]

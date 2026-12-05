@@ -36,6 +36,8 @@ UNIT_ALIASES: dict[str, str] = {
     "paskal": "pa",
     "pascal": "pa",
     "santimetre": "cm",
+    "santim": "cm",
+    "santimi": "cm",
     "milimetre": "mm",
     "megapiksel": "mp",
     "megapixel": "mp",
